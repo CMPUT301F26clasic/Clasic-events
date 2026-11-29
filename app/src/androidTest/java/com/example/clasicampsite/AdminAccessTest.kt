@@ -1,6 +1,7 @@
 /**
  * Purpose: Intent tests for admin access (US 03.11.01): only admins see the admin buttons on Home.
- * Outstanding issues: Changes this emulator's admin setting in Firestore, then sets it back to admin.
+ * Outstanding issues: Changes this emulator's admin setting in Firestore, then sets it back to admin
+ * after every test.
  */
 package com.example.clasicampsite
 
@@ -15,9 +16,11 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import androidx.compose.ui.test.performScrollTo
 
 /** Tests that Home only shows admin buttons to admins. */
 @RunWith(AndroidJUnit4::class)
@@ -45,6 +48,13 @@ class AdminAccessTest {
         }
     }
 
+    /** Puts this emulator back to admin after every test, even if the test failed partway. */
+    @After
+    fun backToAdmin() {
+        setAdmin(true)
+        AdminAccess.viewAsUser = false
+    }
+
     /** US 03.11.01: an admin sees the admin buttons, along with all the normal ones. */
     @Test
     fun adminSeesAdminButtons() {
@@ -70,8 +80,6 @@ class AdminAccessTest {
         composeRule.onNodeWithTag("adminProfilesButton").assertDoesNotExist()
         composeRule.onNodeWithTag("adminCampsitesButton").assertDoesNotExist()
         composeRule.onNodeWithTag("adminImagesButton").assertDoesNotExist()
-        /** put this emulator back to admin for the other tests */
-        setAdmin(true)
     }
 
     /** US 03.11.01: an admin who picks "View as: User" on Profile doesn't see the admin buttons. */
@@ -82,14 +90,12 @@ class AdminAccessTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("viewAsButton").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("viewAsButton").performClick()
+        composeRule.onNodeWithTag("viewAsButton").performScrollTo().performClick()
         composeRule.onNodeWithTag("viewAsUserOption").performClick()
         composeRule.onNodeWithTag("backButton").performClick()
         /** give Home time to finish checking */
         Thread.sleep(3_000)
         composeRule.onNodeWithTag("adminProfilesButton").assertDoesNotExist()
         composeRule.onNodeWithTag("myCampsitesButton").assertIsDisplayed()
-        /** back to admin for the other tests */
-        AdminAccess.viewAsUser = false
     }
 }
