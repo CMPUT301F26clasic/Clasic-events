@@ -2,7 +2,8 @@
  * Purpose: Intent tests for the Profile and Policy screens (US 01.07.03, US 01.08.01,
  * US 01.08.02, US 01.09.01, US 01.10.01, US 01.11.01).
  * Outstanding issues: Uses the real Firestore database, so it needs internet. The delete test
- * deletes the emulator's saved profile. Picking a photo opens Android's own
+ * deletes the emulator's saved profile, so its admin setting is remembered and put back after every
+ * test. Picking a photo opens Android's own
  * picker, which these tests can't control, so that is tested by hand.
  */
 package com.example.clasicampsite
@@ -17,12 +18,17 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.clasicampsite.data.DatabaseController
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.tasks.await
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import com.example.clasicampsite.data.DatabaseController
-import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertEquals
 
 /** Tests the Profile screen by using the app. */
 @RunWith(AndroidJUnit4::class)
@@ -30,6 +36,27 @@ class ProfileScreenTest {
 
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
+
+    /** Whether this emulator was an admin before the test, so it can be put back afterwards. */
+    private var wasAdmin = false
+
+    /** Remembers this emulator's admin setting, since the delete test removes the whole profile. */
+    @Before
+    fun rememberAdmin() {
+        wasAdmin = try {
+            runBlocking { DatabaseController().getUser(AdminAccess.deviceId(composeRule.activity)).admin }
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** Puts this emulator's admin setting back to what it was. */
+    @After
+    fun restoreAdmin() = runBlocking {
+        FirebaseFirestore.getInstance().collection("users").document(AdminAccess.deviceId(composeRule.activity))
+            .set(mapOf("admin" to wasAdmin), SetOptions.merge()).await()
+        Unit
+    }
 
     /** Waits up to 10 seconds for [text] to appear, because Firestore takes a moment. */
     private fun waitForText(text: String) {

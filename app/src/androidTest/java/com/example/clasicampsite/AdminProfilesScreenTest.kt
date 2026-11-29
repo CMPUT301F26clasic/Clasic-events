@@ -1,6 +1,8 @@
 /**
  * Purpose: Intent tests for the admin profiles screen (US 03.05.01, US 03.02.01, US 03.07.01).
  * The tests make this emulator an admin first, since only admins see the admin buttons (US 03.11.01).
+ * Outstanding issues: The remove test deletes this emulator's profile, so it is made an admin again
+ * after every test.
  */
 package com.example.clasicampsite
 
@@ -24,6 +26,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
+import org.junit.After
 import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
@@ -52,6 +55,12 @@ class AdminProfilesScreenTest {
         FirebaseFirestore.getInstance().collection("users").document(deviceId())
             .set(mapOf("admin" to true), SetOptions.merge()).await()
         Unit
+    }
+
+    /** The remove test deletes this emulator's profile, so make it an admin again afterwards. */
+    @After
+    fun backToAdmin() {
+        makeThisDeviceAdmin()
     }
 
     /** Saves a profile called [name] through the Profile screen, then goes back Home. */
