@@ -73,7 +73,7 @@ class CampsiteDetailScreenTest {
         }
     }
 
-    /** US 01.01.04: the screen shows the campsite's name, location, max occupancy and rating. */
+    /** US 01.01.04, US 01.01.05: the screen shows the campsite's name, location, max occupancy and rating. */
     @Test
     fun showsSavedCampsiteDetails() {
         openDetails(testId)
@@ -84,7 +84,7 @@ class CampsiteDetailScreenTest {
         composeRule.onNodeWithTag("campsiteRating").assertTextEquals("★ 4.5 / 5.0")
     }
 
-    /** US 01.01.04: each detail is on screen, not just in the semantics tree. */
+    /** US 01.01.04, US 01.01.05: each detail is on screen, not just in the semantics tree. */
     @Test
     fun allFourDetailsAreDisplayed() {
         openDetails(testId)

@@ -3,7 +3,8 @@
  * "Create tests for campsite QR codes", 2026-11-28.
  *
  * Purpose: Tests that campsite QR codes generate the correct deep link and that
- * different campsite IDs produce unique QR code contents (US 02.02.01).
+ * different campsite IDs produce unique QR code contents (US 02.02.01), and that a scanned
+ * code is read back to the right campsite (US 01.12.01).
  * Outstanding issues: None.
  */
 
@@ -16,6 +17,7 @@ import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.RGBLuminanceSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -53,5 +55,29 @@ class QRCodeTest {
         val decoded = QRCodeReader().decode(binaryBitmap)
 
         assertEquals(expected, decoded.text)
+    }
+
+    /** US 01.12.01: scanning a campsite's QR code gives back that campsite's ID. */
+    @Test
+    fun scannedCampsiteLinkGivesItsId() {
+        val scanned = QRCode.campsiteUri("camp_123")
+
+        assertEquals("camp_123", QRCode.campsiteIdFrom(scanned))
+    }
+
+    /** US 01.12.01: an ID with spaces or symbols survives being put in a QR code and scanned. */
+    @Test
+    fun unusualCampsiteIdSurvivesScanning() {
+        val scanned = QRCode.campsiteUri("lake side #2")
+
+        assertEquals("lake side #2", QRCode.campsiteIdFrom(scanned))
+    }
+
+    /** US 01.12.01: a QR code that isn't a campsite link is ignored. */
+    @Test
+    fun otherQrCodesAreIgnored() {
+        assertNull(QRCode.campsiteIdFrom("https://www.ualberta.ca"))
+        assertNull(QRCode.campsiteIdFrom("clasicampsite://campsite/"))
+        assertNull(QRCode.campsiteIdFrom(""))
     }
 }

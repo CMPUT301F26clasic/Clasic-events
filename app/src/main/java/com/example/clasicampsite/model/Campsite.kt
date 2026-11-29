@@ -29,6 +29,8 @@ import java.time.LocalDate
  * @property lotteryResolved True once winners have been drawn automatically (US 02.05.01)
  * @property winners Device IDs of the entrants who won the automatic draw
  * @property lotteryCapacity Most entrants the waitlist can hold, or null for no limit (US 02.03.01)
+ * @property lotteryOpens First day people can join the lottery, or null to open right away
+ * (US 02.04.03)
  */
 data class Campsite(
     var id: String = "",
@@ -50,8 +52,24 @@ data class Campsite(
     var lotteryDeadline: LocalDate? = null,
     var lotteryResolved: Boolean = false,
     var winners: List<String> = emptyList(),
-    var lotteryCapacity: Int? = null
-)
+    var lotteryCapacity: Int? = null,
+    var lotteryOpens: LocalDate? = null
+) {
+    /**
+     * Checks if people can join the lottery on [today]: the registration period has started and
+     * the last day to join hasn't passed (US 02.04.03).
+     *
+     * @param today the date to check
+     * @return true if the lottery is open for joining
+     */
+    fun isLotteryOpen(today: LocalDate): Boolean {
+        val opens = lotteryOpens
+        val deadline = lotteryDeadline
+        if (opens != null && today.isBefore(opens)) return false
+        if (deadline != null && today.isAfter(deadline)) return false
+        return true
+    }
+}
 
 /**
  * The filters picked on the campsite list (US 01.01.02).

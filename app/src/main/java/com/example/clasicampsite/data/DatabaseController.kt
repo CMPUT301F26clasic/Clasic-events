@@ -185,7 +185,8 @@ class DatabaseController {
             "lotteryCapacity" to campsite.lotteryCapacity,
             "availableFrom" to campsite.availableFrom.toString(),
             "availableTo" to campsite.availableTo.toString(),
-            "lotteryDeadline" to campsite.lotteryDeadline?.toString()
+            "lotteryDeadline" to campsite.lotteryDeadline?.toString(),
+            "lotteryOpens" to campsite.lotteryOpens?.toString()
         )
 
 
@@ -266,6 +267,7 @@ class DatabaseController {
         lotteryDeadline = getString("lotteryDeadline")?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
         lotteryResolved = getBoolean("lotteryResolved") ?: false,
         winners = (get("winners") as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
+        lotteryOpens = getString("lotteryOpens")?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
     )
 
     /** Fetches the lottery with [lotteryId], or null if it doesn't exist */
@@ -757,8 +759,8 @@ class DatabaseController {
     }
     /**
      * Adds a user to a campsite's lottery (US 01.01.06).
-     * Rejects if the user owns the campsite, the lottery has already been drawn, or its
-     * deadline to join has passed.
+     * Rejects if the user owns the campsite, the lottery has already been drawn, its registration
+     * period hasn't started yet (US 02.04.03), or its deadline to join has passed.
      *
      * @param campsiteId the campsite's Firestore ID
      * @param userId the user's device ID
@@ -773,7 +775,10 @@ class DatabaseController {
         require(!hasLotteryBeenDrawn(campsiteId)) {
             "This lottery has already been drawn."
         }
-        require(site?.lotteryDeadline?.let { LocalDate.now().isAfter(it) } != true) {
+        require(site.lotteryOpens?.let { LocalDate.now().isBefore(it) } != true) {
+            "Registration for this lottery opens on ${site.lotteryOpens}."
+        }
+        require(site.lotteryDeadline?.let { LocalDate.now().isAfter(it) } != true) {
             "Registration for this lottery is closed."
         }
 
@@ -863,6 +868,17 @@ class DatabaseController {
      */
     suspend fun updateLotteryDeadline(campsiteId: String, deadline: LocalDate) {
         campsites.document(campsiteId).update("lotteryDeadline", deadline.toString()).await()
+    }
+
+    /**
+     * Sets the first day people can join a campsite's lottery, the start of its registration
+     * period (US 02.04.03).
+     *
+     * @param campsiteId the campsite's Firestore ID
+     * @param opens the first day to join
+     */
+    suspend fun updateLotteryOpens(campsiteId: String, opens: LocalDate) {
+        campsites.document(campsiteId).update("lotteryOpens", opens.toString()).await()
     }
 
     /**

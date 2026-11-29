@@ -152,13 +152,13 @@ class CampsiteFormTest {
         assertEquals(campsite, CampsiteForm.from(campsite).applyTo(campsite))
     }
 
-    /** US 02.01.01: available dates have to be picked together */
+    /** US 02.01.01, US 02.04.04: available dates have to be picked together */
     @Test
     fun onlyOneAvailableDateIsAnError() {
         assertEquals("Pick both available dates", validForm.copy(availableFrom = LocalDate.of(2027, 5, 1)).errorMessage())
     }
 
-    /** US 02.01.01: the last available night can't be before the first */
+    /** US 02.01.01, US 02.04.04: the last available night can't be before the first */
     @Test
     fun datesInWrongOrderAreAnError() {
         val form = validForm.copy(availableFrom = LocalDate.of(2027, 5, 10), availableTo = LocalDate.of(2027, 5, 1))
@@ -174,7 +174,7 @@ class CampsiteFormTest {
         assertNull(validForm.copy(numberOfWinners = "3").errorMessage())
     }
 
-    /** US 02.01.01: the dates and number of winners are saved with the campsite */
+    /** US 02.01.01, US 02.04.01, US 02.04.04: the dates and number of winners are saved with the campsite */
     @Test
     fun datesAndWinnersAreSaved() {
         val form = validForm.copy(
