@@ -1,7 +1,8 @@
 /**
- * Purpose: Lets a campsite owner set the number of lottery winners, view the waitlist,
- * and draw/notify entrants (US 02.04.05, US 02.09.01, #5). Drawing saves the winners in a
- * lottery so they can pick their dates (US 02.05.01).
+ * Purpose: Lets a campsite owner update their lottery listing, set the number of winners and
+ * optional waitlist capacity, view the waitlist, and draw/notify entrants
+ * (US 02.04.05, US 02.04.06, US 02.04.07, US 02.09.01, #5).
+ * Drawing saves the winners in a lottery so they can pick their dates (US 02.05.01).
  * The owner can also set a last day to join; once it passes, the lottery is drawn
  * automatically the next time someone opens the campsite (US 02.05.01).
  * Outstanding issues: The automatic draw waits until someone opens the campsite.
@@ -46,14 +47,14 @@ import java.time.LocalDate
 
 /**
  * The following ui and function layouts are from, ChatGPT "Provide a layout for my lotterymanagementscreen", 2026-11-06
- */
-/**
+ *
+ *
  * Screen where a campsite owner manages lottery winner count, draws winners and notifies entrants.
  *
  * @param navController used to go back
  * @param campsiteId the Firestore ID of the campsite whose lottery is managed
  * @param dbController where the campsite, entrants and lottery are loaded from and saved
- */
+ **/
 @Composable
 fun LotteryManagementScreen(
     navController: NavController,
@@ -63,7 +64,10 @@ fun LotteryManagementScreen(
     var winnerCount by remember { mutableStateOf("") }
     /** last day to join, typed like 2027-05-01 */
     var deadlineText by remember { mutableStateOf("") }
+    var capacityText by remember { mutableStateOf("") }
+    var capacityMessage by remember { mutableStateOf("") }
     var entrantNames by remember { mutableStateOf<List<String>>(emptyList()) }
+    var entrantCount by remember { mutableStateOf(0) }
 
     var isLoading by remember { mutableStateOf(true) }
     var isSaving by remember { mutableStateOf(false) }
@@ -94,11 +98,15 @@ fun LotteryManagementScreen(
                 campsiteName = loaded.name
                 winnerCount = loaded.numberOfWinners.toString()
                 deadlineText = loaded.lotteryDeadline?.toString() ?: ""
+                capacityText = loaded.lotteryCapacity?.toString() ?: ""
                 drawnLottery = dbController.getLottery(campsiteId)
 
-                val entrantIds = dbController.getLotteryEntrantIds(campsiteId)
-                entrantNames = entrantIds.map { id ->
-                    dbController.getUser(id).name.ifBlank { "Unnamed user" }
+                val entrants = dbController.getLotteryEntrants(campsiteId)
+                entrantCount = entrants.size
+
+                entrantNames = entrants.map { entrant ->
+                    val user = dbController.getUser(entrant.userId)
+                    user.name.ifBlank { "Unnamed user" }
                 }
             }
         } catch (e: Exception) {
@@ -186,6 +194,76 @@ fun LotteryManagementScreen(
             }
             Spacer(modifier = Modifier.height(16.dp))
 
+            Text(
+                text = "Lottery Waitlist Capacity",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                text = "Optional. Leave blank for unlimited entrants.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            OutlinedTextField(
+                value = capacityText,
+                onValueChange = {
+                    capacityText = it.filter(Char::isDigit)
+                    capacityMessage = ""
+                    actionError = null
+                },
+                label = { Text("Maximum entrants (optional)") },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth().testTag("lotteryCapacityField")
+            )
+
+            Button(
+                enabled = !isSaving,
+                onClick = {
+                    val capacity = if (capacityText.isBlank()) null else capacityText.toIntOrNull()
+
+                    if (capacityText.isNotBlank() && (capacity == null || capacity <= 0)) {
+                        capacityMessage = "Enter a capacity greater than zero, or leave it blank."
+                    } else {
+                        coroutineScope.launch {
+                            try {
+                                isSaving = true
+                                capacityMessage = ""
+                                actionError = null
+                                dbController.updateLotteryCapacity(campsiteId, capacity)
+                                campsite = campsite?.copy(lotteryCapacity = capacity)
+                                capacityMessage = if (capacity == null) {
+                                    "Waitlist capacity removed; unlimited entrants allowed."
+                                } else {
+                                    "Waitlist capacity updated to $capacity."
+                                }
+                            } catch (e: Exception) {
+                                capacityMessage = e.localizedMessage
+                                    ?: "Failed to update waitlist capacity."
+                            } finally {
+                                isSaving = false
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.testTag("saveLotteryCapacityButton")
+            ) {
+                Text(if (isSaving) "Saving..." else "Save Waitlist Capacity")
+            }
+
+            if (capacityMessage.isNotBlank()) {
+                Text(
+                    text = capacityMessage,
+                    color = if (capacityMessage.startsWith("Waitlist capacity") ||
+                        capacityMessage.startsWith("Waitlist capacity removed")) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                    modifier = Modifier.testTag("lotteryCapacityMessage")
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             /** last day to join; after it, the lottery draws itself (US 02.05.01) */
             OutlinedTextField(
                 value = deadlineText,
@@ -196,7 +274,8 @@ fun LotteryManagementScreen(
                 },
                 label = { Text("Last day to join (YYYY-MM-DD)") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag("deadlineField"))
+                modifier = Modifier.fillMaxWidth().testTag("deadlineField")
+            )
 
             Button(
                 enabled = !isSaving,
@@ -320,8 +399,12 @@ fun LotteryManagementScreen(
             )
 
             Text(
-                text = "${entrantNames.size} entrants",
+                text = "$entrantCount entrants",
                 style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = "Capacity: ${campsite?.lotteryCapacity?.toString() ?: "Unlimited"}",
+                style = MaterialTheme.typography.bodySmall
             )
 
             Spacer(modifier = Modifier.height(8.dp))

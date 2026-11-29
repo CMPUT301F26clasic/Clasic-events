@@ -1,11 +1,13 @@
 /**
  * Purpose: Displays details for a single campsite and lets users join/leave its lottery,
- * submit a 1-5 star rating, write a review (US 01.13.02) and message the owner (US 01.14.01).
+ * submit a 1-5 star rating, write a review (US 01.13.02), message the owner (US 01.14.01), and
+ * view the campsite QR code as its owner (US 02.02.01).
  * Opening a campsite whose lottery deadline has passed draws its winners (US 02.05.01).
  * Outstanding issues: The automatic draw only happens when someone opens the campsite.
  */
 package com.example.clasicampsite
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -31,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -92,6 +96,10 @@ fun CampsiteDetailScreen(
     var messageSent by remember { mutableStateOf(false) }
     /** winners of this campsite's lottery once it has been drawn, by the owner or automatically */
     var drawnWinners by remember { mutableStateOf<List<String>?>(null) }
+    var lotteryDrawn by remember { mutableStateOf(false) }
+    val campsiteQrBitmap = remember(campsite?.id) {
+        campsite?.id?.takeIf { it.isNotBlank() }?.let { QRCode.generate(QRCode.campsiteUri(it)) }
+    }
 
     /** Fetch details from Firestore when campsiteId changes */
     LaunchedEffect(campsiteId) {
@@ -107,6 +115,8 @@ fun CampsiteDetailScreen(
                     alreadyinLottery =
                         userId != null && dbController.isUserInLottery(campsiteId, userId)
                     userrating = dbController.getUserRating(campsiteId, userId)
+                    /** drawn by the owner, automatically, or as part of a shared lottery */
+                    lotteryDrawn = dbController.hasLotteryBeenDrawn(campsiteId)
                     val drawn = dbController.getLottery(campsiteId)
                     drawnWinners = when {
                         drawn?.hasBeenDrawn() == true -> drawn.winners
@@ -204,47 +214,64 @@ fun CampsiteDetailScreen(
                     }
                 }
             }
+            val isOwner = site.ownerId.isNotBlank() && site.ownerId == userId
 
             val winners = drawnWinners
             val deadlinePassed = site.lotteryDeadline?.let { LocalDate.now().isAfter(it) } ?: false
-            val isOwner = site.ownerId.isNotBlank() && site.ownerId == userId
 
-            if (winners != null || deadlinePassed) {
-                Text(
-                    text = when {
-                        winners != null && userId in winners -> "You won this lottery! Open Reservations to pick your dates."
-                        winners != null && alreadyinLottery -> "You weren't selected this time."
-                        else -> "Registration for this lottery is closed."
-                    },
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.testTag("lotteryResultText")
-                )
-            } else if (isOwner) {
-                Text(
-                    text = "This is your campsite, so you can't join its lottery.",
-                    modifier = Modifier.testTag("ownCampsiteText")
-                )
-            } else if (alreadyinLottery) {
-                OutlinedButton(
-                    onClick = onToggle,
-                    enabled = !updateLottery && userId != null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("leaveLotteryButton")
-                ) {
-                    Text(if (updateLottery) "Leaving..." else "Leave Lottery")
+            when {
+                isOwner -> {
+                    Text(
+                        text = "You own this campsite.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag("ownerLotteryMessage"),
+                    )
                 }
-            } else {
-                Button(
-                    onClick = onToggle,
-                    enabled = !updateLottery && userId != null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("joinLotteryButton")
-                ) {
-                    Text(if (updateLottery) "Joining..." else "Join Lottery")
+                winners != null && userId in winners -> {
+                    Text(
+                        text = "You won this lottery! Open Reservations to pick your dates.",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.testTag("lotteryResultText")
+                    )
+                }
+                deadlinePassed && !lotteryDrawn -> {
+                    Text(
+                        text = "Registration for this lottery is closed.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag("lotteryResultText")
+                    )
+                }
+                lotteryDrawn -> {
+                    Text(
+                        text = "This lottery has already been drawn.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.testTag("lotteryClosedText"),
+                    )
+                }
+                alreadyinLottery -> {
+                    OutlinedButton(
+                        onClick = onToggle,
+                        enabled = !updateLottery && userId != null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("leaveLotteryButton")
+                    ) {
+                        Text(if (updateLottery) "Leaving..." else "Leave Lottery")
+                    }
+                }
+                else -> {
+                    Button(
+                        onClick = onToggle,
+                        enabled = !updateLottery && userId != null,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("joinLotteryButton")
+                    ) {
+                        Text(if (updateLottery) "Joining..." else "Join Lottery")
+                    }
                 }
             }
+
 
             lotteryError?.let { message ->
                 Text(
@@ -341,6 +368,24 @@ fun CampsiteDetailScreen(
                             modifier = Modifier.testTag("manageLotteryButton")
                         ) {
                             Text("Manage Lottery")
+                        }
+                        if (campsiteQrBitmap != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Campsite QR Code",
+                                style = MaterialTheme.typography.titleMedium
+                            )
+                            Image(
+                                bitmap = campsiteQrBitmap.asImageBitmap(),
+                                contentDescription = "QR code linking to ${site.name} campsite details",
+                                modifier = Modifier
+                                    .size(220.dp)
+                                    .testTag("campsiteQrCode")
+                            )
+                            Text(
+                                text = "Scan to open this campsite's details in ClasiCampsite.",
+                                style = MaterialTheme.typography.bodySmall
+                            )
                         }
                     }
                 }

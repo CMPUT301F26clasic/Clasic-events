@@ -1,5 +1,6 @@
 /**
- * Purpose: Data model for a campsite listing, stored in the Firestore "campsites" collection.
+ * Purpose: Represents a campsite and stores the information needed to display and manage it,
+ * including its lottery details and optional waitlist capacity (US 02.04.06, US 02.04.07).
  * Outstanding issues: None.
  */
 package com.example.clasicampsite.model
@@ -27,6 +28,7 @@ import java.time.LocalDate
  * @property lotteryDeadline Last day people can join the lottery, or null if there is none
  * @property lotteryResolved True once winners have been drawn automatically (US 02.05.01)
  * @property winners Device IDs of the entrants who won the automatic draw
+ * @property lotteryCapacity Most entrants the waitlist can hold, or null for no limit (US 02.03.01)
  */
 data class Campsite(
     var id: String = "",
@@ -47,7 +49,8 @@ data class Campsite(
     var longitude: Double? = null,
     var lotteryDeadline: LocalDate? = null,
     var lotteryResolved: Boolean = false,
-    var winners: List<String> = emptyList()
+    var winners: List<String> = emptyList(),
+    var lotteryCapacity: Int? = null
 )
 
 /**
