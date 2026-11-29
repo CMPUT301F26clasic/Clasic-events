@@ -1,112 +1,195 @@
 /**
- * Purpose: The app's Material theme. Picks the light, dark or colour blind colour scheme.
- * Outstanding issues: None.
+ * Purpose: The app's Material theme from the Campsite design. It builds the normal look and the
+ * colour blind looks (protanopia, deuteranopia, tritanopia), and gives screens the few extra
+ * design colours Material doesn't have, such as the star and highlight pill colours.
+ * Outstanding issues: The design has no dark mode, so the app always uses the light look.
  */
 package com.example.clasicampsite.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80,
-    background = Color(0xFF1C1B1F),
-    surface = Color(0xFF1C1B1F),
-    onBackground = Color.White,
-    onSurface = Color.White
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40,
-    background = Color.White,
-    surface = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F)
-)
 
 /**
- * builds a color blind scheme on the same backgrounds as above. Only the button (primary)
- * and error colors change, picked so each type of color blindness can tell them apart.
- */
-private fun colorBlindScheme(darkTheme: Boolean, primary: Color, error: Color) =
-    if (darkTheme) {
-        darkColorScheme(
-            primary = primary,
-            onPrimary = Color.Black,
-            secondary = primary,
-            tertiary = primary,
-            error = error,
-            background = Color(0xFF1C1B1F),
-            surface = Color(0xFF1C1B1F),
-            onBackground = Color.White,
-            onSurface = Color.White
-        )
-    } else {
-        lightColorScheme(
-            primary = primary,
-            onPrimary = Color.White,
-            secondary = primary,
-            tertiary = primary,
-            error = error,
-            background = Color.White,
-            surface = Color.White,
-            onBackground = Color(0xFF1C1B1F),
-            onSurface = Color(0xFF1C1B1F)
-        )
-    }
-
-/**
- * The app's theme. It picks the colours for the chosen colour blind mode.
+ * Design colours that don't fit a Material colour role.
  *
- * @param darkTheme whether the phone is in dark mode
- * @param dynamicColor whether to use the phone's wallpaper colours on Android 12+
+ * @property highlight pill colour for "You won" and "Lottery open"
+ * @property onHighlight text on [highlight]
+ * @property highlightSoft background of highlight cards
+ * @property onHighlightSoft text on [highlightSoft]
+ * @property star colour of rating stars and small accent icons
+ * @property muted secondary text such as locations and dates
+ * @property line thin borders and dividers
+ * @property photoPlaceholder colour behind a campsite with no photo
+ * @property neutral background of neutral pills such as "Completed"
+ * @property onNeutral text on [neutral]
+ */
+@Immutable
+data class CampsiteColors(
+    val highlight: Color,
+    val onHighlight: Color,
+    val highlightSoft: Color,
+    val onHighlightSoft: Color,
+    val star: Color,
+    val muted: Color,
+    val line: Color,
+    val photoPlaceholder: Color,
+    val neutral: Color,
+    val onNeutral: Color,
+)
+
+/** extra colours for the normal look */
+private val NormalExtras = CampsiteColors(
+    highlight = CampPink,
+    onHighlight = CampOnPink,
+    highlightSoft = CampPinkSoft,
+    onHighlightSoft = CampPinkSoftInk,
+    star = CampPinkDeep,
+    muted = CampMuted,
+    line = CampLine,
+    photoPlaceholder = CampCardTint,
+    neutral = CampNeutral,
+    onNeutral = CampNeutralInk,
+)
+
+/** extra colours for protanopia and deuteranopia: orange highlights instead of pink */
+private val BlueOrangeExtras = NormalExtras.copy(
+    highlight = ColorBlindOrange,
+    onHighlight = ColorBlindOnOrange,
+    highlightSoft = ColorBlindOrangeSoft,
+    onHighlightSoft = ColorBlindOrangeSoftInk,
+    star = ColorBlindAmber,
+    photoPlaceholder = ColorBlindBlueSoft,
+)
+
+/** lets any screen read the extra colours through [CampsiteTheme.colors] */
+val LocalCampsiteColors = staticCompositionLocalOf { NormalExtras }
+
+/** Shortcut for the extra design colours of the current look. */
+object CampsiteTheme {
+    /** the extra colours for the look that is showing now */
+    val colors: CampsiteColors
+        @Composable get() = LocalCampsiteColors.current
+}
+
+/**
+ * Builds a Material colour scheme on the design's pink background and white cards. Only the
+ * button colour and the cancel/reject colour change between looks.
+ *
+ * @param primary colour for buttons, links and the selected tab
+ * @param primarySoft pale version of [primary] behind selected chips
+ * @param onPrimarySoft text on [primarySoft]
+ * @param error colour for cancel, reject and remove
+ * @param errorSoft pale version of [error] behind "Cancelled" pills
+ * @param onErrorSoft text on [errorSoft]
+ * @param accent colour for stars and small icons
+ * @param accentSoft background of highlight cards
+ * @param onAccentSoft text on [accentSoft]
+ * @return the colour scheme for MaterialTheme
+ */
+private fun campsiteScheme(
+    primary: Color,
+    primarySoft: Color,
+    onPrimarySoft: Color,
+    error: Color,
+    errorSoft: Color,
+    onErrorSoft: Color,
+    accent: Color,
+    accentSoft: Color,
+    onAccentSoft: Color,
+): ColorScheme = lightColorScheme(
+    primary = primary,
+    onPrimary = Color.White,
+    primaryContainer = primarySoft,
+    onPrimaryContainer = onPrimarySoft,
+    secondary = primary,
+    onSecondary = Color.White,
+    secondaryContainer = primarySoft,
+    onSecondaryContainer = onPrimarySoft,
+    tertiary = accent,
+    onTertiary = Color.White,
+    tertiaryContainer = accentSoft,
+    onTertiaryContainer = onAccentSoft,
+    error = error,
+    onError = Color.White,
+    errorContainer = errorSoft,
+    onErrorContainer = onErrorSoft,
+    background = CampBackground,
+    onBackground = CampInk,
+    surface = CampCard,
+    onSurface = CampInk,
+    surfaceVariant = CampNeutral,
+    onSurfaceVariant = CampMuted,
+    surfaceTint = Color.Transparent,
+    surfaceContainerLowest = CampCard,
+    surfaceContainerLow = CampCard,
+    surfaceContainer = CampCard,
+    surfaceContainerHigh = CampCard,
+    surfaceContainerHighest = CampCard,
+    outline = CampFaint,
+    outlineVariant = CampLine,
+)
+
+/** the normal look: teal buttons, pink highlights, red only for cancel */
+private val NormalScheme = campsiteScheme(
+    CampTeal, CampTealSoft, CampTealSoftInk,
+    CampRed, CampRedSoft, CampRedSoftInk,
+    CampPinkDeep, CampPinkSoft, CampPinkSoftInk,
+)
+
+/**
+ * The app's theme. It picks the colours for the chosen colour blind mode, the Plus Jakarta Sans
+ * text styles and the rounded shapes.
+ *
+ * @param darkTheme kept so older calls still compile; the design has no dark mode so it is ignored
+ * @param dynamicColor kept so older calls still compile; wallpaper colours are not used
  * @param colorMode the colour blind mode picked on the Profile screen
  * @param content the screens shown inside the theme
  */
 @Composable
 fun ClasiCampsiteTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     dynamicColor: Boolean = false,
-    /** color blind mode picked on the Profile screen */
     colorMode: String = "regular",
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        /** red-blind people see reds as dark, so errors are orange instead */
-        colorMode == "protanopia" ->
-            if (darkTheme) colorBlindScheme(true, ColorBlindSkyBlue, ColorBlindOrange)
-            else colorBlindScheme(false, ColorBlindBlue, ColorBlindAmber)
-        /** for green-blind people, blue and orange-red are the easiest pair to tell apart */
-        colorMode == "deuteranopia" ->
-            if (darkTheme) colorBlindScheme(true, ColorBlindSkyBlue, ColorBlindVermillion)
-            else colorBlindScheme(false, ColorBlindBlue, ColorBlindVermillion)
-        /** blue-blind people mix up blue/green but see red well, so teal and red */
-        colorMode == "tritanopia" ->
-            if (darkTheme) colorBlindScheme(true, TritanTealLight, TritanRedLight)
-            else colorBlindScheme(false, TritanTeal, TritanRed)
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val colorScheme = when (colorMode) {
+        /** red-blind people see reds as dark, so buttons are blue and errors a bright vermillion */
+        "protanopia" -> campsiteScheme(
+            ColorBlindBlue, ColorBlindBlueSoft, ColorBlindBlueSoftInk,
+            ColorBlindVermillion, ColorBlindVermillionSoft, ColorBlindVermillionSoftInk,
+            ColorBlindAmber, ColorBlindOrangeSoft, ColorBlindOrangeSoftInk,
+        )
+        /** for green-blind people, blue and orange are the easiest pair to tell apart */
+        "deuteranopia" -> campsiteScheme(
+            ColorBlindBlue, ColorBlindBlueSoft, ColorBlindBlueSoftInk,
+            ColorBlindVermillion, ColorBlindVermillionSoft, ColorBlindVermillionSoftInk,
+            ColorBlindAmber, ColorBlindOrangeSoft, ColorBlindOrangeSoftInk,
+        )
+        /** blue-blind people mix up blue/green but see red and pink well, so teal and red */
+        "tritanopia" -> campsiteScheme(
+            TritanTeal, TritanTealSoft, TritanTealSoftInk,
+            TritanRed, CampRedSoft, CampRedSoftInk,
+            CampPinkDeep, CampPinkSoft, CampPinkSoftInk,
+        )
+        else -> NormalScheme
+    }
+    val extras = when (colorMode) {
+        "protanopia", "deuteranopia" -> BlueOrangeExtras
+        else -> NormalExtras
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    CompositionLocalProvider(LocalCampsiteColors provides extras) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            shapes = CampsiteShapes,
+            content = content
+        )
+    }
 }

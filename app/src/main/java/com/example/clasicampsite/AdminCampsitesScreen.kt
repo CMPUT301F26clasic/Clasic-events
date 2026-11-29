@@ -1,6 +1,7 @@
 /**
  * Purpose: The admin screen that lists every campsite. Tapping one opens its details,
- * and admins can remove campsites that violate policy after confirming.
+ * and admins can remove campsites that violate policy after confirming (US 03.01.01).
+ * Removing one also removes its waitlist, ratings, reviews, reservations and lottery.
  * Only admins can use it; everyone else sees "Admins only" (US 03.11.01).
  * Outstanding issues: None.
  */

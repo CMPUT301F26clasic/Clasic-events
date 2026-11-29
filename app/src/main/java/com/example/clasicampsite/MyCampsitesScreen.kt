@@ -1,14 +1,18 @@
-/*
+/**
  * Purpose: Shows all the campsites an owner has made (US 02.03.01) and has a button
- * to add a new one (US 02.01.01). Tap a campsite to see or edit it.
- * Outstanding issues: None right now. */
+ * to add a new one (US 02.01.01). Owners can open campsite details to view its QR code
+ * (US 02.02.01).
+ * Outstanding issues: None right now.
+ */
 package com.example.clasicampsite
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -33,7 +37,7 @@ import com.example.clasicampsite.model.Campsite
 fun MyCampsitesScreen(navController: NavController) {
     val viewModel: MyCampsitesViewModel = viewModel()
 
-    // Runs each time the screen is shown, so a newly saved campsite appears.
+    /** Runs each time the screen is shown, so a newly saved campsite appears. */
     LaunchedEffect(Unit) { viewModel.load() }
 
     Column(
@@ -53,6 +57,19 @@ fun MyCampsitesScreen(navController: NavController) {
         ) {
             Text("Register a campsite")
         }
+        Button(
+            onClick = { navController.navigate("shared_lottery") },
+            modifier = Modifier.fillMaxWidth().testTag("createSharedLotteryNavButton"),
+        ) {
+            Text("Create a shared lottery")
+        }
+        /** US 02.10.02: every notification this owner has sent to their waitlists */
+        Button(
+            onClick = { navController.navigate("sent_notifications") },
+            modifier = Modifier.fillMaxWidth().testTag("sentNotificationsButton"),
+        ) {
+            Text("Sent notifications")
+        }
 
         when {
             viewModel.loading && viewModel.campsites.isEmpty() -> Text("Loading...")
@@ -61,20 +78,43 @@ fun MyCampsitesScreen(navController: NavController) {
                 "You haven't registered any campsites yet.",
                 modifier = Modifier.testTag("noCampsitesText"),
             )
-            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else -> LazyColumn(
+                modifier = Modifier.testTag("myCampsitesList"),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 items(viewModel.campsites, key = { it.id }) { campsite ->
-                    OwnerCampsiteRow(campsite) {
-                        navController.navigate("campsite_form/${campsite.id}")
-                    }
+                    OwnerCampsiteRow(
+                        campsite = campsite,
+                        onClick = { navController.navigate("campsite_form/${campsite.id}") },
+                        onViewDetails = { navController.navigate("campsite_detail/${campsite.id}") },
+                        onViewSchedule = { navController.navigate("owner_schedule/${campsite.id}") },
+                        onManageLottery = { navController.navigate("manage_lottery/${campsite.id}") },
+                        onReservations = { navController.navigate("owner_reservations/${campsite.id}") },
+                    )
                 }
             }
         }
     }
 }
 
-/** One card in the list. Tapping it runs [onClick]. */
+/**
+ * One card in the list. Tapping it runs [onClick].
+ *
+ * @param campsite the campsite shown on the card
+ * @param onClick opens the campsite to view or edit it
+ * @param onViewSchedule opens its bookings and reservations
+ * @param onManageLottery opens its lottery, to set the winners and draw them (US 02.05.01)
+ * @param onReservations opens its guests, to message one of them (US 02.12.01)
+ */
 @Composable
-private fun OwnerCampsiteRow(campsite: Campsite, onClick: () -> Unit) {
+private fun OwnerCampsiteRow(
+    campsite: Campsite,
+    onClick: () -> Unit,
+    onViewDetails: () -> Unit,
+    onViewSchedule: () -> Unit,
+    onManageLottery: () -> Unit,
+    onReservations: () -> Unit,
+) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).testTag("myCampsiteItem"),
     ) {
@@ -85,6 +125,31 @@ private fun OwnerCampsiteRow(campsite: Campsite, onClick: () -> Unit) {
                 "Up to ${campsite.maxOccupancy} guests · $${campsite.pricePerNight}/night",
                 style = MaterialTheme.typography.bodySmall,
             )
+            Spacer(modifier = Modifier.height(8.dp))
+            Button(
+                onClick = onViewDetails,
+                modifier = Modifier.testTag("viewCampsiteDetailsButton_${campsite.id}"),
+            ) {
+                Text("View Details & QR Code")
+            }
+            Button(
+                onClick = onViewSchedule,
+                modifier = Modifier.testTag("viewScheduleButton"),
+            ) {
+                Text("View Bookings & Reservations")
+            }
+            Button(
+                onClick = onManageLottery,
+                modifier = Modifier.testTag("manageLotteryButton_${campsite.id}"),
+            ) {
+                Text("Manage Lottery")
+            }
+            Button(
+                onClick = onReservations,
+                modifier = Modifier.testTag("viewReservationsButton"),
+            ) {
+                Text("Message Guests")
+            }
         }
     }
 }

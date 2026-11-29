@@ -1,4 +1,3 @@
-
 /**
  * Purpose: Shows the list of campsites, with a search bar (US 01.01.01) and filters for location,
  * dates and number of guests (US 01.01.02). Tapping a campsite opens its details.
@@ -94,8 +93,10 @@ internal fun Campsite.matchesFilter(filter: CampsiteFilter): Boolean {
 
     if (filter.guests != null && maxOccupancy < filter.guests) return false
 
-    // The campsite must be available for the whole requested stay.
-    // If only one date is picked, that single date must be available.
+    /**
+     * The campsite must be available for the whole requested stay.
+     * If only one date is picked, that single date must be available.
+     */
     val needFrom = filter.startDate ?: filter.endDate
     val needTo = filter.endDate ?: filter.startDate
     if (needFrom != null && needTo != null) {
@@ -147,6 +148,7 @@ fun CampsiteListScreen(
     ) {
         Button(
             onClick = { navController.popBackStack() },
+            /** back button */
             modifier = Modifier.testTag("backButton")
         ) {
             Text("Back")
@@ -312,7 +314,7 @@ private fun FilterDialog(
                     Text(
                         text = "End date must be after start date",
                         fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.error,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                 }

@@ -1,10 +1,13 @@
 /**
- * Purpose: Shows the in-app notifications sent to this user, newest first (US 01.05.01):
- * lottery results and messages from campsite owners.
- * Outstanding issues: None known.
+ * Purpose: Displays in-app notifications for the user, including campsite lottery
+ * win and loss updates (#5) and messages between owners and campers (US 02.12.01, US 01.14.01),
+ * labelled with the campsite they are about.
+ * Outstanding issues: None.
  */
 package com.example.clasicampsite
 
+import android.provider.Settings
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,10 +15,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,38 +28,46 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.clasicampsite.data.DatabaseController
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
- * The Notifications screen for the person using this device.
+ * Shows this user's notifications, newest first, like lottery wins and losses (US 01.03.01).
  *
- * @param navController used to navigate back
+ * @param navController used to go back
+ * @param deviceId the device ID of the user whose notifications are shown, or "" for this phone
  * @param dbController where the notifications are loaded from
  */
 @Composable
 fun NotificationScreen(
     navController: NavController,
-    dbController: DatabaseController = remember { DatabaseController() }
+    deviceId: String = "",
+    dbController: DatabaseController = remember { DatabaseController() },
 ) {
-    val context = LocalContext.current
-    var notifications by remember { mutableStateOf<List<DatabaseController.UserNotification>>(emptyList()) }
+    var notifications by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
 
-    LaunchedEffect(Unit) {
+    /**
+     * The app's "notifications" route doesn't pass an ID, so fall back to this phone's ID
+     * (the same ID the rest of the app uses to identify users, US 01.09.01).
+     */
+    val context = LocalContext.current
+    val userId = remember(deviceId) {
+        deviceId.ifBlank {
+            Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
+        }
+    }
+
+    LaunchedEffect(userId) {
         try {
-            notifications = dbController.getNotificationsForUser(AdminAccess.deviceId(context))
-        } catch (e: Exception) {
-            errorMessage = "Failed to load notifications: ${e.localizedMessage}"
+            isLoading = true
+            notifications = dbController.getNotifications(userId)
+        } catch (_: Exception) {
+            notifications = emptyList()
         } finally {
             isLoading = false
         }
@@ -68,31 +79,42 @@ fun NotificationScreen(
     ) {
         Button(
             onClick = { navController.popBackStack() },
-            modifier = Modifier.testTag("backButton")
+            modifier = Modifier.testTag("backButton"),
         ) {
             Text("Back")
         }
 
-        Text("Notifications", fontSize = 24.sp)
+        Text(
+            text = "Notifications",
+            fontSize = 24.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.testTag("notificationsTitle"),
+        )
 
         when {
-            isLoading -> CircularProgressIndicator()
-            errorMessage != null -> Text(errorMessage!!, color = MaterialTheme.colorScheme.error)
+            isLoading -> Text("Loading notifications...")
             notifications.isEmpty() -> Text(
-                "No notifications yet.",
-                modifier = Modifier.testTag("noNotificationsText")
+                text = "No notifications yet.",
+                modifier = Modifier.testTag("emptyNotificationsText"),
             )
             else -> LazyColumn(
-                modifier = Modifier.testTag("notificationList"),
+                modifier = Modifier.fillMaxWidth().weight(1f).testTag("notificationsList"),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                itemsIndexed(notifications) { _, notification ->
-                    Card(Modifier.fillMaxWidth().testTag("notificationItem")) {
-                        Column(Modifier.padding(12.dp)) {
-                            Text(notification.message)
+                items(notifications) { notification ->
+                    Card(modifier = Modifier.fillMaxWidth().testTag("notificationItem")) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            val label = notificationLabel(notification)
+                            if (label.isNotBlank()) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                             Text(
-                                dateFormat.format(Date(notification.sentAt)),
-                                style = MaterialTheme.typography.bodySmall
+                                text = notification["message"] as? String ?: "",
+                                style = MaterialTheme.typography.bodyMedium,
                             )
                         }
                     }
@@ -100,4 +122,20 @@ fun NotificationScreen(
             }
         }
     }
+}
+
+/**
+ * Builds the small line shown above a notification: who it's from and which campsite.
+ *
+ * @param notification the notification's Firestore fields
+ * @return text like "Message from the owner · Pine Ridge", or "" if there is nothing to show
+ */
+private fun notificationLabel(notification: Map<String, Any?>): String {
+    val from = when (notification["type"]) {
+        "owner_message" -> "Message from the owner"
+        "entrant_message" -> "Message from a camper"
+        else -> ""
+    }
+    val campsite = notification["campsiteName"] as? String ?: ""
+    return listOf(from, campsite).filter { it.isNotBlank() }.joinToString(" · ")
 }

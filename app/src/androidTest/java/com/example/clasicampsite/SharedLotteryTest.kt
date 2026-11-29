@@ -134,7 +134,7 @@ class SharedLotteryTest {
         assertTrue(siteTwoId in saved.first().campsiteIds)
     }
 
-    /** Entrants who join a campsite in a shared lottery can be drawn as winners and book. */
+    /** US 02.04.08: entrants who join a campsite in a shared lottery can be drawn as winners and book. */
     @Test
     fun sharedLotteryCanBeJoinedDrawnAndWon() = runBlocking {
         val entrantId = "shared_entrant_${UUID.randomUUID()}"
