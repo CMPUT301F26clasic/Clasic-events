@@ -65,9 +65,11 @@ fun LotteryManagementScreen(
                 campsiteName = campsite.first
                 winnerCount = campsite.second.toString()
 
-                val entrantIds = dbController.getLotteryEntrantIds(campsiteId)
-                entrantNames = entrantIds.map { id ->
-                    dbController.getUser(id).name.ifBlank { "Unnamed user" }
+                val entrants = dbController.getLotteryEntrants(campsiteId)
+
+                entrantNames = entrants.map { entrant ->
+                    val user = dbController.getUser(entrant.userId)
+                    user.name.ifBlank { "Unnamed user" }
                 }
             }
         } catch (e: Exception) {

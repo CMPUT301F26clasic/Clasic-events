@@ -1,7 +1,7 @@
-/*
-Purpose: Holds the admin's list of every campsite.
-Outstanding issues: Anyone can open this screen for now. It should only show for admins once
-roles are added.
+/**
+ * Purpose: Holds the admin's list of every campsite.
+ * Outstanding issues: Anyone can open this screen for now. It should only show for admins once
+ * roles are added.
  */
 package com.example.clasicampsite
 
@@ -31,6 +31,19 @@ class AdminCampsitesViewModel : ViewModel() {
                 message = "Couldn't load campsites"
             }
             loaded = true
+        }
+    }
+
+    /** Deletes [campsite] from Firestore and takes it off the list. */
+    fun removeCampsite(campsite: Campsite) {
+        viewModelScope.launch {
+            try {
+                database.deleteCampsite(campsite.id)
+                campsites = campsites.filter { it.id != campsite.id }
+                message = "Campsite removed"
+            } catch (e: Exception) {
+                message = "Couldn't remove campsite"
+            }
         }
     }
 }

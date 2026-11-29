@@ -1,5 +1,7 @@
-// The following tests are from, ChatGPT, "Write me test cases for my lottery management", 2026-11-06
-/*
+/**
+ * The following tests are from, ChatGPT, "Write me test cases for my lottery management", 2026-11-06
+ */
+/**
  * Purpose: Intent tests for the lottery management screen
  * (US 02.04.05, US 02.09.01).
  *
@@ -9,6 +11,10 @@
 
 package com.example.clasicampsite
 
+import com.google.firebase.firestore.SetOptions
+import com.example.clasicampsite.data.DatabaseController
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -19,6 +25,7 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
@@ -38,7 +45,7 @@ class LotteryManagementScreenTest {
     val composeRule = createComposeRule()
     private val firestore = FirebaseFirestore.getInstance()
 
-    // Unique campsite ID so tests do not interfere with existing data.
+    /** Unique campsite ID so tests do not interfere with existing data. */
     private val testCampsiteId = "lottery_test_${UUID.randomUUID()}"
 
     /** Waits up to 10 seconds for [text] to appear, because Firestore takes time. */
@@ -68,21 +75,28 @@ class LotteryManagementScreenTest {
     @After
     fun deleteTestData(): Unit {
         runBlocking {
-            val entrants = firestore.collection("lottery_entrants")
-                .whereEqualTo("campsiteId", testCampsiteId).get().await()
+            val entrants = firestore.collection("campsites")
+                .document(testCampsiteId)
+                .collection("lottery")
+                .get()
+                .await()
 
-            // Delete entrant documents and their associated test users.
+            /** Delete entrant documents and their associated test users. */
             entrants.documents.forEach { entrant ->
-                val userId = entrant.getString("userId")
+                val userId = entrant.getString("userId") ?: entrant.id
 
                 entrant.reference.delete().await()
 
-                if (!userId.isNullOrBlank()) {
-                    firestore.collection("users").document(userId).delete().await()
-                }
+                firestore.collection("users")
+                    .document(userId)
+                    .delete()
+                    .await()
             }
 
-            firestore.collection("campsites").document(testCampsiteId).delete().await()
+            firestore.collection("campsites")
+                .document(testCampsiteId)
+                .delete()
+                .await()
         }
     }
 
@@ -107,18 +121,18 @@ class LotteryManagementScreenTest {
     private fun addTestEntrant(name: String): Unit {
         runBlocking {
             val userId = "lottery_test_user_${UUID.randomUUID()}"
-            val entrantId = "lottery_test_entrant_${UUID.randomUUID()}"
 
-            // Create the user document.
+            /** Create the user document. */
             firestore.collection("users")
                 .document(userId)
                 .set(mapOf("id" to userId, "name" to name, "email" to "test@example.com")).await()
 
-            // Associate the user with the test campsite's lottery.
-            firestore.collection("lottery_entrants")
-                .document(entrantId)
-                .set(mapOf("id" to entrantId, "campsiteId" to testCampsiteId, "userId" to userId))
-                .await()
+            /** Associate the user with the test campsite's lottery. */
+            firestore.collection("campsites")
+                .document(testCampsiteId)
+                .collection("lottery")
+                .document(userId)
+                .set(mapOf("userId" to userId, "joinedAt" to FieldValue.serverTimestamp())).await()
         }
     }
 
@@ -142,7 +156,7 @@ class LotteryManagementScreenTest {
         composeRule.onNodeWithTag("saveWinnerCountButton").performClick()
         waitForText("Number of winners successfully updated!")
 
-        // Verify that the new winner count was saved to Firestore.
+        /** Verify that the new winner count was saved to Firestore. */
         val savedCount = runBlocking {
             firestore.collection("campsites").document(testCampsiteId).get().await()
                 .getLong("numberOfWinners")
@@ -193,5 +207,31 @@ class LotteryManagementScreenTest {
         composeRule.onNodeWithText("Lottery Test Entrant One", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Lottery Test Entrant Two", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("2 entrants").assertIsDisplayed()
+    }
+
+    /** US 02.05.01: drawing saves the winners and the campsite's dates, and can't be done twice */
+    @Test
+    fun drawSavesWinnersAndCanOnlyHappenOnce() {
+        runBlocking {
+            firestore.collection("campsites").document(testCampsiteId).set(
+                mapOf("availableFrom" to "2099-07-01", "availableTo" to "2099-07-03", "numberOfWinners" to 1),
+                SetOptions.merge()
+            ).await()
+        }
+        addTestEntrant("Lottery Test Entrant One")
+        try {
+            openLotteryManagementScreen()
+            composeRule.onNodeWithTag("notifyEntrantsButton").performClick()
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithTag("drawnText").fetchSemanticsNodes().isNotEmpty()
+            }
+
+            val saved = runBlocking { DatabaseController().getLottery(testCampsiteId) }
+            assertEquals(1, saved?.winners?.size)
+            assertEquals(listOf("2099-07-01", "2099-07-02", "2099-07-03"), saved?.availableDates)
+            composeRule.onNodeWithTag("notifyEntrantsButton").assertIsNotEnabled()
+        } finally {
+            runBlocking { firestore.collection("lotteries").document(testCampsiteId).delete().await() }
+        }
     }
 }

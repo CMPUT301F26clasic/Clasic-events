@@ -1,7 +1,10 @@
-//Purpose: Intent tests for the admin campsites screen (admin browses every campsite).
-
+/**
+ * Purpose: Intent tests for the admin campsites screen (US 03.04.01: admin browses every campsite).
+ * The tests make this emulator an admin first, since only admins see the admin buttons (US 03.11.01).
+ */
 package com.example.clasicampsite
 
+import android.provider.Settings
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -14,9 +17,11 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.clasicampsite.data.DatabaseController
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import org.junit.After
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -32,7 +37,7 @@ class AdminCampsitesScreenTest {
     private val testId = "admin_test_campsite"
     private val testName = "Admin Test Campsite"
 
-    /** Saves a known campsite in Firestore. */
+    /** Saves a known campsite in Firestore and makes this emulator an admin. */
     @Before
     fun addTestCampsite() = runBlocking {
         FirebaseFirestore.getInstance().collection("campsites").document(testId).set(
@@ -45,6 +50,11 @@ class AdminCampsitesScreenTest {
                 "availableTo" to "2027-09-30",
             )
         ).await()
+        val deviceId = Settings.Secure.getString(
+            composeRule.activity.contentResolver, Settings.Secure.ANDROID_ID
+        )
+        FirebaseFirestore.getInstance().collection("users").document(deviceId)
+            .set(mapOf("admin" to true), SetOptions.merge()).await()
         Unit
     }
 
@@ -63,23 +73,29 @@ class AdminCampsitesScreenTest {
 
     /** Opens the admin campsites screen from Home and waits for the list to load. */
     private fun openAdminCampsites() {
+        /** Leave Home and come back so it checks admin again, then wait for the admin button. */
+        composeRule.onNodeWithTag("profileButton").performClick()
+        composeRule.onNodeWithTag("backButton").performClick()
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag("adminCampsitesButton").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("adminCampsitesButton").performClick()
         waitForText("All campsites")
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("adminCampsiteList").fetchSemanticsNodes().isNotEmpty()
         }
-        // The list is lazy, so scroll to the test campsite in case there are many.
+        /** The list is lazy, so scroll to the test campsite in case there are many. */
         composeRule.onNodeWithTag("adminCampsiteList").performScrollToNode(hasText(testName))
     }
 
-    /** Home button opens admin campsites screen. */
+    /** US 03.04.01: Home button opens admin campsites screen. */
     @Test
     fun homeButtonOpensAdminCampsites() {
         openAdminCampsites()
         composeRule.onNodeWithText("All campsites").assertIsDisplayed()
     }
 
-    /** The list shows a saved campsite with its details. */
+    /** US 03.04.01: The list shows a saved campsite with its details. */
     @Test
     fun browseShowsSavedCampsite() {
         openAdminCampsites()
@@ -91,7 +107,7 @@ class AdminCampsitesScreenTest {
         composeRule.onNode(card and hasText("Available: 2027-05-01 to 2027-09-30")).assertExists()
     }
 
-    /** Back button to return Home. */
+    /** US 03.04.01: Back button to return Home. */
     @Test
     fun backButtonReturnsHome() {
         openAdminCampsites()
@@ -100,12 +116,58 @@ class AdminCampsitesScreenTest {
         composeRule.onNodeWithText("clasiCampsite Home").assertIsDisplayed()
     }
 
-    /** May fail until getCampsite() reads dates safely. */
+    /** US 03.04.01: tapping a campsite opens its details. May fail until getCampsite() reads dates safely. */
     @Test
     fun tappingCampsiteOpensDetails() {
         openAdminCampsites()
         composeRule.onNodeWithText(testName).performClick()
         waitForText("Campsite Details")
         composeRule.onNodeWithTag("campsiteName").assertIsDisplayed()
+    }
+
+    /** Admin can remove a campsite after confirming, and it is deleted from Firestore. */
+    @Test
+    fun removeCampsiteAsksFirstThenRemovesIt() {
+        openAdminCampsites()
+        composeRule.onNodeWithTag("removeCampsiteButton_$testId").performClick()
+        composeRule.onNodeWithText("Remove campsite?").assertIsDisplayed()
+        composeRule.onNodeWithTag("confirmRemoveCampsiteButton").performClick()
+        waitForText("Campsite removed")
+        composeRule.onNodeWithText(testName).assertDoesNotExist()
+
+        val saved = runBlocking { DatabaseController().getCampsite(testId) }
+        assertNull(saved)
+    }
+    /** Deleting a campsite also removes its waitlist, ratings, reservations, and drawn lottery. */
+    @Test
+    fun deleteCampsiteCleansUpRelatedData() = runBlocking {
+        val db = DatabaseController()
+        db.joinLottery(testId, "cleanup-entrant")
+        db.rateCampsite(testId, "cleanup-rater", 5)
+        db.saveReservation(
+            com.example.clasicampsite.model.Reservation(
+                id = "cleanup-res",
+                campsiteId = testId,
+                userId = "cleanup-entrant",
+                dates = listOf("2027-07-01"),
+            )
+        )
+        db.saveLottery(
+            com.example.clasicampsite.model.Lottery(
+                id = testId,
+                title = testName,
+                campsiteIds = listOf(testId),
+                winners = listOf("cleanup-entrant"),
+                availableDates = listOf("2027-07-01"),
+            )
+        )
+
+        db.deleteCampsite(testId)
+
+        assertNull(db.getCampsite(testId))
+        assertNull(db.getLottery(testId))
+        assert(db.getReservationsForCampsite(testId).isEmpty())
+        assert(db.getLotteryEntrants(testId).isEmpty())
+        assertNull(db.getUserRating(testId, "cleanup-rater"))
     }
 }
