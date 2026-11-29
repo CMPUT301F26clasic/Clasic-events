@@ -1,6 +1,7 @@
 /**
  * Purpose: Holds what Profile screen shows and talks to database. Loads user for
  * this device, saves their details, notification and color blind settings and deletes their profile
+ * Also counts how many trips the user has booked, for the header.
  * Outstanding issues: None.
  */
 package com.example.clasicampsite
@@ -43,6 +44,10 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
     var admin by mutableStateOf(false)
         private set
 
+    /** How many active reservations this user has, shown as "trips booked" in the header. */
+    var tripCount by mutableStateOf(0)
+        private set
+
     init {
         viewModelScope.launch {
             try {
@@ -58,6 +63,12 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 message = "Couldn't load your profile"
             }
             loaded = true
+            /** separate try, so a failed count doesn't stop the profile from loading */
+            try {
+                tripCount = database.getReservationsForUser(deviceId).count { it.status == "active" }
+            } catch (e: Exception) {
+                tripCount = 0
+            }
         }
     }
 
@@ -90,7 +101,7 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
 
     /**
      * Shrinks the picture at [uri] to 300 pixels wide and stores it as text, so it can be saved
-     * in Firestore with the rest of the profile when Update info is pressed.
+     * in Firestore with the rest of the profile when Save changes is pressed.
      */
     fun setImage(uri: Uri) {
         val input = getApplication<Application>().contentResolver.openInputStream(uri) ?: return

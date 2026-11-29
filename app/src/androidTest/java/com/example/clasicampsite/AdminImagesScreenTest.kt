@@ -1,8 +1,8 @@
 /**
- * Purpose: Intent tests for the admin images screen (US 03.06.01, US 03.03.01).
- * Saves a test user with a profile picture and a test campsite with a promo photo first, and
- * deletes them after. Makes this emulator an admin.
- * Outstanding issues: Uses the real Firestore database, so it needs internet.
+ * Purpose: Intent tests for the admin images screen (US 03.06.01, US 03.03.01). The tests make this
+ * emulator an admin first, since only admins see the admin buttons (US 03.11.01).
+ * Outstanding issues: Saves a test user with a profile picture and a test campsite with a promo
+ * photo first, and deletes them after. Uses the real Firestore database, so it needs internet.
  */
 package com.example.clasicampsite
 

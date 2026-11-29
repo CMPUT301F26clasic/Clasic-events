@@ -1,7 +1,8 @@
 /**
  * Purpose: Intent tests for the admin profiles screen (US 03.05.01, US 03.02.01, US 03.07.01).
  * The tests make this emulator an admin first, since only admins see the admin buttons (US 03.11.01).
- * Outstanding issues: Uses the real Firestore database, so it needs internet.
+ * Outstanding issues: The remove test deletes this emulator's profile, so it is made an admin again
+ * after every test.
  */
 package com.example.clasicampsite
 
@@ -15,19 +16,21 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.example.clasicampsite.model.User
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
+import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import com.example.clasicampsite.model.User
-import org.junit.Assert.assertFalse
 
 /** Tests the admin profiles screen by using the app. */
 @RunWith(AndroidJUnit4::class)
@@ -54,16 +57,22 @@ class AdminProfilesScreenTest {
         Unit
     }
 
+    /** The remove test deletes this emulator's profile, so make it an admin again afterwards. */
+    @After
+    fun backToAdmin() {
+        makeThisDeviceAdmin()
+    }
+
     /** Saves a profile called [name] through the Profile screen, then goes back Home. */
     private fun saveProfile(name: String) {
         composeRule.onNodeWithTag("profileButton").performClick()
-        waitForText("Update info")
+        waitForText("Save changes")
         composeRule.onNodeWithTag("nameField").performTextClearance()
         composeRule.onNodeWithTag("nameField").performTextInput(name)
         composeRule.onNodeWithTag("phoneField").performTextClearance()
         composeRule.onNodeWithTag("emailField").performTextClearance()
         composeRule.onNodeWithTag("emailField").performTextInput("admin.test@ualberta.ca")
-        composeRule.onNodeWithTag("saveButton").performClick()
+        composeRule.onNodeWithTag("saveButton").performScrollTo().performClick()
         waitForText("Profile saved")
         composeRule.onNodeWithTag("backButton").performClick()
     }
@@ -76,13 +85,21 @@ class AdminProfilesScreenTest {
         composeRule.onNodeWithTag("adminProfilesButton").performClick()
     }
 
+    /** Waits for the profile list to load, then scrolls it to the row containing [name]. */
+    private fun scrollToProfile(name: String) {
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag("profileList").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("profileList").performScrollToNode(hasText(name))
+    }
+
     /** US 03.05.01: the admin list shows saved profiles. */
     @Test
     fun browseShowsSavedProfile() {
         makeThisDeviceAdmin()
         saveProfile("Admin Test User")
         openAdminProfiles()
-        waitForText("Admin Test User")
+        scrollToProfile("Admin Test User")
         /** The list holds every profile, so scroll to this device's one first */
         composeRule.onNodeWithTag("profileList").performScrollToNode(hasText("Device ID: ${deviceId()}"))
         composeRule.onNodeWithText("Device ID: ${deviceId()}").assertIsDisplayed()
@@ -94,7 +111,7 @@ class AdminProfilesScreenTest {
         makeThisDeviceAdmin()
         saveProfile("Remove Me")
         openAdminProfiles()
-        waitForText("Remove Me")
+        scrollToProfile("Remove Me")
         composeRule.onNodeWithTag("profileList").performScrollToNode(hasTestTag("removeButton_${deviceId()}"))
         composeRule.onNodeWithTag("removeButton_${deviceId()}").performClick()
         composeRule.onNodeWithText("Remove profile?").assertIsDisplayed()

@@ -12,7 +12,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -96,9 +97,10 @@ fun AdminImagesScreen(navController: NavController) {
                             Image(
                                 bitmap = picture,
                                 contentDescription = "Uploaded image",
-                                contentScale = ContentScale.Crop,
+                                contentScale = ContentScale.Fit,
                                 modifier = Modifier
-                                    .size(120.dp)
+                                    .fillMaxWidth()
+                                    .height(180.dp)
                                     .clip(MaterialTheme.shapes.medium)
                                     .testTag("image_${image.key}"),
                             )
