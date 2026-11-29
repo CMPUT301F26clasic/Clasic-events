@@ -40,7 +40,12 @@ fun clasiCampsiteApp() {
         }
         composable("manage_lottery/{campsiteId}") { backStackEntry ->
             val campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: ""
-            LotteryManagementScreen(navController = navController, campsiteId = campsiteId)
+            LotteryManagementScreen(navController = navController, campsiteId = campsiteId)}
+        composable("owner_reservations/{campsiteId}") { backStackEntry ->
+            val campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: ""
+            OwnerReservationsScreen(navController, campsiteId = campsiteId)
         }
-    }
-}
+        composable("admin_notification_logs") { AdminNotificationLogsScreen(navController) }
+        composable("sent_notifications") { SentNotificationsScreen(navController) }}}
+
+

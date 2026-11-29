@@ -45,3 +45,17 @@ data class Campsite(
     var longitude: Double? = null,
     var lotteryCapacity: Int? = null
 )
+data class CampsiteFilter(
+    val location: String = "",
+    val guests: Int? = null,
+    val startDate: LocalDate? = null,
+    val endDate: LocalDate? = null
+) {
+    val activeCount: Int
+        get() = listOf(
+            location.isNotBlank(),
+            guests != null,
+            startDate != null,
+            endDate != null
+        ).count { it }
+}
