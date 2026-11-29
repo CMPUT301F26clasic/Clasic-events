@@ -1,6 +1,7 @@
 /**
- * Purpose: The admin screen that shows every uploaded image and who uploaded it (US 03.06.01),
- * and lets the admin remove one after confirming (US 03.03.01).
+ * Purpose: The admin screen that shows every uploaded image, profile pictures and campsite promo
+ * images, and who uploaded it (US 03.06.01), and lets the admin remove one after confirming
+ * (US 03.03.01).
  * Only admins can use it. Everyone else sees "Admins only" (US 03.11.01).
  * Outstanding issues: None.
  */
@@ -10,9 +11,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -35,13 +36,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.example.clasicampsite.model.User
+import com.example.clasicampsite.model.UploadedImage
 import com.example.clasicampsite.ui.components.InfoCard
+import com.example.clasicampsite.ui.components.PillTone
 import com.example.clasicampsite.ui.components.ScreenHeader
+import com.example.clasicampsite.ui.components.StatusPill
 import com.example.clasicampsite.ui.theme.CampsiteTheme
 
 /**
- * The admin's list of every uploaded image, each in a card with who uploaded it and a remove button.
+ * The admin's list of every uploaded image.
  *
  * @param navController used to go back
  */
@@ -59,7 +62,7 @@ fun AdminImagesScreen(navController: NavController) {
     }
 
     val viewModel: AdminImagesViewModel = viewModel()
-    var imageToRemove by remember { mutableStateOf<User?>(null) }
+    var imageToRemove by remember { mutableStateOf<UploadedImage?>(null) }
 
     Column(
         modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp),
@@ -67,7 +70,7 @@ fun AdminImagesScreen(navController: NavController) {
     ) {
         ScreenHeader(
             title = "All images",
-            subtitle = "Admin",
+            subtitle = "Admin: profile pictures and campsite photos",
             onBack = { navController.popBackStack() },
         )
         if (viewModel.message.isNotBlank()) {
@@ -76,16 +79,20 @@ fun AdminImagesScreen(navController: NavController) {
 
         if (!viewModel.loaded) {
             Text("Loading...", color = CampsiteTheme.colors.muted)
-        } else if (viewModel.users.isEmpty()) {
+        } else if (viewModel.images.isEmpty()) {
             Text("No images uploaded.", color = CampsiteTheme.colors.muted)
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.weight(1f).testTag("imageList"),
             ) {
-                items(viewModel.users) { user ->
-                    val picture = remember(user.profileImage) { decodePicture(user.profileImage) }
+                items(viewModel.images, key = { it.key }) { image ->
+                    val picture = remember(image.image) { decodePicture(image.image) }
                     InfoCard {
+                        StatusPill(
+                            text = if (image.isCampsite) "Campsite photo" else "Profile picture",
+                            tone = if (image.isCampsite) PillTone.Primary else PillTone.Neutral,
+                        )
                         if (picture != null) {
                             Image(
                                 bitmap = picture,
@@ -95,22 +102,22 @@ fun AdminImagesScreen(navController: NavController) {
                                     .fillMaxWidth()
                                     .height(180.dp)
                                     .clip(MaterialTheme.shapes.medium)
-                                    .testTag("image_${user.id}"),
+                                    .testTag("image_${image.key}"),
                             )
                         }
+                        if (image.isCampsite) {
+                            Text("Campsite: ${image.campsiteName}", style = MaterialTheme.typography.titleSmall)
+                        }
+                        Text("Uploaded by: ${image.uploaderName}", style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            "Uploaded by: ${if (user.name.isBlank()) "(no name)" else user.name}",
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            "Device ID: ${user.id}",
+                            if (image.isCampsite) "Campsite ID: ${image.ownerId}" else "Device ID: ${image.ownerId}",
                             style = MaterialTheme.typography.bodySmall,
                             color = CampsiteTheme.colors.muted,
                         )
                         TextButton(
-                            onClick = { imageToRemove = user },
+                            onClick = { imageToRemove = image },
                             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                            modifier = Modifier.testTag("removeImageButton_${user.id}"),
+                            modifier = Modifier.testTag("removeImageButton_${image.key}"),
                         ) {
                             Text("Remove image")
                         }
@@ -120,16 +127,21 @@ fun AdminImagesScreen(navController: NavController) {
         }
     }
 
-    val user = imageToRemove
-    if (user != null) {
+    val target = imageToRemove
+    if (target != null) {
         AlertDialog(
             onDismissRequest = { imageToRemove = null },
             title = { Text("Remove image?") },
-            text = { Text("This removes the picture. The user's profile stays.") },
+            text = {
+                Text(
+                    if (target.isCampsite) "This removes the campsite's photo. The campsite stays."
+                    else "This removes the picture. The user's profile stays."
+                )
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        viewModel.removeImage(user)
+                        viewModel.removeImage(target)
                         imageToRemove = null
                     },
                     modifier = Modifier.testTag("confirmRemoveImageButton"),

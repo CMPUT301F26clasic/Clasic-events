@@ -1,6 +1,7 @@
 /**
  * Purpose: Intent tests for the admin campsites screen (US 03.04.01: admin browses every campsite).
  * The tests make this emulator an admin first, since only admins see the admin buttons (US 03.11.01).
+ * Outstanding issues: Uses the real Firestore database, so it needs internet.
  */
 package com.example.clasicampsite
 

@@ -1,12 +1,14 @@
 /**
  * Purpose: Intent tests for the admin images screen (US 03.06.01, US 03.03.01). The tests make this
  * emulator an admin first, since only admins see the admin buttons (US 03.11.01).
- * Outstanding issues: Saves a test user with a picture first and deletes them after.
+ * Outstanding issues: Saves a test user with a profile picture and a test campsite with a promo
+ * photo first, and deletes them after. Uses the real Firestore database, so it needs internet.
  */
 package com.example.clasicampsite
 
 import android.provider.Settings
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -38,17 +40,27 @@ class AdminImagesScreenTest {
 
     private val testId = "admin_test_image_user"
     private val testName = "Image Test User"
+    private val testCampsiteId = "admin_test_image_campsite"
+    private val testCampsiteName = "Promo Photo Test Campsite"
 
     /** A tiny 4x4 green picture, stored as Base64 text the same way the app stores pictures */
     private val testImage =
         "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR4nGPQ6w6HIwbiOAC3sxEBvcZG2wAAAABJRU5ErkJggg=="
 
-    /** Saves a test user with a picture, and makes this emulator an admin. */
+    /** Saves a test user with a picture and a campsite with a promo photo, and makes this emulator an admin. */
     @Before
     fun addTestUser() = runBlocking {
         val database = FirebaseFirestore.getInstance()
         database.collection("users").document(testId).set(
             User(id = testId, name = testName, email = "image.test@ualberta.ca", profileImage = testImage)
+        ).await()
+        database.collection("campsites").document(testCampsiteId).set(
+            mapOf(
+                "name" to testCampsiteName,
+                "location" to "Hinton, AB",
+                "ownerId" to "admin_test_image_owner",
+                "image" to testImage,
+            )
         ).await()
         val deviceId = Settings.Secure.getString(
             composeRule.activity.contentResolver, Settings.Secure.ANDROID_ID
@@ -58,10 +70,11 @@ class AdminImagesScreenTest {
         Unit
     }
 
-    /** Deletes the test user. */
+    /** Deletes the test user and campsite. */
     @After
     fun removeTestUser() = runBlocking {
         DatabaseController().deleteUser(testId)
+        DatabaseController().deleteCampsite(testCampsiteId)
     }
 
     /** Waits up to 10 seconds for [text] to appear, because Firestore takes time. */
@@ -108,5 +121,32 @@ class AdminImagesScreenTest {
         assertEquals("", user.profileImage)
         /** the profile itself is still there */
         assertEquals(testName, user.name)
+    }
+
+    /** US 03.06.01: campsite promo photos are listed too, with the campsite's name. */
+    @Test
+    fun browseShowsCampsitePromoPhoto() {
+        openAdminImages()
+        composeRule.onNodeWithTag("imageList").performScrollToNode(hasText("Campsite: $testCampsiteName"))
+        composeRule.onNodeWithText("Campsite: $testCampsiteName").assertIsDisplayed()
+        composeRule.onNodeWithTag("image_campsite_$testCampsiteId").assertIsDisplayed()
+    }
+
+    /** US 03.03.01: removing a campsite's promo photo asks first, then removes it but keeps the campsite. */
+    @Test
+    fun removeCampsitePhotoKeepsTheCampsite() {
+        openAdminImages()
+        composeRule.onNodeWithTag("imageList")
+            .performScrollToNode(hasTestTag("removeImageButton_campsite_$testCampsiteId"))
+        composeRule.onNodeWithTag("removeImageButton_campsite_$testCampsiteId").performClick()
+        composeRule.onNodeWithText("Remove image?").assertIsDisplayed()
+        composeRule.onNodeWithTag("confirmRemoveImageButton").performClick()
+        waitForText("Image removed")
+        composeRule.onNodeWithText("Campsite: $testCampsiteName").assertDoesNotExist()
+
+        val campsite = runBlocking { DatabaseController().getCampsite(testCampsiteId) }
+        assertEquals("", campsite?.image)
+        /** the campsite itself is still there */
+        assertEquals(testCampsiteName, campsite?.name)
     }
 }

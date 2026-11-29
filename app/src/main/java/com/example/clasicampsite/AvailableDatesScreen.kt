@@ -2,9 +2,10 @@
  * Purpose: Lets a lottery winner see the dates they can book (US 01.04.01), choose a campsite and
  * dates when the lottery has more than one campsite (US 01.04.02), reserve them, or decline the
  * reservation (US 01.04.03). Before reserving, the winner has to confirm they read the campsite
- * rules and policies (US 02.11.01). A winner can only book once per lottery.
- * Outstanding issues: Dates are shown as chips, not a calendar grid. The rules are the same for every
- * campsite, since owners can't write their own rules yet.
+ * rules and policies (US 02.11.01): the owner's own rules for that campsite plus the app's rules.
+ * A winner can only book once per lottery. The nights are
+ * shown on an availability calendar.
+ * Outstanding issues: None.
  */
 package com.example.clasicampsite
 
@@ -13,8 +14,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,8 +28,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,6 +51,7 @@ import androidx.navigation.NavController
 import com.example.clasicampsite.data.DatabaseController
 import com.example.clasicampsite.model.Lottery
 import com.example.clasicampsite.model.Reservation
+import com.example.clasicampsite.ui.components.AvailabilityCalendar
 import com.example.clasicampsite.ui.components.BottomActionBar
 import com.example.clasicampsite.ui.components.CampsitePhoto
 import com.example.clasicampsite.ui.components.InfoCard
@@ -65,12 +63,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
 
-/** The rules and policies a winner has to accept before reserving (US 02.11.01). */
+/**
+ * The app-wide rules every winner accepts before reserving (US 02.11.01). A campsite's own rules
+ * from its owner are shown above these.
+ */
 private val CAMPSITE_RULES = listOf(
     "Check-in is after 2 PM and check-out is before 11 AM.",
     "Quiet hours are from 10 PM to 7 AM.",
@@ -91,7 +90,6 @@ private val CAMPSITE_RULES = listOf(
  * @param lotteryId the Firestore ID of the lottery the user won
  * @param dbController where the lottery, campsites and reservations are loaded from and saved
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AvailableDatesScreen(
     navController: NavController,
@@ -107,6 +105,8 @@ fun AvailableDatesScreen(
     var campsiteNames by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var campsitePrices by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
     var campsiteImages by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
+    /** each campsite's own rules and cancellation policy, written by its owner (US 02.11.01) */
+    var campsiteRules by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var selectedCampsiteId by remember { mutableStateOf("") }
     var bookedDates by remember { mutableStateOf<List<String>>(emptyList()) }
     var selectedDates by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -137,6 +137,7 @@ fun AvailableDatesScreen(
                 campsiteNames = campsites.mapValues { (id, campsite) -> campsite?.name ?: id }
                 campsitePrices = campsites.mapValues { (_, campsite) -> campsite?.pricePerNight ?: 0.0 }
                 campsiteImages = campsites.mapValues { (_, campsite) -> campsite?.image ?: "" }
+                campsiteRules = campsites.mapValues { (_, campsite) -> campsite?.rules ?: "" }
                 selectedCampsiteId = loaded.campsiteIds.firstOrNull() ?: ""
                 alreadyReserved = Reservation.hasActiveReservationFor(
                     dbController.getReservationsForUser(deviceId), loaded.id
@@ -250,28 +251,18 @@ fun AvailableDatesScreen(
                         val dates = currentLottery.freeDates(today, bookedDates)
                         if (dates.isEmpty()) {
                             Text("No dates are left.", modifier = Modifier.testTag("noDatesText"))
-                        } else {
-                            FlowRow(
-                                modifier = Modifier.testTag("datesList"),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                dates.forEach { date ->
-                                    val isSelected = date in selectedDates
-                                    FilterChip(
-                                        selected = isSelected,
-                                        onClick = {
-                                            selectedDates = if (isSelected) selectedDates - date else selectedDates + date
-                                        },
-                                        label = { Text(prettyDate(date)) },
-                                        colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = MaterialTheme.colorScheme.primary,
-                                            selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-                                        ),
-                                        modifier = Modifier.testTag("date_$date")
-                                    )
-                                }
-                            }
                         }
+                        /** calendar of the lottery's nights: free ones can be picked, booked ones are crossed out */
+                        AvailabilityCalendar(
+                            lotteryDates = currentLottery.availableDates,
+                            freeDates = dates,
+                            bookedDates = bookedDates,
+                            selectedDates = selectedDates,
+                            onToggle = { date ->
+                                selectedDates = if (date in selectedDates) selectedDates - date else selectedDates + date
+                            },
+                            modifier = Modifier.testTag("datesList")
+                        )
                     }
 
                     InfoCard {
@@ -376,7 +367,24 @@ fun AvailableDatesScreen(
             onDismissRequest = { showRulesDialog = false },
             title = { Text("Campsite rules and policies") },
             text = {
-                Column(modifier = Modifier.testTag("rulesText")) {
+                val ownerRules = (campsiteRules[selectedCampsiteId] ?: "").lines()
+                    .map { it.trim().removePrefix("•").removePrefix("-").trim() }
+                    .filter { it.isNotBlank() }
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()).testTag("rulesText"),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    if (ownerRules.isNotEmpty()) {
+                        Text("From the campsite owner", style = MaterialTheme.typography.titleSmall)
+                        ownerRules.forEach { rule ->
+                            Text("• $rule", modifier = Modifier.testTag("ownerRule"))
+                        }
+                        Text(
+                            "App rules",
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
                     CAMPSITE_RULES.forEach { rule -> Text("• $rule") }
                 }
             },
@@ -436,16 +444,3 @@ fun AvailableDatesScreen(
         )
     }
 }
-
-/**
- * Turns a saved date like "2099-07-01" into a short label like "Wed, Jul 1".
- *
- * @param date the date as yyyy-MM-dd
- * @return the short label, or the date unchanged if it can't be read
- */
-private fun prettyDate(date: String): String =
-    try {
-        LocalDate.parse(date).format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US))
-    } catch (e: Exception) {
-        date
-    }

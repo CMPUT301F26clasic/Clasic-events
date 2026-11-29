@@ -5,6 +5,7 @@
  */
 package com.example.clasicampsite.model
 
+import java.net.URLEncoder
 import java.time.LocalDate
 
 /**
@@ -31,6 +32,8 @@ import java.time.LocalDate
  * @property lotteryCapacity Most entrants the waitlist can hold, or null for no limit (US 02.03.01)
  * @property lotteryOpens First day people can join the lottery, or null to open right away
  * (US 02.04.03)
+ * @property rules The owner's own rules and cancellation policy, one per line, or "" for none
+ * (US 02.11.01)
  */
 data class Campsite(
     var id: String = "",
@@ -53,7 +56,8 @@ data class Campsite(
     var lotteryResolved: Boolean = false,
     var winners: List<String> = emptyList(),
     var lotteryCapacity: Int? = null,
-    var lotteryOpens: LocalDate? = null
+    var lotteryOpens: LocalDate? = null,
+    var rules: String = ""
 ) {
     /**
      * Checks if people can join the lottery on [today]: the registration period has started and
@@ -68,6 +72,43 @@ data class Campsite(
         if (opens != null && today.isBefore(opens)) return false
         if (deadline != null && today.isAfter(deadline)) return false
         return true
+    }
+
+    /**
+     * Checks if the lottery should be drawn automatically on [today]: its last day to join has
+     * passed and it hasn't been drawn yet (US 02.05.01).
+     *
+     * @param today the date to check
+     * @return true if the automatic draw is due
+     */
+    fun isDrawDue(today: LocalDate): Boolean {
+        val deadline = lotteryDeadline ?: return false
+        return !lotteryResolved && today.isAfter(deadline)
+    }
+
+    /**
+     * Builds a map link that opens the campsite's location in a maps app, with its name as the
+     * pin label (geolocation feature, US 02.01.02).
+     *
+     * @return a "geo:" link, or null if the owner hasn't set a map location
+     */
+    fun mapLink(): String? {
+        val lat = latitude ?: return null
+        val lng = longitude ?: return null
+        val label = URLEncoder.encode(name.ifBlank { "Campsite" }, "UTF-8").replace("+", "%20")
+        return "geo:$lat,$lng?q=$lat,$lng($label)"
+    }
+
+    /**
+     * Builds a Google Maps web link for the campsite's location, used when the phone has no maps
+     * app.
+     *
+     * @return the web link, or null if the owner hasn't set a map location
+     */
+    fun webMapLink(): String? {
+        val lat = latitude ?: return null
+        val lng = longitude ?: return null
+        return "https://www.google.com/maps/search/?api=1&query=$lat,$lng"
     }
 }
 

@@ -391,6 +391,10 @@ fun CampsiteDetailScreen(
                 }
             }
 
+            /** lets entrants see where the campsite is on a map */
+            Spacer(modifier = Modifier.height(16.dp))
+            ViewOnMapButton(campsite = site)
+
             /** Star picker, below the card */
             Spacer(modifier = Modifier.height(16.dp))
 

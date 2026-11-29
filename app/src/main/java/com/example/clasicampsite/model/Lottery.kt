@@ -95,5 +95,21 @@ data class Lottery(
                 winners = winners,
                 availableDates = datesBetween(campsite.availableFrom, campsite.availableTo, today),
             )
+
+        /**
+         * Checks the campsites picked for a shared lottery. It needs at least 2 campsites, and at
+         * least one must belong to the owner making it; the others can be theirs or other
+         * owners' (US 02.04.02, US 02.04.08).
+         *
+         * @param selectedIds the campsites picked
+         * @param ownCampsiteIds the campsites the owner making the lottery owns
+         * @return the problem to show, or null if the selection is fine
+         */
+        fun sharedLotteryProblem(selectedIds: List<String>, ownCampsiteIds: List<String>): String? =
+            when {
+                selectedIds.distinct().size < 2 -> "Please select at least 2 campsites."
+                selectedIds.none { it in ownCampsiteIds } -> "Include at least one of your own campsites."
+                else -> null
+            }
     }
 }
