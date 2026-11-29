@@ -2,13 +2,15 @@
  * Purpose: Lets a campsite owner view currently booked dates (#25) and filter
  * past, active, and cancelled reservations (#26) for one of their campsites, and reject an
  * upcoming reservation (US 02.08.01). Rejecting frees the dates and notifies the camper,
- * unless they turned notifications off.
+ * unless they turned notifications off. Styled like the Campsite design's owner bookings screen.
  * Outstanding issues: Rejected reservations are listed under the Cancelled filter.
  */
 package com.example.clasicampsite
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,15 +19,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,12 +41,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.clasicampsite.data.DatabaseController
 import com.example.clasicampsite.model.Reservation
+import com.example.clasicampsite.ui.components.InfoCard
+import com.example.clasicampsite.ui.components.PillTone
+import com.example.clasicampsite.ui.components.ScreenHeader
+import com.example.clasicampsite.ui.components.StatusPill
+import com.example.clasicampsite.ui.theme.CampsiteTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -74,6 +79,7 @@ private fun upcomingBookedDates(reservations: List<Reservation>, today: String):
  * @param campsiteId the Firestore ID of the campsite whose bookings are shown
  * @param dbController where the campsite and reservations are loaded from and saved
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun OwnerCampsiteScheduleScreen(
     navController: NavController,
@@ -126,25 +132,15 @@ fun OwnerCampsiteScheduleScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().statusBarsPadding().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Button(
-            onClick = { navController.popBackStack() },
-            modifier = Modifier.testTag("backButton"),
-        ) {
-            Text("Back")
-        }
-
-        Text(
-            text = "Bookings & Reservations",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.testTag("ownerScheduleTitle"),
+        ScreenHeader(
+            title = "Bookings & Reservations",
+            titleTag = "ownerScheduleTitle",
+            subtitle = campsiteName.ifBlank { null },
+            onBack = { navController.popBackStack() },
         )
-        if (campsiteName.isNotBlank()) {
-            Text(campsiteName, style = MaterialTheme.typography.titleMedium)
-        }
 
         when {
             isLoading -> {
@@ -154,7 +150,7 @@ fun OwnerCampsiteScheduleScreen(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     CircularProgressIndicator()
-                    Text("Loading bookings...")
+                    Text("Loading bookings...", color = CampsiteTheme.colors.muted)
                 }
             }
 
@@ -163,59 +159,59 @@ fun OwnerCampsiteScheduleScreen(
             }
 
             else -> {
-                Text(
-                    text = "Currently Booked Dates",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                if (bookedDates.isEmpty()) {
-                    Text(
-                        text = "No upcoming booked dates.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.testTag("noBookedDatesText"),
-                    )
-                } else {
-                    Text(
-                        text = bookedDates.joinToString(", "),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.testTag("bookedDatesList"),
-                    )
+                /** booked nights from today on (#25) */
+                InfoCard {
+                    Text(text = "Currently Booked Dates", style = MaterialTheme.typography.titleMedium)
+                    if (bookedDates.isEmpty()) {
+                        Text(
+                            text = "No upcoming booked dates.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = CampsiteTheme.colors.muted,
+                            modifier = Modifier.testTag("noBookedDatesText"),
+                        )
+                    } else {
+                        FlowRow(
+                            modifier = Modifier.testTag("bookedDatesList"),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            bookedDates.forEach { date -> StatusPill(text = date, tone = PillTone.Primary) }
+                        }
+                    }
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "Reservations",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    ReservationFilter.entries.forEach { filter ->
+                Text(text = "Reservations", style = MaterialTheme.typography.titleLarge)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(ReservationFilter.entries.toList()) { filter ->
                         FilterChip(
                             selected = selectedFilter == filter,
                             onClick = { selectedFilter = filter },
                             label = { Text(filter.label) },
+                            shape = CircleShape,
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = MaterialTheme.colorScheme.surface,
+                                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+                            ),
                             modifier = Modifier.testTag("filter_${filter.name.lowercase()}"),
                         )
                     }
                 }
 
                 rejectMessage?.let { message ->
-                    Text(message, modifier = Modifier.testTag("rejectMessage"))
+                    Text(message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("rejectMessage"))
                 }
 
                 if (filteredReservations.isEmpty()) {
                     Text(
                         text = "No ${selectedFilter.label.lowercase()} reservations.",
+                        color = CampsiteTheme.colors.muted,
                         modifier = Modifier.testTag("emptyReservationsText"),
                     )
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxWidth().weight(1f).testTag("ownerReservationsList"),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
                         items(filteredReservations, key = { it.id.ifBlank { it.hashCode().toString() } }) { res ->
                             val isPast = !res.isCancelledOrRejected() &&
@@ -226,35 +222,47 @@ fun OwnerCampsiteScheduleScreen(
                                 isPast -> "Past"
                                 else -> "Active"
                             }
+                            val tone = when (displayStatus) {
+                                "Rejected", "Cancelled" -> PillTone.Danger
+                                "Past" -> PillTone.Neutral
+                                else -> PillTone.Primary
+                            }
 
-                            Card(modifier = Modifier.fillMaxWidth().testTag("ownerReservationItem")) {
-                                Column(modifier = Modifier.padding(12.dp)) {
-                                    Text("Status: $displayStatus", fontWeight = FontWeight.SemiBold)
+                            InfoCard(modifier = Modifier.testTag("ownerReservationItem")) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
-                                        text = if (res.dates.isEmpty()) "No dates" else res.dates.sorted().joinToString(", "),
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        "Status: $displayStatus",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        modifier = Modifier.weight(1f),
                                     )
-                                    Text(
-                                        text = "Guest ID: ${res.userId} · ${res.nights()} night(s)",
-                                        style = MaterialTheme.typography.bodySmall,
-                                    )
-                                    if (res.canReject(todayStr)) {
-                                        OutlinedButton(
-                                            onClick = {
-                                                reservationToReject = res
-                                                rejectReason = ""
-                                            },
-                                            colors = ButtonDefaults.outlinedButtonColors(
-                                                contentColor = MaterialTheme.colorScheme.error,
-                                            ),
-                                            modifier = Modifier.padding(top = 8.dp).testTag("rejectButton_${res.id}"),
-                                        ) {
-                                            Text("Reject")
-                                        }
+                                    StatusPill(text = "${res.nights()} night(s)", tone = tone)
+                                }
+                                Text(
+                                    text = if (res.dates.isEmpty()) "No dates" else res.dates.sorted().joinToString(", "),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                Text(
+                                    text = "Guest ID: ${res.userId}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = CampsiteTheme.colors.muted,
+                                )
+                                if (res.canReject(todayStr)) {
+                                    TextButton(
+                                        onClick = {
+                                            reservationToReject = res
+                                            rejectReason = ""
+                                        },
+                                        colors = ButtonDefaults.textButtonColors(
+                                            contentColor = MaterialTheme.colorScheme.error,
+                                        ),
+                                        modifier = Modifier.testTag("rejectButton_${res.id}"),
+                                    ) {
+                                        Text("Reject")
                                     }
                                 }
                             }
                         }
+                        item { Spacer(modifier = Modifier.height(8.dp)) }
                     }
                 }
             }
