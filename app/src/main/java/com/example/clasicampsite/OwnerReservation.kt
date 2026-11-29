@@ -1,6 +1,6 @@
 /**
  * Purpose: Lets a campsite owner see who has reserved their campsite and send any of those
- * guests a message (US 02.12.01).
+ * guests a message (US 02.12.01). Each guest is a card, as in the Campsite design.
  * Outstanding issues: Each guest is listed once per reservation.
  */
 package com.example.clasicampsite
@@ -15,7 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,10 +33,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.clasicampsite.data.DatabaseController
 import com.example.clasicampsite.model.Reservation
+import com.example.clasicampsite.ui.components.InfoCard
+import com.example.clasicampsite.ui.components.ScreenHeader
+import com.example.clasicampsite.ui.theme.CampsiteTheme
 import kotlinx.coroutines.launch
 
 /**
@@ -74,33 +82,59 @@ fun OwnerReservationsScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
-        Button(
-            onClick = { navController.popBackStack() },
-            modifier = Modifier.testTag("backButton")
-        ) { Text("Back") }
-
-        Text("Reservations", style = MaterialTheme.typography.headlineMedium)
+    Column(
+        Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        ScreenHeader(
+            title = "Reservations",
+            subtitle = "Message any of your guests",
+            onBack = { navController.popBackStack() }
+        )
 
         when {
             loadError != null -> Text(loadError!!, color = MaterialTheme.colorScheme.error)
             reservations.isEmpty() -> Text(
                 "No reservations yet.",
+                color = CampsiteTheme.colors.muted,
                 modifier = Modifier.testTag("noReservationsText")
             )
-            else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else -> LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 items(reservations, key = { it.id }) { reservation ->
                     val name = names[reservation.userId] ?: "Guest"
-                    Row(
-                        Modifier.fillMaxWidth().testTag("reservationRow"),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(name)
-                        Button(
-                            onClick = { messageTarget = reservation.userId to name },
-                            modifier = Modifier.testTag("messageButton")
-                        ) { Text("Message") }
+                    InfoCard(modifier = Modifier.testTag("reservationRow")) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_profile),
+                                    contentDescription = null,
+                                    modifier = Modifier.padding(9.dp).size(20.dp)
+                                )
+                            }
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(name, style = MaterialTheme.typography.titleSmall)
+                                Text(
+                                    "${reservation.nights()} night(s) · ${reservation.dates.sorted().firstOrNull() ?: ""}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = CampsiteTheme.colors.muted
+                                )
+                            }
+                            FilledTonalButton(
+                                onClick = { messageTarget = reservation.userId to name },
+                                modifier = Modifier.testTag("messageButton")
+                            ) { Text("Message") }
+                        }
                     }
                 }
             }
