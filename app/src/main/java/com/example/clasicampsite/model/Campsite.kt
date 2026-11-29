@@ -1,6 +1,6 @@
 /*
  * Purpose: Data model for a campsite listing, stored in the Firestore "campsites" collection.
- * Outstanding issues: Promo image (US 02.01.02) and map location are not added yet.
+ * Outstanding issues: None known.
  */
 package com.example.clasicampsite.model
 
@@ -21,6 +21,10 @@ import java.time.LocalDate
  * @property availableFrom Start date of availability
  * @property availableTo End date of availability
  * @property numberOfWinners How many entrants the lottery picks
+ * @property image Promo image of the campsite (US 02.01.02)
+ * @property latitude Map latitude, or null if not set
+ * @property longitude Map longitude, or null if not set
+ * @property lotteryCapacity Max waitlist size, or null for unlimited (US 02.04.07)
  */
 data class Campsite(
     var id: String = "",
@@ -35,20 +39,9 @@ data class Campsite(
     var ownerId: String = "",
     var description: String = "",
     var pricePerNight: Double = 0.0,
-    var tags: List<String> = emptyList()
+    var tags: List<String> = emptyList(),
+    var image: String = "",
+    var latitude: Double? = null,
+    var longitude: Double? = null,
+    var lotteryCapacity: Int? = null
 )
-
-data class CampsiteFilter(
-    val location: String = "",
-    val guests: Int? = null,
-    val startDate: LocalDate? = null,
-    val endDate: LocalDate? = null
-) {
-    val activeCount: Int
-        get() = listOf(
-            location.isNotBlank(),
-            guests != null,
-            startDate != null,
-            endDate != null
-        ).count { it }
-}
