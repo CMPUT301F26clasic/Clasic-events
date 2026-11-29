@@ -1,12 +1,10 @@
 /**
- * Purpose: Displays in-app notifications for the user, including campsite lottery
- * win and loss updates (#5).
- * Outstanding issues: None.
+ * Purpose: Shows the in-app notifications sent to this user, newest first (US 01.05.01):
+ * lottery results and messages from campsite owners.
+ * Outstanding issues: None known.
  */
 package com.example.clasicampsite
 
-import android.provider.Settings
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,9 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,47 +25,38 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.clasicampsite.data.DatabaseController
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
- * Shows this user's notifications, newest first, like lottery wins and losses (US 01.03.01).
+ * The Notifications screen for the person using this device.
  *
- * @param navController used to go back
- * @param deviceId the device ID of the user whose notifications are shown, or "" for this phone
+ * @param navController used to navigate back
  * @param dbController where the notifications are loaded from
  */
 @Composable
 fun NotificationScreen(
     navController: NavController,
-    deviceId: String = "",
-    dbController: DatabaseController = remember { DatabaseController() },
+    dbController: DatabaseController = remember { DatabaseController() }
 ) {
-    var notifications by remember { mutableStateOf<List<String>>(emptyList()) }
-    var isLoading by remember { mutableStateOf(true) }
-
-    /**
-     * The app's "notifications" route doesn't pass an ID, so fall back to this phone's ID
-     * (the same ID the rest of the app uses to identify users, US 01.09.01).
-     */
     val context = LocalContext.current
-    val userId = remember(deviceId) {
-        deviceId.ifBlank {
-            Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
-        }
-    }
+    var notifications by remember { mutableStateOf<List<DatabaseController.UserNotification>>(emptyList()) }
+    var isLoading by remember { mutableStateOf(true) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
 
-    LaunchedEffect(userId) {
+    LaunchedEffect(Unit) {
         try {
-            isLoading = true
-            val items = dbController.getNotificationsForUser(userId)
-            notifications = items.map { it.message }
-        } catch (_: Exception) {
-            notifications = emptyList()
+            notifications = dbController.getNotificationsForUser(AdminAccess.deviceId(context))
+        } catch (e: Exception) {
+            errorMessage = "Failed to load notifications: ${e.localizedMessage}"
         } finally {
             isLoading = false
         }
@@ -78,35 +68,33 @@ fun NotificationScreen(
     ) {
         Button(
             onClick = { navController.popBackStack() },
-            modifier = Modifier.testTag("backButton"),
+            modifier = Modifier.testTag("backButton")
         ) {
             Text("Back")
         }
 
-        Text(
-            text = "Notifications",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.testTag("notificationsTitle"),
-        )
+        Text("Notifications", fontSize = 24.sp)
 
         when {
-            isLoading -> Text("Loading notifications...")
+            isLoading -> CircularProgressIndicator()
+            errorMessage != null -> Text(errorMessage!!, color = MaterialTheme.colorScheme.error)
             notifications.isEmpty() -> Text(
-                text = "No notifications yet.",
-                modifier = Modifier.testTag("emptyNotificationsText"),
+                "No notifications yet.",
+                modifier = Modifier.testTag("noNotificationsText")
             )
             else -> LazyColumn(
-                modifier = Modifier.fillMaxWidth().weight(1f).testTag("notificationsList"),
+                modifier = Modifier.testTag("notificationList"),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(notifications) { msg ->
-                    Card(modifier = Modifier.fillMaxWidth().testTag("notificationItem")) {
-                        Text(
-                            text = msg,
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(12.dp),
-                        )
+                itemsIndexed(notifications) { _, notification ->
+                    Card(Modifier.fillMaxWidth().testTag("notificationItem")) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text(notification.message)
+                            Text(
+                                dateFormat.format(Date(notification.sentAt)),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                     }
                 }
             }
