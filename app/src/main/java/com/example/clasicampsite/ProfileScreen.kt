@@ -2,6 +2,7 @@
  * Purpose: The user's profile screen: shows their device ID, lets them edit their
  * name, email, phone, turn notifications off, turn on color blind mode, open the app policy, and delete their profile.
  * Admins can also switch to viewing the app as a regular user.
+ * Outstanding issues: None.
  */
 package com.example.clasicampsite
 

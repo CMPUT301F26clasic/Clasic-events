@@ -198,4 +198,19 @@ class CampsiteFormTest {
         assertEquals("3", form.numberOfWinners)
         assertEquals(campsite, form.applyTo(campsite))
     }
+
+    /** US 02.11.01: the owner's rules and cancellation policy are saved with the campsite, trimmed */
+    @Test
+    fun rulesAreSavedWithTheCampsite() {
+        val form = validForm.copy(rules = "  No fireworks.\nFull refund up to 7 days before.  ")
+        val saved = form.applyTo(Campsite(id = "camp-1", ownerId = "owner-1"))
+        assertEquals("No fireworks.\nFull refund up to 7 days before.", saved.rules)
+    }
+
+    /** US 02.11.01: editing a campsite fills its rules back into the form */
+    @Test
+    fun editingFillsInTheRules() {
+        val campsite = Campsite(id = "camp-1", name = "Hinton Hideaway", rules = "Quiet after 10 PM.")
+        assertEquals("Quiet after 10 PM.", CampsiteForm.from(campsite).rules)
+    }
 }

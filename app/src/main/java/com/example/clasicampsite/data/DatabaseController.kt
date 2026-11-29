@@ -127,6 +127,16 @@ class DatabaseController {
         }
     }
 
+    /**
+     * Removes a campsite's promo image that breaks the app policy, keeping the campsite
+     * (US 03.03.01).
+     *
+     * @param campsiteId the campsite's Firestore ID
+     */
+    suspend fun removeCampsiteImage(campsiteId: String) {
+        campsites.document(campsiteId).update("image", "").await()
+    }
+
     /** Removes the profile picture of the user saved under [deviceId], keeping their profile (US 03.03.01) */
     suspend fun removeProfileImage(deviceId: String) {
         users.document(deviceId).update("profileImage", "").await()
@@ -186,7 +196,8 @@ class DatabaseController {
             "availableFrom" to campsite.availableFrom.toString(),
             "availableTo" to campsite.availableTo.toString(),
             "lotteryDeadline" to campsite.lotteryDeadline?.toString(),
-            "lotteryOpens" to campsite.lotteryOpens?.toString()
+            "lotteryOpens" to campsite.lotteryOpens?.toString(),
+            "rules" to campsite.rules
         )
 
 
@@ -268,6 +279,7 @@ class DatabaseController {
         lotteryResolved = getBoolean("lotteryResolved") ?: false,
         winners = (get("winners") as? List<*>)?.filterIsInstance<String>() ?: emptyList(),
         lotteryOpens = getString("lotteryOpens")?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+        rules = getString("rules") ?: "",
     )
 
     /** Fetches the lottery with [lotteryId], or null if it doesn't exist */
@@ -657,6 +669,39 @@ class DatabaseController {
         return cleanLottery.id
     }
 
+    /**
+     * Tells the other owners whose campsites were put in a shared lottery (US 02.04.08), so a
+     * campsite isn't added without its owner knowing. Owners who turned notifications off
+     * (US 01.10.01) aren't sent one.
+     *
+     * @param lottery the shared lottery that was created
+     * @param creatorId the device ID of the owner who made it
+     * @return how many other owners were notified
+     */
+    suspend fun notifyOwnersOfSharedLottery(lottery: Lottery, creatorId: String): Int {
+        val otherCampsites = lottery.campsiteIds.distinct()
+            .mapNotNull { getCampsite(it) }
+            .filter { it.ownerId.isNotBlank() && it.ownerId != creatorId }
+        var notified = 0
+        for ((otherOwnerId, theirCampsites) in otherCampsites.groupBy { it.ownerId }) {
+            if (!wantsNotifications(otherOwnerId)) continue
+            val names = theirCampsites.joinToString(", ") { it.name }
+            notifications.add(
+                hashMapOf(
+                    "userId" to otherOwnerId,
+                    "message" to "$names was added to the shared lottery \"${lottery.title}\" by another owner.",
+                    "sentAt" to System.currentTimeMillis(),
+                    "senderId" to creatorId,
+                    "campsiteId" to theirCampsites.first().id,
+                    "campsiteName" to theirCampsites.first().name,
+                    "type" to "shared_lottery"
+                )
+            ).await()
+            notified++
+        }
+        return notified
+    }
+
     /** Fetches all lotteries that include [campsiteId] */
     suspend fun getLotteriesForCampsite(campsiteId: String): List<Lottery> {
         val snapshot = lotteries.whereArrayContains("campsiteIds", campsiteId).get().await()
@@ -711,7 +756,12 @@ class DatabaseController {
     }
 
 
-    /** Fetches every rating/review across all campsites for admin moderation (#71) */
+    /**
+     * Fetches every star rating (US 03.09.01) and written review (US 03.10.01) across all
+     * campsites, for admin moderation.
+     *
+     * @return the ratings and reviews, each marked as written or not
+     */
     suspend fun getAllCampsiteReviews(): List<CampsiteReview> {
         val allSites = campsites.get().await()
         val results = mutableListOf<CampsiteReview>()
@@ -736,11 +786,41 @@ class DatabaseController {
                     )
                 )
             }
+            val reviewsSnapshot = siteDoc.reference.collection("reviews").get().await()
+            for (reviewDoc in reviewsSnapshot.documents) {
+                results.add(
+                    CampsiteReview(
+                        id = reviewDoc.id,
+                        campsiteId = siteDoc.id,
+                        campsiteName = siteName,
+                        userId = reviewDoc.getString("userId") ?: reviewDoc.id,
+                        comment = reviewDoc.getString("text") ?: "",
+                        written = true,
+                    )
+                )
+            }
         }
         return results
     }
 
-    /** Deletes a review by [userId] on [campsiteId] and recalculates the campsite's average rating (#71) */
+    /**
+     * Deletes a written review that violates app policy (US 03.10.01). The star rating stays.
+     *
+     * @param campsiteId the campsite's Firestore ID
+     * @param userId the device ID of the user who wrote the review
+     */
+    suspend fun deleteWrittenReview(campsiteId: String, userId: String) {
+        campsites.document(campsiteId).collection("reviews").document(userId).delete().await()
+    }
+
+    /**
+     * Deletes a star rating that violates app policy and recalculates the campsite's average
+     * rating (US 03.09.01).
+     *
+     * @param campsiteId the campsite's Firestore ID
+     * @param userId the device ID of the user who gave the rating
+     * @return the campsite's new average rating, 0.0 if no ratings are left
+     */
     suspend fun deleteCampsiteReview(campsiteId: String, userId: String): Double {
         val campsiteRef = campsites.document(campsiteId)
         val ratingsRef = campsiteRef.collection("ratings")
@@ -915,15 +995,43 @@ class DatabaseController {
     /**
      * Draws winners automatically once the lottery deadline has passed (US 02.05.01). It runs in a
      * transaction so two phones opening the campsite at once can't both draw. The winners are
-     * also saved as a lottery, so they can pick their dates in Reservations.
+     * also saved as a lottery, so they can pick their dates in Reservations. Entrants who turned
+     * notifications off (US 01.10.01) still win or lose, but aren't sent a notification.
      *
      * @param campsiteId the campsite's Firestore ID
      * @return true only if this call did the draw
      */
     suspend fun resolveLotteryIfDue(campsiteId: String): Boolean {
+        return resolveLotteryIfDueInternal(campsiteId)
+    }
+
+    /**
+     * Draws every lottery in [campsiteList] whose last day to join has passed and that hasn't
+     * been drawn yet (US 02.05.01). Home calls this each time it opens, so draws don't wait for
+     * someone to open that campsite. A campsite that fails to draw is skipped.
+     *
+     * @param campsiteList the campsites to check, usually every campsite
+     * @param today the date to compare the deadlines with
+     * @return how many lotteries this call drew
+     */
+    suspend fun resolveDueLotteries(campsiteList: List<Campsite>, today: LocalDate = LocalDate.now()): Int =
+        campsiteList.filter { it.isDrawDue(today) }
+            .count { runCatching { resolveLotteryIfDueInternal(it.id) }.getOrDefault(false) }
+
+    /**
+     * Does the work of [resolveLotteryIfDue].
+     *
+     * @param campsiteId the campsite's Firestore ID
+     * @return true only if this call did the draw
+     */
+    private suspend fun resolveLotteryIfDueInternal(campsiteId: String): Boolean {
         val campRef = campsites.document(campsiteId)
         val lotteryRef = lotteries.document(campsiteId)
         val entrantIds = getLotteryEntrantIds(campsiteId)
+        /** looked up before the transaction, since a transaction can't wait on other reads */
+        val optedOut = entrantIds.filter { id ->
+            !runCatching { wantsNotifications(id) }.getOrDefault(true)
+        }.toSet()
 
         return FirebaseFirestore.getInstance().runTransaction { tx ->
             val camp = tx.get(campRef)
@@ -944,7 +1052,7 @@ class DatabaseController {
             tx.set(lotteryRef, Lottery.forCampsite(site, winners, LocalDate.now()))
 
             /** one notification per entrant, saved together with the draw */
-            entrantIds.forEach { id ->
+            entrantIds.filter { it !in optedOut }.forEach { id ->
                 val msg = if (id in winners) {
                     "Congrats! You won the lottery for ${site.name}. Open Reservations to pick your dates."
                 } else {

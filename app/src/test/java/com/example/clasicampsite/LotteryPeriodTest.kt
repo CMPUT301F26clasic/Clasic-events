@@ -62,4 +62,19 @@ class LotteryPeriodTest {
     fun openInsideThePeriod() {
         assertTrue(campsite(lotteryOpens = opens, lotteryDeadline = closes).isLotteryOpen(LocalDate.of(2027, 4, 15)))
     }
+
+    /** US 02.05.01: the automatic draw is due the day after the last day to join */
+    @Test
+    fun drawIsDueAfterTheLastDay() {
+        assertTrue(campsite(lotteryDeadline = closes).isDrawDue(closes.plusDays(1)))
+        assertFalse(campsite(lotteryDeadline = closes).isDrawDue(closes))
+    }
+
+    /** US 02.05.01: a lottery with no last day, or one already drawn, is never drawn automatically */
+    @Test
+    fun drawIsNotDueWithoutDeadlineOrIfAlreadyDrawn() {
+        assertFalse(campsite().isDrawDue(closes.plusDays(30)))
+        val drawn = campsite(lotteryDeadline = closes).copy(lotteryResolved = true)
+        assertFalse(drawn.isDrawDue(closes.plusDays(1)))
+    }
 }

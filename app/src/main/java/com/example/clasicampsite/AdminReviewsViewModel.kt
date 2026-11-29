@@ -1,6 +1,6 @@
 /**
- * Purpose: Holds the admin's list of campsite reviews/ratings and removes ones that
- * violate app policy (#71).
+ * Purpose: Holds the admin's list of campsite star ratings (US 03.09.01) and written reviews
+ * (US 03.10.01), and removes ones that violate app policy.
  * Outstanding issues: None.
  */
 package com.example.clasicampsite
@@ -19,6 +19,7 @@ class AdminReviewsViewModel : ViewModel() {
 
     private val database = DatabaseController()
 
+    /** every star rating and written review across all campsites */
     var reviews by mutableStateOf(listOf<CampsiteReview>())
     var message by mutableStateOf("")
     var loaded by mutableStateOf(false)
@@ -41,17 +42,28 @@ class AdminReviewsViewModel : ViewModel() {
         }
     }
 
-    /** Deletes [review] from Firestore, recalculates the campsite's rating, and updates the list. */
+    /**
+     * Deletes [review] from Firestore and updates the list. Removing a star rating also
+     * recalculates the campsite's average (US 03.09.01); removing a written review only deletes
+     * its text (US 03.10.01).
+     *
+     * @param review the rating or written review to remove
+     */
     fun removeReview(review: CampsiteReview) {
         viewModelScope.launch {
             try {
-                database.deleteCampsiteReview(review.campsiteId, review.userId)
-                reviews = reviews.filterNot {
-                    it.campsiteId == review.campsiteId && it.userId == review.userId
+                if (review.written) {
+                    database.deleteWrittenReview(review.campsiteId, review.userId)
+                } else {
+                    database.deleteCampsiteReview(review.campsiteId, review.userId)
                 }
-                message = "Review removed"
+                reviews = reviews.filterNot {
+                    it.campsiteId == review.campsiteId && it.userId == review.userId &&
+                        it.written == review.written
+                }
+                message = if (review.written) "Review removed" else "Rating removed"
             } catch (e: Exception) {
-                message = "Couldn't remove review"
+                message = if (review.written) "Couldn't remove review" else "Couldn't remove rating"
             }
         }
     }

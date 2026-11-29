@@ -1,8 +1,8 @@
 /**
  * Purpose: The screen an owner uses to add a new campsite (US 02.01.01, 02.01.02),
  * look at one they already made (US 02.01.04), and change it (US 02.01.03), including
- * an optional promo picture and map location, the available dates and the number of lottery
- * winners.
+ * an optional promo picture and map location, the available dates, the number of lottery
+ * winners, and the campsite's own rules and cancellation policy (US 02.11.01).
  * Outstanding issues: None known.
  * The photo picker code is based on ProfileScreen.kt.
  */
@@ -122,6 +122,10 @@ fun CampsiteFormScreen(navController: NavController, campsiteId: String = "") {
         }
         FormField("Tags (comma separated)", form.tags, readOnly, "campsiteTagsField") {
             viewModel.form = form.copy(tags = it)
+        }
+        /** the owner's own rules, which entrants must accept before reserving (US 02.11.01) */
+        FormField("Rules and cancellation policy, one per line (optional)", form.rules, readOnly, "campsiteRulesField", singleLine = false) {
+            viewModel.form = form.copy(rules = it)
         }
 
         /** Available dates and lottery winners, needed before the owner can draw winners */

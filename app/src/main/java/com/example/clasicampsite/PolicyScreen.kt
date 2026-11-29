@@ -1,5 +1,6 @@
 /**
- * Purpose: Shows the app's policy and guidelines.
+ * Purpose: Shows the app's policy and guidelines (US 01.11.01).
+ * Outstanding issues: None.
  */
 package com.example.clasicampsite
 

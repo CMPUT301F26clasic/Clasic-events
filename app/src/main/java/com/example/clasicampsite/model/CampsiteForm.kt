@@ -25,6 +25,8 @@ private val NO_DATE = LocalDate.of(1970, 1, 1)
  * @property availableFrom First night the campsite can be booked, or null if not picked
  * @property availableTo Last night the campsite can be booked, or null if not picked
  * @property numberOfWinners How many entrants the lottery picks, as text (optional)
+ * @property rules The campsite's rules and cancellation policy, one per line (optional,
+ * US 02.11.01)
  */
 data class CampsiteForm(
     val name: String = "",
@@ -39,6 +41,7 @@ data class CampsiteForm(
     val availableFrom: LocalDate? = null,
     val availableTo: LocalDate? = null,
     val numberOfWinners: String = "",
+    val rules: String = "",
 ) {
 
     /**
@@ -100,6 +103,7 @@ data class CampsiteForm(
         availableFrom = availableFrom ?: original.availableFrom,
         availableTo = availableTo ?: original.availableTo,
         numberOfWinners = numberOfWinners.trim().toIntOrNull() ?: original.numberOfWinners,
+        rules = rules.trim(),
     )
 
     companion object {
@@ -117,6 +121,7 @@ data class CampsiteForm(
             availableFrom = campsite.availableFrom.takeIf { it != NO_DATE },
             availableTo = campsite.availableTo.takeIf { it != NO_DATE },
             numberOfWinners = if (campsite.numberOfWinners > 0) campsite.numberOfWinners.toString() else "",
+            rules = campsite.rules,
         )
 
         /** Makes prices look normal: 65.0 shows as "65", 65.5 as "65.50". */

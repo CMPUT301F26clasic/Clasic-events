@@ -82,18 +82,23 @@ fun HomeScreen(
     LaunchedEffect(Unit) {
         isAdmin = AdminAccess.isAdmin(context)
     }
-    /** lotteries this device won and hasn't booked yet (US 01.04.01); a failure just hides the card */
+    /**
+     * draws any lottery whose last day to join has passed (US 02.05.01), then loads the lotteries
+     * this device won and hasn't booked yet (US 01.04.01); a failure just hides that part
+     */
     LaunchedEffect(deviceId) {
+        val allCampsites = try {
+            dbController.getCampsites()
+        } catch (e: Exception) {
+            emptyList()
+        }
+        runCatching { dbController.resolveDueLotteries(allCampsites) }
+        popular = allCampsites.sortedByDescending { it.rating }.take(6)
         winsToBook = try {
             val reservations = dbController.getReservationsForUser(deviceId)
             dbController.getWonLotteriesForUser(deviceId).filter {
                 it.isWinner(deviceId) && !Reservation.hasActiveReservationFor(reservations, it.id)
             }
-        } catch (e: Exception) {
-            emptyList()
-        }
-        popular = try {
-            dbController.getCampsites().sortedByDescending { it.rating }.take(6)
         } catch (e: Exception) {
             emptyList()
         }
