@@ -1,17 +1,37 @@
 /**
- * Purpose: The app's home screen with navigation buttons to campsites, reservations,
- * notifications, profile, owner campsites, and admin moderation screens.
+ * Purpose: The app's home screen from the Campsite design. It has a search bar that opens the
+ * campsite list, a bell for notifications, a card for any lottery the user won and still needs to
+ * book, hosting shortcuts (My Campsites, Register a Campground), admin moderation shortcuts for
+ * admins, a row of popular campsites, and the main bottom bar (Home, Browse, Trips, Profile).
  * Outstanding issues: None.
  */
 package com.example.clasicampsite
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,134 +43,289 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import com.example.clasicampsite.data.DatabaseController
+import com.example.clasicampsite.model.Campsite
+import com.example.clasicampsite.model.Lottery
+import com.example.clasicampsite.model.Reservation
+import com.example.clasicampsite.ui.components.MainNavBar
+import com.example.clasicampsite.ui.components.MainTab
+import com.example.clasicampsite.ui.components.RoundIconButton
+import com.example.clasicampsite.ui.components.SectionHeader
+import com.example.clasicampsite.ui.components.SmallCampsiteCard
+import com.example.clasicampsite.ui.theme.CampsiteTheme
 
-/** THE MAIN HOME SCREEN OF clasiCampsiteAp */
+/**
+ * The main home screen of clasiCampsite. The Browse, Trips and Profile tabs and the bell keep
+ * the testTags the old home buttons had, so existing tests still find them.
+ *
+ * @param navController used to open the other screens
+ * @param dbController reads won lotteries and campsites from Firestore
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun HomeScreen(navController: NavController) {
+fun HomeScreen(
+    navController: NavController,
+    dbController: DatabaseController = remember { DatabaseController() }
+) {
     /** check whether this device is an admin each time Home is shown (US 03.11.01) */
     val context = LocalContext.current
+    val deviceId = AdminAccess.deviceId(context)
     var isAdmin by remember { mutableStateOf(false) }
+    var winsToBook by remember { mutableStateOf<List<Lottery>>(emptyList()) }
+    var popular by remember { mutableStateOf<List<Campsite>>(emptyList()) }
+
     LaunchedEffect(Unit) {
         isAdmin = AdminAccess.isAdmin(context)
     }
+    /** lotteries this device won and hasn't booked yet (US 01.04.01); a failure just hides the card */
+    LaunchedEffect(deviceId) {
+        winsToBook = try {
+            val reservations = dbController.getReservationsForUser(deviceId)
+            dbController.getWonLotteriesForUser(deviceId).filter {
+                it.isWinner(deviceId) && !Reservation.hasActiveReservationFor(reservations, it.id)
+            }
+        } catch (e: Exception) {
+            emptyList()
+        }
+        popular = try {
+            dbController.getCampsites().sortedByDescending { it.rating }.take(6)
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "clasiCampsite Home",
-            fontSize = 24.sp
+    Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "clasiCampsite Home",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = CampsiteTheme.colors.muted
+                    )
+                    Text(
+                        text = "Find your campsite escape",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                RoundIconButton(
+                    icon = R.drawable.ic_bell,
+                    contentDescription = "Notifications",
+                    onClick = { navController.navigate("notifications") },
+                    modifier = Modifier.testTag("notificationButton")
+                )
+            }
+
+            /** looks like a search bar; tapping it opens the full campsite list with search and filters */
+            Surface(
+                onClick = { navController.navigate("campsites") },
+                modifier = Modifier.fillMaxWidth().height(50.dp).testTag("homeSearchBar"),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, CampsiteTheme.colors.line)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_search),
+                        contentDescription = null,
+                        tint = CampsiteTheme.colors.muted,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = "Search campsites, places…",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = CampsiteTheme.colors.muted
+                    )
+                }
+            }
+
+            winsToBook.forEach { lottery ->
+                WonLotteryBanner(
+                    title = lottery.title,
+                    onClick = { navController.navigate("available_dates/${lottery.id}") },
+                    modifier = Modifier.testTag("homeLotteryWin_${lottery.id}")
+                )
+            }
+
+            SectionHeader(title = "Hosting")
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HomeTile(
+                    label = "My Campsites",
+                    icon = R.drawable.ic_tent,
+                    onClick = { navController.navigate("my_campsites") },
+                    modifier = Modifier.weight(1f).testTag("myCampsitesButton")
+                )
+                HomeTile(
+                    label = "Register a Campground",
+                    icon = R.drawable.ic_plus,
+                    onClick = { navController.navigate("register_campsite") },
+                    modifier = Modifier.weight(1f).testTag("registerCampsiteButton")
+                )
+            }
+
+            /** admin buttons only show for admins */
+            if (isAdmin) {
+                SectionHeader(title = "Admin")
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AdminShortcut("Profiles", "admin_profiles", "adminProfilesButton", navController)
+                    AdminShortcut("Campsites", "admin_campsites", "adminCampsitesButton", navController)
+                    AdminShortcut("Images", "admin_images", "adminImagesButton", navController)
+                    AdminShortcut("Reviews", "admin_reviews", "adminReviewsButton", navController)
+                    AdminShortcut("Notification logs", "admin_notifications", "adminNotificationsButton", navController)
+                }
+            }
+
+            if (popular.isNotEmpty()) {
+                SectionHeader(
+                    title = "Popular campsites",
+                    actionLabel = "View all",
+                    onAction = { navController.navigate("campsites") },
+                    actionTag = "viewAllCampsitesButton"
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(popular, key = { it.id }) { campsite ->
+                        SmallCampsiteCard(
+                            name = campsite.name,
+                            rating = campsite.rating,
+                            price = campsite.pricePerNight,
+                            image = campsite.image,
+                            onClick = { navController.navigate("campsite_detail/${campsite.id}") },
+                            modifier = Modifier.testTag("popularCampsite_${campsite.id}")
+                        )
+                    }
+                }
+            }
+        }
+
+        MainNavBar(
+            navController = navController,
+            selected = MainTab.Home,
+            browseTag = "campsiteButton",
+            tripsTag = "reservationButton",
+            profileTag = "profileButton"
         )
+    }
+}
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Button(onClick = {navController.navigate("campsites")},
-            modifier = Modifier.testTag("campsiteButton")) {
-            Text("Campsites")
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Button(
-            onClick = { navController.navigate("reservations") },
-            modifier = Modifier.testTag("reservationButton")
+/**
+ * The pink "You won" card that opens date picking for a won lottery (US 01.04.01).
+ *
+ * @param title the lottery's title
+ * @param onClick called when the card is tapped
+ * @param modifier extra modifiers such as a testTag
+ */
+@Composable
+private fun WonLotteryBanner(title: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val extras = CampsiteTheme.colors
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = extras.highlightSoft
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Reservations")
+            Box(
+                modifier = Modifier.size(38.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(shape = CircleShape, color = extras.highlight, contentColor = extras.onHighlight) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_trophy),
+                        contentDescription = null,
+                        modifier = Modifier.padding(9.dp).size(20.dp)
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text("You won $title", style = MaterialTheme.typography.titleSmall)
+                Text("Pick your nights", style = MaterialTheme.typography.bodySmall, color = extras.onHighlightSoft)
+            }
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = extras.onHighlightSoft
+            )
         }
-        Spacer(modifier = Modifier.height(8.dp))
+    }
+}
 
-        Button(
-            onClick = { navController.navigate("notifications") },
-            modifier = Modifier.testTag("notificationButton")
+/**
+ * A white square shortcut on Home with an icon and a label.
+ *
+ * @param label the words on the tile
+ * @param icon the drawable icon on the tile
+ * @param onClick called when the tile is tapped
+ * @param modifier extra modifiers such as weight and a testTag
+ */
+@Composable
+private fun HomeTile(label: String, @DrawableRes icon: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Card(
+        onClick = onClick,
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, CampsiteTheme.colors.line)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("Notifications")
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Button(
-            onClick = { navController.navigate("profile") },
-            modifier = Modifier.testTag("profileButton")
-        ) {
-            Text("Profile")
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Button(
-            onClick = { navController.navigate("my_campsites") },
-            modifier = Modifier.testTag("myCampsitesButton")
-        ) {
-            Text("My Campsites")
-        }
-
-        /** admin buttons only show for admins */
-        if (isAdmin) {
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                onClick = { navController.navigate("admin_profiles") },
-                modifier = Modifier.testTag("adminProfilesButton")
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ) {
-                Text("Admin: All profiles")
+                Icon(
+                    painter = painterResource(icon),
+                    contentDescription = null,
+                    modifier = Modifier.padding(9.dp).size(20.dp)
+                )
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                onClick = { navController.navigate("admin_campsites") },
-                modifier = Modifier.testTag("adminCampsitesButton")
-            ) {
-                Text("Admin: All campsites")
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                onClick = { navController.navigate("admin_images") },
-                modifier = Modifier.testTag("adminImagesButton")
-            ) {
-                Text("Admin: All images")
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                onClick = { navController.navigate("admin_reviews") },
-                modifier = Modifier.testTag("adminReviewsButton")
-            ) {
-                Text("Admin: All reviews")
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Button(
-                onClick = { navController.navigate("admin_notifications") },
-                modifier = Modifier.testTag("adminNotificationsButton")
-            ) {
-                Text("Admin: Notification logs")
-            }
+            Text(label, style = MaterialTheme.typography.titleSmall)
         }
+    }
+}
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Button(
-            onClick = { navController.navigate("register_campsite") },
-            modifier = Modifier.testTag("registerCampsiteButton")
-        ) {
-            Text("Register a Campground")
-        }
-
+/**
+ * One admin moderation shortcut button (US 03.11.01).
+ *
+ * @param label the words on the button
+ * @param route the screen it opens
+ * @param tag the testTag the old home button had
+ * @param navController used to open the screen
+ */
+@Composable
+private fun AdminShortcut(label: String, route: String, tag: String, navController: NavController) {
+    FilledTonalButton(
+        onClick = { navController.navigate(route) },
+        modifier = Modifier.testTag(tag)
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_shield),
+            contentDescription = null,
+            modifier = Modifier.size(16.dp)
+        )
+        Text(label, modifier = Modifier.padding(start = 6.dp))
     }
 }

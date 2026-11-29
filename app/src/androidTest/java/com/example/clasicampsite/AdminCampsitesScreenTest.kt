@@ -138,7 +138,7 @@ class AdminCampsitesScreenTest {
         val saved = runBlocking { DatabaseController().getCampsite(testId) }
         assertNull(saved)
     }
-    /** Deleting a campsite also removes its waitlist, ratings, reservations, and drawn lottery. */
+    /** US 03.01.01: deleting a campsite also removes its waitlist, ratings, reservations, and drawn lottery. */
     @Test
     fun deleteCampsiteCleansUpRelatedData() = runBlocking {
         val db = DatabaseController()
