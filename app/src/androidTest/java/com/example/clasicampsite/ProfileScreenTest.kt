@@ -13,12 +13,16 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import com.example.clasicampsite.data.DatabaseController
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 
 /** Tests the Profile screen by using the app. */
 @RunWith(AndroidJUnit4::class)
@@ -37,7 +41,7 @@ class ProfileScreenTest {
     /** Opens Profile from the Home screen and waits for it to load. */
     private fun openProfile() {
         composeRule.onNodeWithTag("profileButton").performClick()
-        waitForText("Update info")
+        waitForText("Save changes")
     }
 
     /** Replaces the text in the field with [tag]. */
@@ -53,8 +57,8 @@ class ProfileScreenTest {
         type("nameField", "Jordan Lee")
         type("emailField", "jordan.lee@ualberta.ca")
         type("phoneField", "780-555-0123")
-        composeRule.onNodeWithTag("notificationsSwitch").performClick()
-        composeRule.onNodeWithTag("saveButton").performClick()
+        composeRule.onNodeWithTag("notificationsSwitch").performScrollTo().performClick()
+        composeRule.onNodeWithTag("saveButton").performScrollTo().performClick()
         waitForText("Profile saved")
     }
 
@@ -64,7 +68,7 @@ class ProfileScreenTest {
         openProfile()
         type("nameField", "Jordan Lee")
         type("emailField", "jordan")
-        composeRule.onNodeWithTag("saveButton").performClick()
+        composeRule.onNodeWithTag("saveButton").performScrollTo().performClick()
         composeRule.onNodeWithText("Enter a valid email", substring = true).assertIsDisplayed()
     }
 
@@ -75,15 +79,21 @@ class ProfileScreenTest {
         type("nameField", "Jordan Lee")
         type("emailField", "jordan.lee@ualberta.ca")
         type("phoneField", "555-0123")
-        composeRule.onNodeWithTag("saveButton").performClick()
+        composeRule.onNodeWithTag("saveButton").performScrollTo().performClick()
         composeRule.onNodeWithText("Phone number must have 10 digits").assertIsDisplayed()
     }
 
-    /** US 01.09.01: the screen shows the device ID. */
+    /** US 01.09.01: the profile is saved under this device's ID, so no username or password is needed. */
     @Test
-    fun showsDeviceId() {
+    fun profileIsSavedUnderDeviceId() {
         openProfile()
-        composeRule.onNodeWithText("Device ID:", substring = true).assertIsDisplayed()
+        type("nameField", "Device Test")
+        type("emailField", "device.test@ualberta.ca")
+        type("phoneField", "")
+        composeRule.onNodeWithTag("saveButton").performScrollTo().performClick()
+        waitForText("Profile saved")
+        val user = runBlocking { DatabaseController().getUser(AdminAccess.deviceId(composeRule.activity)) }
+        assertEquals("Device Test", user.name)
     }
 
     /** US 01.08.02: the screen offers a way to add or change a profile picture. */
@@ -97,7 +107,7 @@ class ProfileScreenTest {
     @Test
     fun policyButtonOpensPolicy() {
         openProfile()
-        composeRule.onNodeWithTag("policyButton").performClick()
+        composeRule.onNodeWithTag("policyButton").performScrollTo().performClick()
         composeRule.onNodeWithTag("policyTitle").assertIsDisplayed()
     }
 
@@ -105,7 +115,7 @@ class ProfileScreenTest {
     @Test
     fun deleteAsksFirstThenGoesHome() {
         openProfile()
-        composeRule.onNodeWithTag("deleteButton").performClick()
+        composeRule.onNodeWithTag("deleteButton").performScrollTo().performClick()
         composeRule.onNodeWithText("Delete profile?").assertIsDisplayed()
         composeRule.onNodeWithTag("confirmDeleteButton").performClick()
         waitForText("clasiCampsite Home")

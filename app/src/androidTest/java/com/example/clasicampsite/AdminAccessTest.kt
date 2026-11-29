@@ -18,6 +18,7 @@ import kotlinx.coroutines.tasks.await
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import androidx.compose.ui.test.performScrollTo
 
 /** Tests that Home only shows admin buttons to admins. */
 @RunWith(AndroidJUnit4::class)
@@ -82,7 +83,7 @@ class AdminAccessTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("viewAsButton").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("viewAsButton").performClick()
+        composeRule.onNodeWithTag("viewAsButton").performScrollTo().performClick()
         composeRule.onNodeWithTag("viewAsUserOption").performClick()
         composeRule.onNodeWithTag("backButton").performClick()
         /** give Home time to finish checking */
