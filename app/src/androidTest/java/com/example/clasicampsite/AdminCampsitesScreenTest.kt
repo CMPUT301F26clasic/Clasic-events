@@ -125,7 +125,7 @@ class AdminCampsitesScreenTest {
         composeRule.onNodeWithTag("campsiteName").assertIsDisplayed()
     }
 
-    /** Admin can remove a campsite after confirming, and it is deleted from Firestore. */
+    /** US 03.01.01: admin can remove a campsite after confirming, and it is deleted from Firestore. */
     @Test
     fun removeCampsiteAsksFirstThenRemovesIt() {
         openAdminCampsites()
@@ -138,7 +138,7 @@ class AdminCampsitesScreenTest {
         val saved = runBlocking { DatabaseController().getCampsite(testId) }
         assertNull(saved)
     }
-    /** Deleting a campsite also removes its waitlist, ratings, reservations, and drawn lottery. */
+    /** US 03.01.01: deleting a campsite also removes its waitlist, ratings, reservations, and drawn lottery. */
     @Test
     fun deleteCampsiteCleansUpRelatedData() = runBlocking {
         val db = DatabaseController()

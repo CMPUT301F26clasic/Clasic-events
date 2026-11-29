@@ -114,7 +114,7 @@ class JoinLotteryTest {
         assertFalse(runBlocking { db.isUserInLottery(testId, deviceId) })
     }
 
-    /** Owners cannot join their own campsite's lottery. */
+    /** US 01.01.06: owners cannot join their own campsite's lottery. */
     @Test
     fun ownerCannotJoinOwnLottery() {
         runBlocking {
@@ -126,7 +126,7 @@ class JoinLotteryTest {
         composeRule.onNodeWithTag("joinLotteryButton").assertDoesNotExist()
     }
 
-    /** Once winners are drawn, Join Lottery is closed. */
+    /** US 01.01.06, US 02.05.01: once winners are drawn, Join Lottery is closed. */
     @Test
     fun cannotJoinAfterLotteryIsDrawn() {
         runBlocking {
