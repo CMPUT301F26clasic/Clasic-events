@@ -1,6 +1,6 @@
 /**
  * Purpose: The app's home screen from the Campsite design. It has a search bar that opens the
- * campsite list, a bell for notifications, a card for any lottery the user won and still needs to
+ * campsite list, a scan button for campsite QR codes (US 01.12.01), a bell for notifications, a card for any lottery the user won and still needs to
  * book, hosting shortcuts (My Campsites, Register a Campground), admin moderation shortcuts for
  * admins, a row of popular campsites, and the main bottom bar (Home, Browse, Trips, Profile).
  * Outstanding issues: None.
@@ -76,6 +76,8 @@ fun HomeScreen(
     var isAdmin by remember { mutableStateOf(false) }
     var winsToBook by remember { mutableStateOf<List<Lottery>>(emptyList()) }
     var popular by remember { mutableStateOf<List<Campsite>>(emptyList()) }
+    /** shown under the header if a scanned code isn't a campsite or the scanner can't open */
+    var scanError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         isAdmin = AdminAccess.isAdmin(context)
@@ -118,11 +120,36 @@ fun HomeScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                RoundIconButton(
-                    icon = R.drawable.ic_bell,
-                    contentDescription = "Notifications",
-                    onClick = { navController.navigate("notifications") },
-                    modifier = Modifier.testTag("notificationButton")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    /** scan a campsite's promotional QR code to open its details (US 01.12.01) */
+                    RoundIconButton(
+                        icon = R.drawable.ic_qr,
+                        contentDescription = "Scan a campsite QR code",
+                        onClick = {
+                            scanError = null
+                            QRScanner.scan(
+                                context = context,
+                                onCampsite = { campsiteId -> navController.navigate("campsite_detail/$campsiteId") },
+                                onError = { message -> scanError = message }
+                            )
+                        },
+                        modifier = Modifier.testTag("scanQrButton")
+                    )
+                    RoundIconButton(
+                        icon = R.drawable.ic_bell,
+                        contentDescription = "Notifications",
+                        onClick = { navController.navigate("notifications") },
+                        modifier = Modifier.testTag("notificationButton")
+                    )
+                }
+            }
+
+            scanError?.let { message ->
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("scanErrorText")
                 )
             }
 

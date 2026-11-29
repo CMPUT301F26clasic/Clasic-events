@@ -3,13 +3,15 @@
  * optional waitlist capacity, view the waitlist, and draw/notify entrants
  * (US 02.04.05, US 02.04.06, US 02.04.07, US 02.09.01, #5).
  * Drawing saves the winners in a lottery so they can pick their dates (US 02.05.01).
- * The owner can also set a last day to join; once it passes, the lottery is drawn
- * automatically the next time someone opens the campsite (US 02.05.01).
+ * The owner can set the registration period: a first day to join (US 02.04.03) and a last day
+ * to join; once that passes, the lottery is drawn automatically the next time someone opens the
+ * campsite (US 02.05.01).
  * Outstanding issues: The automatic draw waits until someone opens the campsite.
  */
 package com.example.clasicampsite
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -64,6 +66,8 @@ fun LotteryManagementScreen(
     var winnerCount by remember { mutableStateOf("") }
     /** last day to join, typed like 2027-05-01 */
     var deadlineText by remember { mutableStateOf("") }
+    /** first day to join, typed like 2027-04-01 (US 02.04.03) */
+    var opensText by remember { mutableStateOf("") }
     var capacityText by remember { mutableStateOf("") }
     var capacityMessage by remember { mutableStateOf("") }
     var entrantNames by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -98,6 +102,7 @@ fun LotteryManagementScreen(
                 campsiteName = loaded.name
                 winnerCount = loaded.numberOfWinners.toString()
                 deadlineText = loaded.lotteryDeadline?.toString() ?: ""
+                opensText = loaded.lotteryOpens?.toString() ?: ""
                 capacityText = loaded.lotteryCapacity?.toString() ?: ""
                 drawnLottery = dbController.getLottery(campsiteId)
 
@@ -264,43 +269,94 @@ fun LotteryManagementScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            /** last day to join; after it, the lottery draws itself (US 02.05.01) */
-            OutlinedTextField(
-                value = deadlineText,
-                onValueChange = {
-                    deadlineText = it.filter { c -> c.isDigit() || c == '-' }.take(10)
-                    successMessage = ""
-                    actionError = null
-                },
-                label = { Text("Last day to join (YYYY-MM-DD)") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth().testTag("deadlineField")
-            )
+            /**
+             * the registration period: first day to join (US 02.04.03) and last day to join, after
+             * which the lottery draws itself (US 02.05.01). Side by side so the waitlist stays on screen.
+             */
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = opensText,
+                    onValueChange = {
+                        opensText = it.filter { c -> c.isDigit() || c == '-' }.take(10)
+                        successMessage = ""
+                        actionError = null
+                    },
+                    label = { Text("First day to join") },
+                    placeholder = { Text("YYYY-MM-DD") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f).testTag("opensField")
+                )
+                OutlinedTextField(
+                    value = deadlineText,
+                    onValueChange = {
+                        deadlineText = it.filter { c -> c.isDigit() || c == '-' }.take(10)
+                        successMessage = ""
+                        actionError = null
+                    },
+                    label = { Text("Last day to join") },
+                    placeholder = { Text("YYYY-MM-DD") },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f).testTag("deadlineField")
+                )
+            }
 
-            Button(
-                enabled = !isSaving,
-                onClick = {
-                    val deadline = runCatching { LocalDate.parse(deadlineText) }.getOrNull()
-                    if (deadline == null) {
-                        actionError = "Enter the last day to join like 2027-05-01."
-                    } else {
-                        coroutineScope.launch {
-                            try {
-                                isSaving = true
-                                actionError = null
-                                dbController.updateLotteryDeadline(campsiteId, deadline)
-                                successMessage = "Lottery closes after $deadline."
-                            } catch (e: Exception) {
-                                actionError = "Failed to save the deadline: ${e.localizedMessage}"
-                            } finally {
-                                isSaving = false
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    enabled = !isSaving,
+                    onClick = {
+                        val opens = runCatching { LocalDate.parse(opensText) }.getOrNull()
+                        val deadline = runCatching { LocalDate.parse(deadlineText) }.getOrNull()
+                        if (opens == null) {
+                            actionError = "Enter the first day to join like 2027-04-01."
+                        } else if (deadline != null && opens.isAfter(deadline)) {
+                            actionError = "The first day to join must be on or before the last day to join."
+                        } else {
+                            coroutineScope.launch {
+                                try {
+                                    isSaving = true
+                                    actionError = null
+                                    dbController.updateLotteryOpens(campsiteId, opens)
+                                    successMessage = "Lottery opens on $opens."
+                                } catch (e: Exception) {
+                                    actionError = "Failed to save the start date: ${e.localizedMessage}"
+                                } finally {
+                                    isSaving = false
+                                }
                             }
                         }
-                    }
-                },
-                modifier = Modifier.testTag("saveDeadlineButton")
-            ) {
-                Text("Save Deadline")
+                    },
+                    modifier = Modifier.weight(1f).testTag("saveOpensButton")
+                ) {
+                    Text("Save Start")
+                }
+                Button(
+                    enabled = !isSaving,
+                    onClick = {
+                        val deadline = runCatching { LocalDate.parse(deadlineText) }.getOrNull()
+                        val opens = runCatching { LocalDate.parse(opensText) }.getOrNull()
+                        if (deadline == null) {
+                            actionError = "Enter the last day to join like 2027-05-01."
+                        } else if (opens != null && deadline.isBefore(opens)) {
+                            actionError = "The last day to join must be on or after the first day to join."
+                        } else {
+                            coroutineScope.launch {
+                                try {
+                                    isSaving = true
+                                    actionError = null
+                                    dbController.updateLotteryDeadline(campsiteId, deadline)
+                                    successMessage = "Lottery closes after $deadline."
+                                } catch (e: Exception) {
+                                    actionError = "Failed to save the deadline: ${e.localizedMessage}"
+                                } finally {
+                                    isSaving = false
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier.weight(1f).testTag("saveDeadlineButton")
+                ) {
+                    Text("Save Deadline")
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))

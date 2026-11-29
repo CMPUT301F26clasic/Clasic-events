@@ -111,7 +111,7 @@ class SharedLotteryTest {
         composeRule.onNodeWithText("Please select at least 2 campsites.").assertIsDisplayed()
     }
 
-    /** US 02.04.08: owner can select two campsites and save a shared lottery in Firestore. */
+    /** US 02.04.02, US 02.04.08: owner can select two campsites and save a shared lottery in Firestore. */
     @Test
     fun createsSharedLotteryForTwoCampsites() {
         composeRule.setContent {

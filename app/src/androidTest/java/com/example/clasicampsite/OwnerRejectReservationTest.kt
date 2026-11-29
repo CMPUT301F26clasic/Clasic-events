@@ -156,7 +156,7 @@ class OwnerRejectReservationTest {
         assertTrue(messages.any { it.contains(campsiteName) && it.contains("Site closed for repairs") })
     }
 
-    /** US 02.08.01: a rejected reservation frees its dates and moves to the Cancelled filter */
+    /** US 02.08.01, US 02.07.03: a rejected reservation frees its dates and moves to the Cancelled filter */
     @Test
     fun rejectedReservationFreesDatesAndShowsUnderCancelled() {
         openScreen()
