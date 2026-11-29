@@ -1,7 +1,6 @@
-/**
- * Purpose: Represents a campsite and stores the information needed to display and manage it,
- * including its lottery details and optional waitlist capacity (US 02.04.06, US 02.04.07).
- * Outstanding issues: None.
+/*
+ * Purpose: Data model for a campsite listing, stored in the Firestore "campsites" collection.
+ * Outstanding issues: None known.
  */
 package com.example.clasicampsite.model
 
@@ -22,9 +21,10 @@ import java.time.LocalDate
  * @property availableFrom Start date of availability
  * @property availableTo End date of availability
  * @property numberOfWinners How many entrants the lottery picks
- * @property image Optional promo picture, shrunk and stored as Base64 text, or "" for none
- * @property latitude Map location latitude, or null if the owner hasn't set one
- * @property longitude Map location longitude, or null if the owner hasn't set one
+ * @property image Promo image of the campsite (US 02.01.02)
+ * @property latitude Map latitude, or null if not set
+ * @property longitude Map longitude, or null if not set
+ * @property lotteryCapacity Max waitlist size, or null for unlimited (US 02.04.07)
  */
 data class Campsite(
     var id: String = "",
@@ -35,7 +35,7 @@ data class Campsite(
     val availableFrom: LocalDate = LocalDate.of(1970, 1, 1),
     val availableTo: LocalDate = LocalDate.of(1970, 1, 1),
     var numberOfWinners: Int = 0,
-    /** Owner fields (US 02.01.02) go last so code that builds a Campsite by position still works. */
+    // Owner fields (US 02.01.02) go last so code that builds a Campsite by position still works.
     var ownerId: String = "",
     var description: String = "",
     var pricePerNight: Double = 0.0,
@@ -43,18 +43,8 @@ data class Campsite(
     var image: String = "",
     var latitude: Double? = null,
     var longitude: Double? = null,
-    /** Optional maximum number of entrants on this campsite lottery waitlist. Null means unlimited. */
     var lotteryCapacity: Int? = null
 )
-
-/**
- * The filters picked on the campsite list (US 01.01.02).
- *
- * @property location Text the campsite location must contain, or "" for any
- * @property guests Number of guests the campsite must fit, or null for any
- * @property startDate First night of the stay, or null
- * @property endDate Last night of the stay, or null
- */
 data class CampsiteFilter(
     val location: String = "",
     val guests: Int? = null,

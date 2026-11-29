@@ -23,6 +23,7 @@ import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
 import com.google.firebase.firestore.SetOptions
 import com.example.clasicampsite.AdminAccess.deviceId
+import com.example.clasicampsite.model.NotificationLog
 
 private val DEFAULT_DATE = LocalDate.of(1970, 1, 1)
 
@@ -294,15 +295,6 @@ class DatabaseController {
         reservations.document(reservationId).update("status", "rejected").await()
     }
 
-    /** Sends [message] to the user with [deviceId] as an in-app notification (US 01.05.01) */
-    suspend fun sendNotification(deviceId: String, message: String) {
-        val notification = hashMapOf(
-            "userId" to deviceId,
-            "message" to message,
-            "sentAt" to System.currentTimeMillis(),
-        )
-        notifications.add(notification).await()
-    }
 
     /**
      * One in-app notification shown to a user.
@@ -393,7 +385,7 @@ class DatabaseController {
                 sendNotification(
                     deviceId = userId,
                     message = "Congrats! You won the lottery for $campsiteName. " +
-                        "Open Reservations to pick your dates.",
+                            "Open Reservations to pick your dates.",
                 )
             } else {
                 sendNotification(
@@ -680,6 +672,59 @@ class DatabaseController {
         campsites.document(campsiteId)
             .collection("lottery").document(userId)
             .delete().await()
+    }
+
+
+    suspend fun sendNotification(deviceId: String, message: String, type: String = "system") {
+        val notification = hashMapOf(
+            "userId" to deviceId,
+            "message" to message,
+            "sentAt" to System.currentTimeMillis(),
+            "type" to type,
+        )
+        notifications.add(notification).await()
+    }
+
+    /** Sends an owner's [message] to the guest [recipientId], respecting their notification setting */
+    suspend fun sendMessageToReserver(
+        ownerId: String,
+        campsiteId: String,
+        recipientId: String,
+        message: String,
+    ) {
+        check(wantsNotifications(recipientId)) { "This guest has turned off notifications." }
+        notifications.add(
+            hashMapOf(
+                "userId" to recipientId,
+                "message" to message,
+                "sentAt" to System.currentTimeMillis(),
+                "senderId" to ownerId,
+                "campsiteId" to campsiteId,
+                "type" to "owner_message",
+            )
+        ).await()
+    }
+
+    /** Fetches every notification, newest first, for the admin log screen */
+    suspend fun getAllNotificationLogs(): List<NotificationLog> {
+        val snapshot = notifications.get().await()
+        val campsiteNames = mutableMapOf<String, String>()
+        return snapshot.documents.map { doc ->
+            val campsiteId = doc.getString("campsiteId") ?: ""
+            val campsiteName = if (campsiteId.isBlank()) "" else
+                campsiteNames.getOrPut(campsiteId) { getCampsite(campsiteId)?.name ?: "" }
+            val senderId = doc.getString("senderId") ?: ""
+            NotificationLog(
+                id = doc.id,
+                recipientId = doc.getString("userId") ?: "",
+                senderId = senderId,
+                campsiteName = campsiteName,
+                message = doc.getString("message") ?: "",
+                type = doc.getString("type")
+                    ?: if (senderId.isNotBlank()) "owner_message" else "system",
+                sentAt = doc.getLong("sentAt") ?: 0L,
+            )
+        }.sortedByDescending { it.sentAt }
     }
 
 }

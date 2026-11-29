@@ -1,17 +1,10 @@
-/**
- * Purpose: Sets up the app's navigation and routes users to the appropriate screens.
- * Handles campsite deep links opened through a campsite QR code (US 02.02.01).
- * Outstanding issues: None.
- */
 package com.example.clasicampsite
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navDeepLink
 
-/** Sets up navigation between every screen of the app, starting at Home. */
 @Composable
 fun clasiCampsiteApp() {
     val navController = rememberNavController()
@@ -29,24 +22,11 @@ fun clasiCampsiteApp() {
             val campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: ""
             CampsiteFormScreen(navController, campsiteId = campsiteId)
         }
-        composable("notify_waitlist/{campsiteId}") { backStackEntry ->
-            val campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: ""
-            NotifyWaitlistScreen(navController, campsiteId = campsiteId)
-        }
-        composable("sent_notifications") { SentNotificationsScreen(navController) }
         composable("admin_profiles") { AdminProfilesScreen(navController) }
         composable("admin_campsites") {AdminCampsitesScreen(navController)}
-        composable("admin_images") { AdminImagesScreen(navController) }
         composable("register_campsite") { RegisterCampsiteScreen(navController) }
 
-        composable(
-            route = "campsite_detail/{campsiteId}",
-            deepLinks = listOf(
-                navDeepLink {
-                    uriPattern = "clasicampsite://campsite/{campsiteId}"
-                }
-            )
-        ) { backStackEntry ->
+        composable("campsite_detail/{campsiteId}") { backStackEntry ->
             val campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: ""
             CampsiteDetailScreen(navController, campsiteId = campsiteId)
         }
@@ -60,13 +40,12 @@ fun clasiCampsiteApp() {
         }
         composable("manage_lottery/{campsiteId}") { backStackEntry ->
             val campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: ""
-            LotteryManagementScreen(navController = navController, campsiteId = campsiteId)
-        }
-        composable("owner_schedule/{campsiteId}") { backStackEntry ->
+            LotteryManagementScreen(navController = navController, campsiteId = campsiteId)}
+        composable("owner_reservations/{campsiteId}") { backStackEntry ->
             val campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: ""
-            OwnerCampsiteScheduleScreen(navController = navController, campsiteId = campsiteId)
+            OwnerReservationsScreen(navController, campsiteId = campsiteId)
         }
-        composable("shared_lottery") { SharedLotteryScreen(navController) }
-        composable("admin_reviews") { AdminReviewsScreen(navController) }
-    }
-}
+        composable("admin_notification_logs") { AdminNotificationLogsScreen(navController) }
+        composable("sent_notifications") { SentNotificationsScreen(navController) }}}
+
+
