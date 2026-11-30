@@ -110,7 +110,7 @@ class OwnerCampsiteScreenTest {
 
     /** Opens My Campsites from Home. */
     private fun openMyCampsites() {
-        composeRule.onNodeWithTag("myCampsitesButton").performClick()
+        composeRule.onNodeWithTag("myCampsitesButton").performScrollTo().performClick()
         composeRule.onNodeWithTag("myCampsitesTitle").assertIsDisplayed()
     }
 
@@ -171,7 +171,7 @@ class OwnerCampsiteScreenTest {
         registerCampsite(EDIT_NAME, "Sylvan Lake, AB")
         scrollToCampsite(EDIT_NAME)
 
-        composeRule.onNodeWithText(EDIT_NAME).performClick()
+        composeRule.onNodeWithText(EDIT_NAME, useUnmergedTree = true).performClick()
         /** The title shows right away, but the fields only appear once Firestore has loaded. */
         waitForTag("editCampsiteButton")
         composeRule.onNodeWithTag("campsiteLocationField").assertTextContains("Sylvan Lake, AB")
@@ -188,7 +188,7 @@ class OwnerCampsiteScreenTest {
         registerCampsite(MAP_NAME, "Waterton Park, AB", "49.05", "-113.91")
         scrollToCampsite(MAP_NAME)
 
-        composeRule.onNodeWithText(MAP_NAME).performClick()
+        composeRule.onNodeWithText(MAP_NAME, useUnmergedTree = true).performClick()
         waitForTag("editCampsiteButton")
         composeRule.onNodeWithTag("campsiteLatitudeField").performScrollTo().assertTextContains("49.05")
         composeRule.onNodeWithTag("campsiteLongitudeField").assertTextContains("-113.91")

@@ -42,7 +42,7 @@ class AdminAccessTest {
     /** Leaves Home and comes back, so Home checks admin again. */
     private fun reopenHome() {
         composeRule.onNodeWithTag("profileButton").performClick()
-        composeRule.onNodeWithTag("backButton").performClick()
+        composeRule.onNodeWithTag("backButton").performScrollTo().performClick()
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("profileButton").fetchSemanticsNodes().isNotEmpty()
         }
@@ -66,7 +66,7 @@ class AdminAccessTest {
         composeRule.onNodeWithTag("adminProfilesButton").assertIsDisplayed()
         composeRule.onNodeWithTag("adminCampsitesButton").assertIsDisplayed()
         composeRule.onNodeWithTag("adminImagesButton").assertIsDisplayed()
-        composeRule.onNodeWithTag("myCampsitesButton").assertIsDisplayed()
+        composeRule.onNodeWithTag("myCampsitesButton").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("campsiteButton").assertIsDisplayed()
     }
 
@@ -92,10 +92,10 @@ class AdminAccessTest {
         }
         composeRule.onNodeWithTag("viewAsButton").performScrollTo().performClick()
         composeRule.onNodeWithTag("viewAsUserOption").performClick()
-        composeRule.onNodeWithTag("backButton").performClick()
+        composeRule.onNodeWithTag("backButton").performScrollTo().performClick()
         /** give Home time to finish checking */
         Thread.sleep(3_000)
         composeRule.onNodeWithTag("adminProfilesButton").assertDoesNotExist()
-        composeRule.onNodeWithTag("myCampsitesButton").assertIsDisplayed()
+        composeRule.onNodeWithTag("myCampsitesButton").performScrollTo().assertIsDisplayed()
     }
 }

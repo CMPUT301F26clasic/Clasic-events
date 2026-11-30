@@ -6,6 +6,7 @@
  * The owner can set the registration period: a first day to join (US 02.04.03) and a last day
  * to join; once that passes, the lottery is drawn automatically the next time someone opens the
  * campsite (US 02.05.01).
+ * The whole screen scrolls, so the waitlist is still reachable on small phones.
  * Outstanding issues: The automatic draw waits until someone opens the campsite.
  */
 package com.example.clasicampsite
@@ -19,8 +20,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -122,7 +123,11 @@ fun LotteryManagementScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp).statusBarsPadding()
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp)
     ) {
         Button(
             onClick = { navController.popBackStack() },
@@ -471,10 +476,11 @@ fun LotteryManagementScreen(
                     modifier = Modifier.testTag("emptyWaitlistMessage")
                 )
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth().weight(1f).testTag("lotteryEntrantList")
+                /** a plain column so the whole screen scrolls together on small phones */
+                Column(
+                    modifier = Modifier.fillMaxWidth().testTag("lotteryEntrantList")
                 ) {
-                    itemsIndexed(entrantNames) { index, name ->
+                    entrantNames.forEachIndexed { index, name ->
                         Text(text = "${index + 1}. $name", modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).testTag("entrant_${index}"))
                     }
                 }

@@ -96,7 +96,7 @@ class ProfileScreenTest {
         type("nameField", "Jordan Lee")
         type("emailField", "jordan")
         composeRule.onNodeWithTag("saveButton").performScrollTo().performClick()
-        composeRule.onNodeWithText("Enter a valid email", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Enter a valid email", substring = true).performScrollTo().assertIsDisplayed()
     }
 
     /** US 01.07.03: a phone number without 10 digits is not saved. */
@@ -107,7 +107,7 @@ class ProfileScreenTest {
         type("emailField", "jordan.lee@ualberta.ca")
         type("phoneField", "555-0123")
         composeRule.onNodeWithTag("saveButton").performScrollTo().performClick()
-        composeRule.onNodeWithText("Phone number must have 10 digits").assertIsDisplayed()
+        composeRule.onNodeWithText("Phone number must have 10 digits").performScrollTo().assertIsDisplayed()
     }
 
     /** US 01.09.01: the profile is saved under this device's ID, so no username or password is needed. */

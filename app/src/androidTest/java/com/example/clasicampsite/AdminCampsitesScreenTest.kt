@@ -102,10 +102,10 @@ class AdminCampsitesScreenTest {
         openAdminCampsites()
         val card = hasText(testName)
         composeRule.onNode(card).assertExists()
-        composeRule.onNode(card and hasText("Location: Test Location, AB")).assertExists()
-        composeRule.onNode(card and hasText("Max occupancy: 6")).assertExists()
-        composeRule.onNode(card and hasText("Rating: 4.5")).assertExists()
-        composeRule.onNode(card and hasText("Available: 2027-05-01 to 2027-09-30")).assertExists()
+        composeRule.onNode(card and hasText("Test Location, AB", substring = true)).assertExists()
+        composeRule.onNode(card and hasText("Max occupancy: 6", substring = true)).assertExists()
+        composeRule.onNode(card and hasText("4.5")).assertExists()
+        composeRule.onNode(card and hasText("Available 2027-05-01 to 2027-09-30", substring = true)).assertExists()
     }
 
     /** US 03.04.01: Back button to return Home. */
