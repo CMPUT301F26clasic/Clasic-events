@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Purpose: Cartoon campsite scene shown when a campsite has no uploaded photo. Sunset lake: purple mountains and an orange sky over a lake, with pine trees and a tent.
+  Outstanding issues: None known.
+  AI use (prompts and outputs are listed in AI_Usage.md):
+  - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="120dp"
+    android:viewportWidth="400"
+    android:viewportHeight="240">
+    <path android:pathData="M0,0 L400,0 L400,240 L0,240 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="165">
+                <item android:offset="0" android:color="#FF3C4F80"/>
+                <item android:offset="0.38" android:color="#FF7A6A99"/>
+                <item android:offset="0.72" android:color="#FFD98C7A"/>
+                <item android:offset="1" android:color="#FFF2BE8C"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M160,152 A140,140 0 1,0 440,152 A140,140 0 1,0 160,152 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="300" android:centerY="152" android:gradientRadius="140">
+                <item android:offset="0" android:color="#E6FFE6B3"/>
+                <item android:offset="0.35" android:color="#73FBC995"/>
+                <item android:offset="1" android:color="#00F2BE8C"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M280,152 A20,20 0 1,0 320,152 A20,20 0 1,0 280,152 Z" android:fillColor="#FFFFF1D2" android:fillAlpha="0.75"/>
+    <path android:pathData="M0,190 L0,140 L35,128 L70,108 L95,122 L130,104 L165,126 L205,112 L240,96 L270,118 L300,108 L330,122 L365,100 L400,118 L400,190 Z" android:fillColor="#FFA693B9"/>
+    <path android:pathData="M70,108 L78,112.5 L74,111.6 L70,112.5 L65,113.4 L58.8,114.4 Z" android:fillColor="#FFF3EEF7" android:fillAlpha="0.95"/>
+    <path android:pathData="M130,104 L141.2,111 L135.6,109.6 L130,108 L125,108.9 L118.8,109.8 Z" android:fillColor="#FFF3EEF7" android:fillAlpha="0.95"/>
+    <path android:pathData="M240,96 L249.6,103 L244.8,101.6 L240,99.6 L235,100.4 L228.8,101.1 Z" android:fillColor="#FFF3EEF7" android:fillAlpha="0.95"/>
+    <path android:pathData="M365,100 L376.2,105.8 L370.6,104.6 L365,104.9 L360,106 L353.8,107 Z" android:fillColor="#FFF3EEF7" android:fillAlpha="0.95"/>
+    <path android:pathData="M0,190 L0,152 L40,140 L80,150 L120,134 L160,148 L200,138 L250,150 L290,138 L330,148 L370,138 L400,146 L400,190 Z" android:fillColor="#FF6C6990"/>
+    <path android:pathData="M0,163 L400,163 L400,167 L0,167 Z" android:fillColor="#FFF6D6B0" android:fillAlpha="0.85"/>
+    <path android:pathData="M0,166 L400,166 L400,240 L0,240 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="166" android:endX="0" android:endY="240">
+                <item android:offset="0" android:color="#FFE2B4A8"/>
+                <item android:offset="0.45" android:color="#FFA58FB0"/>
+                <item android:offset="1" android:color="#FF6D6994"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M286,167 L310,167 L310,229 L286,229 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="167" android:endX="0" android:endY="229">
+                <item android:offset="0" android:color="#CCFFE9C6"/>
+                <item android:offset="1" android:color="#00FFE9C6"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M255,182 L341,182 L341,183.6 L255,183.6 Z" android:fillColor="#FFFFF3DD" android:fillAlpha="0.7"/>
+    <path android:pathData="M268,192 L330,192 L330,193.6 L268,193.6 Z" android:fillColor="#FFFFF3DD" android:fillAlpha="0.6"/>
+    <path android:pathData="M250,202 L322,202 L322,203.6 L250,203.6 Z" android:fillColor="#FFFFF3DD" android:fillAlpha="0.45"/>
+    <path android:pathData="M0,240 L0,180 Q85,182 135,200 Q165,214 180,240 Z" android:fillColor="#FF1E2D2B"/>
+    <path android:pathData="M400,240 L400,184 Q345,190 318,212 Q302,226 296,240 Z" android:fillColor="#FF1E2D2B"/>
+    <path android:pathData="M12.1,181 L15.9,181 L15.9,190 L12.1,190 Z M14,126 L22.1,161.2 L5.9,161.2 Z M14,138.8 L24.8,174.6 L3.2,174.6 Z M14,152.9 L27.4,183.6 L0.6,183.6 Z M37.8,183.4 L42.2,183.4 L42.2,194 L37.8,194 Z M40,118 L49.6,159.8 L30.4,159.8 Z M40,133.2 L52.8,175.8 L27.2,175.8 Z M40,149.9 L56,186.4 L24,186.4 Z M64.5,188.7 L67.5,188.7 L67.5,196 L64.5,196 Z M66,144 L72.6,172.6 L59.4,172.6 Z M66,154.4 L74.7,183.5 L57.3,183.5 Z M66,165.8 L76.9,190.8 L55.1,190.8 Z M88.8,194.4 L91.2,194.4 L91.2,200 L88.8,200 Z M90,160 L95,182 L85,182 Z M90,168 L96.7,190.4 L83.3,190.4 Z M90,176.8 L98.4,196 L81.6,196 Z M384,184.5 L388,184.5 L388,194 L384,194 Z M386,126 L394.6,163.4 L377.4,163.4 Z M386,139.6 L397.4,177.7 L374.6,177.7 Z M386,154.6 L400.3,187.2 L371.7,187.2 Z M358.5,193 L361.5,193 L361.5,200 L358.5,200 Z M360,150 L366.3,177.5 L353.7,177.5 Z M360,160 L368.4,188 L351.6,188 Z M360,171 L370.5,195 L349.5,195 Z M336.9,203 L339.1,203 L339.1,208 L336.9,208 Z M338,172 L342.5,191.8 L333.5,191.8 Z M338,179.2 L344,199.4 L332,199.4 Z M338,187.1 L345.6,204.4 L330.4,204.4 Z" android:fillColor="#FF1A2725"/>
+    <path android:pathData="M109.1,200 A18.9,3.2 0 1,0 146.9,200 A18.9,3.2 0 1,0 109.1,200 Z" android:fillColor="#FF000000" android:fillAlpha="0.18"/>
+    <path android:pathData="M128,181 L111.8,199 L144.2,199 Z" android:fillColor="#FFE07A3A"/>
+    <path android:pathData="M128,181 L128,199 L144.2,199 Z" android:fillColor="#FFF09A55"/>
+    <path android:pathData="M128,190.9 L123.7,199 L132.3,199 Z" android:fillColor="#FF7A3B1E"/>
+</vector>

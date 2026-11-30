@@ -5,8 +5,12 @@
  * cancellation confirmation message and CSV (US 01.07.02), and the owner rejecting a
  * reservation (US 02.08.01).
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-06: "Let a winner of a multi-campsite lottery choose a campsite
+ *   and dates and reserve them" (AI_Usage.md Claude #9)
+ * - Claude (Anthropic), 2026-11-24: "Let a user cancel a reservation" (AI_Usage.md Claude #13)
  */
-
 package com.example.clasicampsite
 
 import com.example.clasicampsite.model.Reservation
@@ -223,5 +227,20 @@ class ReservationTest {
                 "the campsite owner.",
             reservation.rejectionMessage(""),
         )
+    }
+
+    /** US 01.04.02: a winner who already booked from a lottery can't book from it again */
+    @Test
+    fun activeReservationFromLotteryIsFound() {
+        val booked = Reservation(lotteryId = "lottery-1", dates = listOf("2027-05-07"))
+        assertTrue(Reservation.hasActiveReservationFor(listOf(booked), "lottery-1"))
+        assertFalse(Reservation.hasActiveReservationFor(listOf(booked), "lottery-2"))
+    }
+
+    /** US 01.04.02: after cancelling, the winner can book from the lottery again */
+    @Test
+    fun cancelledReservationDoesNotCountAsBooked() {
+        val cancelled = Reservation(lotteryId = "lottery-1", status = "cancelled")
+        assertFalse(Reservation.hasActiveReservationFor(listOf(cancelled), "lottery-1"))
     }
 }

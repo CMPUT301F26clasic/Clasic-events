@@ -1,10 +1,12 @@
-/*
+/**
  * Purpose: Intent tests for the owner's Sent Notifications screen (US 02.10.02), including
- *          sending from Notify Waitlist (US 02.10.01) and then finding it in the list.
+ * sending from Notify Waitlist (US 02.10.01) and then finding it in the list.
  * Outstanding issues: Uses the real Firestore database, so it needs internet. Before and
- *                     after each test it deletes this phone's campsite named CAMPSITE_NAME
- *                     and the notifications sent to the two test entrants.
- * Parts of this file were written with help from Claude (Anthropic), 2026-11-27
+ * after each test it deletes this phone's campsite named CAMPSITE_NAME
+ * and the notifications sent to the two test entrants.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: help writing parts of these tests (AI_Usage.md Claude #20)
  */
 package com.example.clasicampsite
 
@@ -38,13 +40,20 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class SentNotificationsScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    /** the app's Firestore helper, used to set up and clean up test data */
     private val database = DatabaseController()
+    /** Firestore ID of the test campsite, set when it is created */
     private var campsiteId = ""
 
-    /** This phone's ID, which the app uses as the owner ID. */
+    /**
+     * This phone's ID, which the app uses as the owner ID.
+     *
+     * @return this emulator's device ID, used as the campsite owner
+     */
     private fun ownerId(): String =
         Settings.Secure.getString(composeRule.activity.contentResolver, Settings.Secure.ANDROID_ID)
 
@@ -75,7 +84,7 @@ class SentNotificationsScreenTest {
 
     /** Deletes this phone's test campsite (and its waitlist entry) and the test entrants' notifications. */
     private suspend fun cleanUp() {
-        // If cleanup fails (e.g. no internet), the tests themselves still decide pass/fail.
+        /** If cleanup fails (e.g. no internet), the tests themselves still decide pass/fail. */
         runCatching {
             database.getCampsitesByOwner(ownerId()).filter { it.name == CAMPSITE_NAME }.forEach {
                 database.leaveLottery(it.id, ENTRANT_1)
@@ -89,21 +98,34 @@ class SentNotificationsScreenTest {
         }
     }
 
-    /** Waits up to 10 seconds for [text] to appear, because Firestore takes a moment. */
+    /**
+     * Waits up to 20 seconds for [text] to appear, because Firestore takes a moment.
+     *
+     * @param text the text to wait for
+     */
     private fun waitForText(text: String) {
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    /** Waits up to 10 seconds for the node with [tag] to appear. */
+    /**
+     * Waits up to 10 seconds for the node with [tag] to appear.
+     *
+     * @param tag the test tag to wait for
+     */
     private fun waitForTag(tag: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    /** Waits up to 10 seconds for the list with [listTag] to load [text], scrolling to it. */
+    /**
+     * Waits up to 10 seconds for the list with [listTag] to load [text], scrolling to it.
+     *
+     * @param listTag test tag of the list to scroll
+     * @param text the text to scroll to
+     */
     private fun scrollTo(listTag: String, text: String) {
         composeRule.waitUntil(10_000) {
             try {
@@ -124,7 +146,7 @@ class SentNotificationsScreenTest {
             database.sendOwnerNotification(ENTRANT_2, EARLIER_MESSAGE, ownerId(), campsiteId, sentAt)
         }
 
-        composeRule.onNodeWithTag("myCampsitesButton").performClick()
+        composeRule.onNodeWithTag("myCampsitesButton").performScrollTo().performClick()
         composeRule.onNodeWithTag("sentNotificationsButton").performClick()
         scrollTo("sentNotificationsList", EARLIER_MESSAGE)
 
@@ -138,15 +160,16 @@ class SentNotificationsScreenTest {
     /** US 02.10.01 then US 02.10.02: after notifying the waitlist, the owner finds it in Sent Notifications. */
     @Test
     fun notifyWaitlistThenSeeItInSentNotifications() {
-        composeRule.onNodeWithTag("myCampsitesButton").performClick()
+        composeRule.onNodeWithTag("myCampsitesButton").performScrollTo().performClick()
         scrollTo("myCampsitesList", CAMPSITE_NAME)
-        composeRule.onNodeWithText(CAMPSITE_NAME).performClick()
+        composeRule.onNodeWithText(CAMPSITE_NAME, useUnmergedTree = true).performClick()
         waitForTag("notifyWaitlistButton")
         composeRule.onNodeWithTag("notifyWaitlistButton").performScrollTo().performClick()
         waitForText("1 entrant on the waitlist")
 
         composeRule.onNodeWithTag("waitlistMessageField").performTextInput(NEW_MESSAGE)
-        composeRule.onNodeWithTag("sendWaitlistNotificationButton").performClick()
+        /** The keyboard is open after typing, so scroll the send button onto the screen first. */
+        composeRule.onNodeWithTag("sendWaitlistNotificationButton").performScrollTo().performClick()
         waitForText("Sent to 1 entrant")
 
         composeRule.onNodeWithTag("viewSentNotificationsButton").performScrollTo().performClick()
@@ -160,9 +183,12 @@ class SentNotificationsScreenTest {
 
         /** Pretend entrants' device IDs that only these tests use. */
         const val ENTRANT_1 = "intent-test-sent-entrant-1"
+        /** device ID of the second test entrant on the waitlist */
         const val ENTRANT_2 = "intent-test-sent-entrant-2"
 
+        /** notification saved before the test, which should be listed second */
         const val EARLIER_MESSAGE = "Bragg Creek Riverside: Firewood is free at the front gate."
+        /** notification the test sends, which should be listed first */
         const val NEW_MESSAGE = "The river trail is closed for repairs this week."
     }
 }

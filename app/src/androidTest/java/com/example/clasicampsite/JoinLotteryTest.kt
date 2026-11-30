@@ -1,9 +1,13 @@
-/*
-Purpose: Intent tests for joining and leaving a campsite's lottery from the campsite details
-screen (#4).
-Outstanding issues: Uses the real Firestore database, so it needs internet. It saves one test
-campsite before each test and removes it (and this device's lottery entry) afterwards.
-*/
+/**
+ * Purpose: Intent tests for joining and leaving a campsite's lottery from the campsite details
+ * screen (#4).
+ * Outstanding issues: Uses the real Firestore database, so it needs internet. It saves one test
+ * campsite before each test and removes it (and this device's lottery entry) afterwards.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-06: "Write UI tests for joining a lottery and fix the admin
+ *   profile tests" (AI_Usage.md Claude #11)
+ */
 package com.example.clasicampsite
 
 import android.provider.Settings
@@ -31,12 +35,16 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class JoinLotteryTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** Firestore ID of the test campsite with an open lottery */
     private val testId = "join_test_campsite"
+    /** the app's Firestore helper, used to set up and clean up test data */
     private val db = DatabaseController()
 
+    /** this emulator's device ID, the same one the app saves data under */
     private val deviceId: String = Settings.Secure.getString(
         InstrumentationRegistry.getInstrumentation().targetContext.contentResolver,
         Settings.Secure.ANDROID_ID
@@ -65,6 +73,7 @@ class JoinLotteryTest {
         db.deleteCampsite(testId)
     }
 
+    /** Shows the details screen for the test campsite. */
     private fun openDetails() {
         composeRule.setContent {
             val navController = rememberNavController()
@@ -72,14 +81,18 @@ class JoinLotteryTest {
         }
     }
 
-    /** Waits up to 10 seconds for a node with [tag], because Firestore takes time. */
+    /**
+     * Waits up to 10 seconds for a node with [tag], because Firestore takes time.
+     *
+     * @param tag the test tag to wait for
+     */
     private fun waitForTag(tag: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    /** Someone who hasn't joined sees a Join button and no Leave button. */
+    /** US 01.01.06: someone who hasn't joined sees a Join button and no Leave button. */
     @Test
     fun notJoinedShowsJoinButton() {
         openDetails()
@@ -88,7 +101,7 @@ class JoinLotteryTest {
         composeRule.onNodeWithTag("leaveLotteryButton").assertDoesNotExist()
     }
 
-    /** Tapping Join saves this device in the lottery, and the button changes to Leave. */
+    /** US 01.01.06, US 01.02.01: tapping Join saves this device in the lottery, and the button changes to Leave. */
     @Test
     fun joiningAddsYouToTheLottery() {
         openDetails()
@@ -100,7 +113,7 @@ class JoinLotteryTest {
         assertTrue(runBlocking { db.isUserInLottery(testId, deviceId) })
     }
 
-    /** Someone already in the lottery sees Leave; tapping it takes them out again. */
+    /** US 01.01.06, US 01.02.02: someone already in the lottery sees Leave; tapping it takes them out again. */
     @Test
     fun leavingTakesYouOutOfTheLottery() {
         runBlocking { db.joinLottery(testId, deviceId) }
@@ -111,5 +124,36 @@ class JoinLotteryTest {
         waitForTag("joinLotteryButton")
         composeRule.onNodeWithTag("joinLotteryButton").assertIsDisplayed()
         assertFalse(runBlocking { db.isUserInLottery(testId, deviceId) })
+    }
+
+    /** US 01.01.06: owners cannot join their own campsite's lottery. */
+    @Test
+    fun ownerCannotJoinOwnLottery() {
+        runBlocking {
+            FirebaseFirestore.getInstance().collection("campsites").document(testId)
+                .update("ownerId", deviceId).await()
+        }
+        openDetails()
+        waitForTag("ownerLotteryMessage")
+        composeRule.onNodeWithTag("joinLotteryButton").assertDoesNotExist()
+    }
+
+    /** US 01.01.06, US 02.05.01: once winners are drawn, Join Lottery is closed. */
+    @Test
+    fun cannotJoinAfterLotteryIsDrawn() {
+        runBlocking {
+            db.saveLottery(
+                com.example.clasicampsite.model.Lottery(
+                    id = testId,
+                    title = "Two Jack Lakeside",
+                    campsiteIds = listOf(testId),
+                    winners = listOf("some-winner"),
+                    availableDates = listOf("2027-07-01"),
+                )
+            )
+        }
+        openDetails()
+        waitForTag("lotteryClosedText")
+        composeRule.onNodeWithTag("joinLotteryButton").assertDoesNotExist()
     }
 }

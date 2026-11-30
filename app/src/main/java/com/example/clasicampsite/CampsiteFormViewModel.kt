@@ -1,7 +1,10 @@
-/*
+/**
  * Purpose: Keeps track of what's typed on the campsite form and handles loading and
  * saving it to Firestore, plus the promo picture and map location (US 02.01.01 - 02.01.04).
  * Outstanding issues: Finding a map location needs internet and a phone or emulator
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-24: Campsite photo and map location (AI_Usage.md Claude #15)
  */
 package com.example.clasicampsite
 
@@ -29,11 +32,13 @@ import java.util.Locale
 /** Holds everything the campsite form needs so it survives screen rotations. */
 class CampsiteFormViewModel(application: Application) : AndroidViewModel(application) {
 
+    /** the Firestore helper this ViewModel loads and saves through */
     private val database = DatabaseController()
 
     /** The phone's ID, we use it as the owner ID */
     val deviceId: String = Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID)
 
+    /** what is typed into the form right now */
     var form by mutableStateOf(CampsiteForm())
     /** true = making a new campsite, false = looking at a saved one */
     var isNew by mutableStateOf(true)
@@ -41,15 +46,21 @@ class CampsiteFormViewModel(application: Application) : AndroidViewModel(applica
     var editing by mutableStateOf(true)
     /** only the phone that made the campsite gets to edit it */
     var isOwner by mutableStateOf(true)
+    /** true once the first load from Firestore has finished */
     var loaded by mutableStateOf(false)
+    /** error or status text shown on the screen, empty when there is none */
     var message by mutableStateOf("")
 
+    /** the campsite as it was loaded, so unchanged fields are kept when saving */
     private var original = Campsite()
+    /** true after start() has run once, so the form is not reloaded on rotation */
     private var started = false
 
     /**
      * Runs once when the screen opens. Blank [campsiteId] means a new campsite,
      * otherwise go grab that campsite from Firestore.
+     *
+     * @param campsiteId the campsite to load, or blank for a new one
      */
     fun start(campsiteId: String) {
         if (started) return
@@ -95,6 +106,8 @@ class CampsiteFormViewModel(application: Application) : AndroidViewModel(applica
     /**
      * Shrinks the picture at [uri] to 300 pixels wide and puts it on the form as text,
      * so it gets saved with the campsite when the owner presses save.
+     *
+     * @param uri the picture the owner picked
      */
     fun setImage(uri: Uri) {
         try {
@@ -133,7 +146,7 @@ class CampsiteFormViewModel(application: Application) : AndroidViewModel(applica
         }
         viewModelScope.launch {
             try {
-                // Looking up a place uses the internet, so do it off the main thread.
+                /** Looking up a place uses the internet, so do it off the main thread. */
                 val results = withContext(Dispatchers.IO) {
                     @Suppress("DEPRECATION")
                     Geocoder(getApplication(), Locale.getDefault()).getFromLocationName(place, 1)
@@ -156,6 +169,8 @@ class CampsiteFormViewModel(application: Application) : AndroidViewModel(applica
     /**
      * Checks the form first, and if it's ok saves it to Firestore and then calls [onSaved].
      * If something's wrong it just shows the error message instead.
+     *
+     * @param onSaved called after the campsite is saved
      */
     fun save(onSaved: () -> Unit) {
         val error = form.errorMessage()

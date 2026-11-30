@@ -1,9 +1,12 @@
-/*
+/**
  * Purpose: The notifications a campsite owner has sent, for the Sent Notifications list
  * (US 02.10.02). Firestore keeps one notification per entrant, so this groups each send
  * back into one item with how many entrants got it.
  * Outstanding issues: None known.
- * Parts of this file were written with help from Claude (Anthropic), 2026-11-27
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: "Let an owner see the notifications they have sent"
+ *   (AI_Usage.md Claude #20)
  */
 package com.example.clasicampsite.model
 

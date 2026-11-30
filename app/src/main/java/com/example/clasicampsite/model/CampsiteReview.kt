@@ -1,7 +1,8 @@
-/*
-Purpose: Data model for a campsite rating/review stored in the
-campsites/{campsiteId}/ratings subcollection (US 03.05.01 / #71).
-Outstanding issues: None.
+/**
+ * Purpose: Data model for one item the admin can moderate: a star rating from the
+ * campsites/{campsiteId}/ratings subcollection (US 03.09.01) or a written review from the
+ * campsites/{campsiteId}/reviews subcollection (US 03.10.01).
+ * Outstanding issues: None.
  */
 package com.example.clasicampsite.model
 
@@ -14,6 +15,7 @@ package com.example.clasicampsite.model
  * @property userId Device ID of the user who wrote the review
  * @property rating Star rating from 1 to 5
  * @property comment Optional text review written by the user
+ * @property written True for a written review, false for a star rating
  */
 data class CampsiteReview(
     var id: String = "",
@@ -22,4 +24,5 @@ data class CampsiteReview(
     var userId: String = "",
     var rating: Int = 0,
     var comment: String = "",
+    var written: Boolean = false,
 )

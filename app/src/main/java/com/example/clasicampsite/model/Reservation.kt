@@ -1,6 +1,16 @@
 /**
  * Purpose: A reservation a lottery winner makes, saved in the Firestore "reservations" collection.
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-06: "Let a winner of a multi-campsite lottery choose a campsite
+ *   and dates and reserve them" (AI_Usage.md Claude #9)
+ * - Claude (Anthropic), 2026-11-24: "Show a user their active and past reservations" (AI_Usage.md
+ *   Claude #12)
+ * - Claude (Anthropic), 2026-11-24: "Confirm a cancellation by notification and CSV" (AI_Usage.md
+ *   Claude #14)
+ * - Claude (Anthropic), 2026-11-25: "Make entrants accept the campsite rules before reserving"
+ *   (AI_Usage.md Claude #16)
  */
 package com.example.clasicampsite.model
 
@@ -107,6 +117,17 @@ data class Reservation(
 
     /** Helper functions that work on a list of reservations. */
     companion object {
+        /**
+         * Checks if the user already has an active reservation from a lottery, so a winner
+         * only books once per lottery.
+         *
+         * @param reservations the user's reservations
+         * @param lotteryId the lottery to check
+         * @return true if one of them is active and came from that lottery
+         */
+        fun hasActiveReservationFor(reservations: List<Reservation>, lotteryId: String): Boolean =
+            reservations.any { it.lotteryId == lotteryId && it.status == "active" }
+
         /**
          * Returns true if a winner is allowed to reserve: they picked at least one night and
          * ticked the box saying they read the campsite rules and policies (US 02.11.01).

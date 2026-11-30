@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Purpose: Cartoon campsite scene shown when a campsite has no uploaded photo. Night sky: stars and a moon over dark mountains, with a glowing tent.
+  Outstanding issues: None known.
+  AI use (prompts and outputs are listed in AI_Usage.md):
+  - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="200dp"
+    android:height="120dp"
+    android:viewportWidth="400"
+    android:viewportHeight="240">
+    <path android:pathData="M0,0 L400,0 L400,240 L0,240 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="175">
+                <item android:offset="0" android:color="#FF0F1633"/>
+                <item android:offset="0.6" android:color="#FF26305E"/>
+                <item android:offset="1" android:color="#FF4A5286"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M365.5,45 A0.8,0.8 0 1,0 367.1,45 A0.8,0.8 0 1,0 365.5,45 Z M202.3,55.7 A0.8,0.8 0 1,0 203.9,55.7 A0.8,0.8 0 1,0 202.3,55.7 Z M250.1,73.8 A0.8,0.8 0 1,0 251.7,73.8 A0.8,0.8 0 1,0 250.1,73.8 Z M40.1,30.7 A0.8,0.8 0 1,0 41.7,30.7 A0.8,0.8 0 1,0 40.1,30.7 Z M275,7.7 A0.8,0.8 0 1,0 276.6,7.7 A0.8,0.8 0 1,0 275,7.7 Z M388.2,88.9 A0.8,0.8 0 1,0 389.8,88.9 A0.8,0.8 0 1,0 388.2,88.9 Z M64.9,5.3 A0.8,0.8 0 1,0 66.5,5.3 A0.8,0.8 0 1,0 64.9,5.3 Z M210.3,9.2 A0.8,0.8 0 1,0 211.9,9.2 A0.8,0.8 0 1,0 210.3,9.2 Z M15,44.8 A0.8,0.8 0 1,0 16.6,44.8 A0.8,0.8 0 1,0 15,44.8 Z M175.9,78.1 A0.8,0.8 0 1,0 177.5,78.1 A0.8,0.8 0 1,0 175.9,78.1 Z M199.1,62.3 A0.8,0.8 0 1,0 200.7,62.3 A0.8,0.8 0 1,0 199.1,62.3 Z M182.5,28.5 A0.8,0.8 0 1,0 184.1,28.5 A0.8,0.8 0 1,0 182.5,28.5 Z M126.8,24.2 A0.8,0.8 0 1,0 128.4,24.2 A0.8,0.8 0 1,0 126.8,24.2 Z M335.1,38 A0.8,0.8 0 1,0 336.7,38 A0.8,0.8 0 1,0 335.1,38 Z M3.4,22.5 A0.8,0.8 0 1,0 5,22.5 A0.8,0.8 0 1,0 3.4,22.5 Z M360,45.4 A0.8,0.8 0 1,0 361.6,45.4 A0.8,0.8 0 1,0 360,45.4 Z M31.8,59.4 A0.8,0.8 0 1,0 33.4,59.4 A0.8,0.8 0 1,0 31.8,59.4 Z M308.4,27.7 A0.8,0.8 0 1,0 310,27.7 A0.8,0.8 0 1,0 308.4,27.7 Z M381.1,70.7 A0.8,0.8 0 1,0 382.7,70.7 A0.8,0.8 0 1,0 381.1,70.7 Z M49.5,25.7 A0.8,0.8 0 1,0 51.1,25.7 A0.8,0.8 0 1,0 49.5,25.7 Z M315.6,19.6 A0.8,0.8 0 1,0 317.2,19.6 A0.8,0.8 0 1,0 315.6,19.6 Z M222.4,43.4 A0.8,0.8 0 1,0 224,43.4 A0.8,0.8 0 1,0 222.4,43.4 Z M54.5,60.6 A0.8,0.8 0 1,0 56.1,60.6 A0.8,0.8 0 1,0 54.5,60.6 Z M48.9,41 A0.8,0.8 0 1,0 50.5,41 A0.8,0.8 0 1,0 48.9,41 Z M383.8,74.7 A0.8,0.8 0 1,0 385.4,74.7 A0.8,0.8 0 1,0 383.8,74.7 Z M122.4,81.9 A0.8,0.8 0 1,0 124,81.9 A0.8,0.8 0 1,0 122.4,81.9 Z" android:fillColor="#FFFFFFFF" android:fillAlpha="0.55"/>
+    <path android:pathData="M180,53.3 A1.3,1.3 0 1,0 182.6,53.3 A1.3,1.3 0 1,0 180,53.3 Z M75.1,49 A1.3,1.3 0 1,0 77.7,49 A1.3,1.3 0 1,0 75.1,49 Z M38.2,75.2 A1.3,1.3 0 1,0 40.8,75.2 A1.3,1.3 0 1,0 38.2,75.2 Z M259,58.2 A1.3,1.3 0 1,0 261.6,58.2 A1.3,1.3 0 1,0 259,58.2 Z M77.3,25.3 A1.3,1.3 0 1,0 79.9,25.3 A1.3,1.3 0 1,0 77.3,25.3 Z M206.2,60.3 A1.3,1.3 0 1,0 208.8,60.3 A1.3,1.3 0 1,0 206.2,60.3 Z M393.8,91.6 A1.3,1.3 0 1,0 396.4,91.6 A1.3,1.3 0 1,0 393.8,91.6 Z M116,10.2 A1.3,1.3 0 1,0 118.6,10.2 A1.3,1.3 0 1,0 116,10.2 Z M378.3,78.6 A1.3,1.3 0 1,0 380.9,78.6 A1.3,1.3 0 1,0 378.3,78.6 Z M387,39 A1.3,1.3 0 1,0 389.6,39 A1.3,1.3 0 1,0 387,39 Z M36.9,33.3 A1.3,1.3 0 1,0 39.5,33.3 A1.3,1.3 0 1,0 36.9,33.3 Z M42.3,9.3 A1.3,1.3 0 1,0 44.9,9.3 A1.3,1.3 0 1,0 42.3,9.3 Z M77.4,68.4 A1.3,1.3 0 1,0 80,68.4 A1.3,1.3 0 1,0 77.4,68.4 Z M86.1,27.7 A1.3,1.3 0 1,0 88.7,27.7 A1.3,1.3 0 1,0 86.1,27.7 Z" android:fillColor="#FFFFFFFF" android:fillAlpha="0.95"/>
+    <path android:pathData="M250,68 A60,60 0 1,0 370,68 A60,60 0 1,0 250,68 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="310" android:centerY="68" android:gradientRadius="60">
+                <item android:offset="0" android:color="#59F8EBC4"/>
+                <item android:offset="1" android:color="#00F8EBC4"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M294,68 A16,16 0 1,0 326,68 A16,16 0 1,0 294,68 Z" android:fillColor="#FFF6EDD0"/>
+    <path android:pathData="M300.8,63 A3.2,3.2 0 1,0 307.2,63 A3.2,3.2 0 1,0 300.8,63 Z M313.8,74 A2.2,2.2 0 1,0 318.2,74 A2.2,2.2 0 1,0 313.8,74 Z M312.5,60 A1.5,1.5 0 1,0 315.5,60 A1.5,1.5 0 1,0 312.5,60 Z" android:fillColor="#FFE3D7B2" android:fillAlpha="0.85"/>
+    <path android:pathData="M0,200 L0,138 L45,116 L80,128 L125,98 L165,124 L210,108 L250,126 L295,102 L335,124 L375,110 L400,120 L400,200 Z" android:fillColor="#FF33406E"/>
+    <path android:pathData="M45,116 L55.5,119.6 L50.2,118.9 L45,120.6 L38.9,121.6 L31.5,122.6 Z" android:fillColor="#FF8C95C4" android:fillAlpha="0.75"/>
+    <path android:pathData="M125,98 L137,105.8 L131,104.2 L125,104.3 L118.9,105.7 L111.5,107 Z" android:fillColor="#FF8C95C4" android:fillAlpha="0.75"/>
+    <path android:pathData="M210,108 L222,113.4 L216,112.3 L210,111.4 L203.9,112.1 L196.5,112.8 Z" android:fillColor="#FF8C95C4" android:fillAlpha="0.75"/>
+    <path android:pathData="M295,102 L307,108.6 L301,107.3 L295,107 L288.9,108.1 L281.5,109.2 Z" android:fillColor="#FF8C95C4" android:fillAlpha="0.75"/>
+    <path android:pathData="M375,110 L382.5,113 L378.8,112.4 L375,112.9 L369.6,113.6 L363,114.2 Z" android:fillColor="#FF8C95C4" android:fillAlpha="0.75"/>
+    <path android:pathData="M0,200 L0,156 L60,144 L110,156 L170,140 L230,154 L290,142 L350,156 L400,146 L400,200 Z" android:fillColor="#FF232D52"/>
+    <path android:pathData="M0,240 L0,178 Q110,166 210,176 Q310,186 400,170 L400,240 Z" android:fillColor="#FF121B2E"/>
+    <path android:pathData="M162,190 A58,58 0 1,0 278,190 A58,58 0 1,0 162,190 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="220" android:centerY="190" android:gradientRadius="58">
+                <item android:offset="0" android:color="#80FFB45E"/>
+                <item android:offset="1" android:color="#00FFB45E"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M11.9,186.2 L16.1,186.2 L16.1,196 L11.9,196 Z M14,126 L22.8,164.5 L5.2,164.5 Z M14,140 L25.8,179.2 L2.2,179.2 Z M14,155.4 L28.7,189 L-0.7,189 Z M38.4,192.4 L41.6,192.4 L41.6,200 L38.4,200 Z M40,146 L46.8,175.7 L33.2,175.7 Z M40,156.8 L49.1,187 L30.9,187 Z M40,168.7 L51.3,194.6 L28.7,194.6 Z M60.8,198.4 L63.2,198.4 L63.2,204 L60.8,204 Z M62,164 L67,186 L57,186 Z M62,172 L68.7,194.4 L55.3,194.4 Z M62,180.8 L70.4,200 L53.6,200 Z M119.3,174.6 L120.7,174.6 L120.7,178 L119.3,178 Z M120,154 L123,167.2 L117,167.2 Z M120,158.8 L124,172.2 L116,172.2 Z M120,164.1 L125,175.6 L115,175.6 Z M135.5,177.5 L136.5,177.5 L136.5,180 L135.5,180 Z M136,162 L138.3,171.9 L133.7,171.9 Z M136,165.6 L139,175.7 L133,175.7 Z M136,169.6 L139.8,178.2 L132.2,178.2 Z M299.4,180.9 L300.6,180.9 L300.6,184 L299.4,184 Z M300,162 L302.8,174.1 L297.2,174.1 Z M300,166.4 L303.7,178.7 L296.3,178.7 Z M300,171.2 L304.6,181.8 L295.4,181.8 Z M317.1,177.8 L318.9,177.8 L318.9,182 L317.1,182 Z M318,152 L321.8,168.5 L314.2,168.5 Z M318,158 L323,174.8 L313,174.8 Z M318,164.6 L324.3,179 L311.7,179 Z M385.8,179.6 L390.2,179.6 L390.2,190 L385.8,190 Z M388,116 L397.3,156.7 L378.7,156.7 Z M388,130.8 L400.4,172.2 L375.6,172.2 Z M388,147.1 L403.5,182.6 L372.5,182.6 Z M360.4,188.2 L363.6,188.2 L363.6,196 L360.4,196 Z M362,140 L369.1,170.8 L354.9,170.8 Z M362,151.2 L371.4,182.6 L352.6,182.6 Z M362,163.5 L373.8,190.4 L350.2,190.4 Z M338.9,194.7 L341.1,194.7 L341.1,200 L338.9,200 Z M340,162 L344.8,182.9 L335.2,182.9 Z M340,169.6 L346.4,190.9 L333.6,190.9 Z M340,178 L348,196.2 L332,196.2 Z" android:fillColor="#FF0B1220"/>
+    <path android:pathData="M199,200 A21,3.6 0 1,0 241,200 A21,3.6 0 1,0 199,200 Z" android:fillColor="#FF000000" android:fillAlpha="0.18"/>
+    <path android:pathData="M220,179 L202,199 L238,199 Z" android:fillColor="#FFE98A3C"/>
+    <path android:pathData="M220,179 L220,199 L238,199 Z" android:fillColor="#FFF4A85C"/>
+    <path android:pathData="M220,190 L215.2,199 L224.8,199 Z" android:fillColor="#FFFFD27A"/>
+</vector>

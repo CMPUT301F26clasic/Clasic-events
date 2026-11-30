@@ -1,8 +1,11 @@
-/*
+/**
  * Purpose: The message a campsite owner sends to everyone on their campsite's lottery
  * waitlist (US 02.10.01). Checks the message, builds the text entrants see, and picks
  * who should get it.
  * Outstanding issues: None known.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: Owner notifies the waitlist (AI_Usage.md Claude #22)
  */
 package com.example.clasicampsite.model
 

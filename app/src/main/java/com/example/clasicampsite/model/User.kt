@@ -1,13 +1,20 @@
-/*
-Purpose: A person using the app, saved in the Firestore "users" collection under their
-device ID (US 01.09.01). Also checks that their details are valid (US 01.07.03).
-Admins are marked with admin = true, set by hand in Firebase (US 03.11.01). Everyone can use
-entrant and owner features.
-Outstanding issues: Firestore rules don't yet stop users from setting admin on themselves.*/
+/**
+ * Purpose: A person using the app, saved in the Firestore "users" collection under their
+ * device ID (US 01.09.01). Also checks that their details are valid (US 01.07.03).
+ * Admins are marked with admin = true, set by hand in Firebase (US 03.11.01). Everyone can use
+ * entrant and owner features.
+ * Outstanding issues: Firestore rules don't yet stop users from setting admin on themselves.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-25: Admin roles and View as (AI_Usage.md Claude #17)
+ * - Claude (Anthropic), 2026-11-27: Colour blind mode (WOW factor) (AI_Usage.md Claude #23)
+ */
 package com.example.clasicampsite.model
 
-// The shape of a valid email: text@text.text, with one @ and no spaces.
-private val EMAIL_FORMAT = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$") // made by claude
+import com.google.firebase.firestore.IgnoreExtraProperties
+
+/** The shape of a valid email: text@text.text, with one @ and no spaces. */
+private val EMAIL_FORMAT = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
 /**
  * @property id Device ID, also used as the Firestore document ID
@@ -18,6 +25,7 @@ private val EMAIL_FORMAT = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$") // made by cl
  * @property profileImage Profile picture, shrunk and stored as Base64 text, or "" for none
  * @property admin True if this user is an admin. Only set by hand in Firebase (US 03.11.01)
  * @property colorMode Color blind mode: "regular", "protanopia", "deuteranopia" or "tritanopia" */
+@IgnoreExtraProperties
 data class User(
     var id: String = "",
     var name: String = "",

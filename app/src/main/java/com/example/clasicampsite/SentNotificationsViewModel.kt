@@ -1,9 +1,12 @@
-/*
+/**
  * Purpose: Loads the notifications this phone's owner has sent to their waitlists, for
  * the Sent Notifications screen (US 02.10.02).
  * Outstanding issues: Only shows notifications sent from the Notify Waitlist screen
  * (US 02.10.01), not automatic lottery win/lose messages.
- * Parts of this file were written with help from Claude (Anthropic), 2026-11-27
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: "Let an owner see the notifications they have sent"
+ *   (AI_Usage.md Claude #20)
  */
 package com.example.clasicampsite
 
@@ -21,6 +24,7 @@ import kotlinx.coroutines.launch
 /** Loads the owner's sent notifications for the Sent Notifications screen. */
 class SentNotificationsViewModel(application: Application) : AndroidViewModel(application) {
 
+    /** the Firestore helper this ViewModel loads and saves through */
     private val database = DatabaseController()
 
     /** The phone's ID, used as the owner ID */
@@ -28,7 +32,9 @@ class SentNotificationsViewModel(application: Application) : AndroidViewModel(ap
 
     /** Each send, newest first */
     var notices by mutableStateOf<List<SentNotice>>(emptyList())
+    /** true while the list is being loaded from Firestore */
     var loading by mutableStateOf(false)
+    /** error or status text shown on the screen, empty when there is none */
     var message by mutableStateOf("")
 
     /** Gets this owner's sent notifications from Firestore. */

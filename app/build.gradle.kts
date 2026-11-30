@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
+    // Dokka turns our KDoc comments into an HTML website (Lab 6)
+    id("org.jetbrains.dokka") version "2.3.0"
 }
 
 android {
@@ -12,7 +14,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.clasicampsite"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -33,6 +35,15 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+}
+
+// Run: gradlew :app:dokkaGeneratePublicationHtml
+// The HTML docs go straight into docs/dokka so they can be committed for the TA.
+dokka {
+    moduleName.set("clasiCampsite")
+    dokkaPublications.html {
+        outputDirectory.set(rootProject.layout.projectDirectory.dir("docs/dokka"))
     }
 }
 
@@ -61,11 +72,6 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation("androidx.navigation:navigation-compose:2.9.8")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1")
-}
-
-android {
-    defaultConfig {
-        minSdk = 26
-    }
+    implementation("com.google.zxing:core:3.5.3")
+    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
 }

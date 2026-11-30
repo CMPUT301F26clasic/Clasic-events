@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Personal Android Studio settings (which device to run on, test panel layout)
+/.idea/deploymentTargetSelector.xml
+/.idea/androidTestResultsUserPreferences.xml

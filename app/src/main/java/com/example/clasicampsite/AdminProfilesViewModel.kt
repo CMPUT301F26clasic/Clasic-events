@@ -1,8 +1,11 @@
-/*
-Purpose: Holds admin's list of every profile and removes profiles that break the app policy.
-Also knows how many campsites each user owns, and removing a user removes those too (US 03.07.01).
-Outstanding issues: Removing a profile does not yet remove that user's waiting list entries or
-reservations.
+/**
+ * Purpose: Holds admin's list of every profile and removes profiles that break the app policy.
+ * Also knows how many campsites each user owns, and removing a user removes those too (US 03.07.01).
+ * Outstanding issues: Removing a profile does not yet remove that user's waiting list entries or
+ * reservations.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-26: Removing owners and admin images (AI_Usage.md Claude #18)
  */
 package com.example.clasicampsite
 
@@ -18,11 +21,16 @@ import kotlinx.coroutines.launch
 /** Holds admin profiles screen's data. */
 class AdminProfilesViewModel : ViewModel() {
 
+    /** the Firestore helper this ViewModel loads and saves through */
     private val database = DatabaseController()
 
+    /** every saved profile, shown to the admin */
     var users by mutableStateOf(listOf<User>())
-    var campsiteCounts by mutableStateOf(mapOf<String, Int>()) // owner's device ID -> how many campsites they own
+    /** owner's device ID -> how many campsites they own */
+    var campsiteCounts by mutableStateOf(mapOf<String, Int>())
+    /** error or status text shown on the screen, empty when there is none */
     var message by mutableStateOf("")
+    /** true once the first load from Firestore has finished */
     var loaded by mutableStateOf(false)
 
     init {
@@ -37,7 +45,11 @@ class AdminProfilesViewModel : ViewModel() {
         }
     }
 
-    /** Deletes [user]'s profile and every campsite they own, then takes them off the list */
+    /**
+     * Deletes [user]'s profile and every campsite they own, then takes them off the list
+     *
+     * @param user the profile to delete
+     */
     fun remove(user: User) {
         viewModelScope.launch {
             try {

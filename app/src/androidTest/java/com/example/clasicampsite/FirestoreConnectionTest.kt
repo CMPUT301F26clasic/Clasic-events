@@ -1,9 +1,9 @@
-/*
- * File: FirestoreConnectionTest.kt
- * Purpose: Checks that the app can write to and read from Firestore, which every
- *          data-saving user story depends on.
+/**
+ * Purpose: Checks that the app can write to and read from Firestore (setup task #49). This isn't
+ * a user story itself, but every story that saves data depends on it, starting with saving a
+ * profile under the device ID (US 01.07.03, US 01.09.01).
  * Outstanding issues: Uses the live database (collection "connectionTest"), so it needs an
- *                     internet connection and Firestore rules that allow reads and writes.
+ * internet connection and Firestore rules that allow reads and writes.
  */
 package com.example.clasicampsite
 
@@ -17,11 +17,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
-// Tests that Firebase setup works on real device or emulator
+/** Tests that the Firebase setup works on a real device or emulator (setup #49). */
 @RunWith(AndroidJUnit4::class)
 class FirestoreConnectionTest {
 
-    //Writes timestamp to Firestore, reads it back from server, checks it matches
+    /**
+     * Setup #49 (needed by US 01.07.03, US 01.09.01): writes a timestamp to Firestore, reads it
+     * back from the server, and checks it matches.
+     */
     @Test
     fun writeThenReadBackFromServer() = runBlocking {
         val doc = FirebaseFirestore.getInstance()

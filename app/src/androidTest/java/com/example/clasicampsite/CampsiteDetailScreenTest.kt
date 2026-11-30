@@ -1,7 +1,8 @@
-//Purpose: Intent tests for the campsite details screen: name, location, max occupancy, rating.
-//Outstanding issues: Uses the real Firestore database, so it needs internet. It saves one
-//test campsite and delete.
-
+/**
+ * Purpose: Intent tests for the campsite details screen: name, location, max occupancy, rating.
+ * Outstanding issues: Uses the real Firestore database, so it needs internet. It saves one
+ * test campsite and delete.
+ */
 package com.example.clasicampsite
 
 import androidx.compose.ui.test.assertIsDisplayed
@@ -26,9 +27,11 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class CampsiteDetailScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** Firestore ID of the test campsite */
     private val testId = "details_test_campsite"
 
     /** Saves a known campsite so the tests have something to look at. */
@@ -53,6 +56,11 @@ class CampsiteDetailScreenTest {
         DatabaseController().deleteCampsite(testId)
     }
 
+    /**
+     * Shows the details screen for [campsiteId].
+     *
+     * @param campsiteId the Firestore ID of the campsite to show
+     */
     private fun openDetails(campsiteId: String) {
         composeRule.setContent {
             val navController = rememberNavController()
@@ -60,14 +68,18 @@ class CampsiteDetailScreenTest {
         }
     }
 
-    /** Waits up to 10 seconds for a node with [tag], because Firestore takes time. */
+    /**
+     * Waits up to 10 seconds for a node with [tag], because Firestore takes time.
+     *
+     * @param tag the test tag to wait for
+     */
     private fun waitForTag(tag: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    /** The screen shows the campsite's name, location, max occupancy and rating. */
+    /** US 01.01.04, US 01.01.05: the screen shows the campsite's name, location, max occupancy and rating. */
     @Test
     fun showsSavedCampsiteDetails() {
         openDetails(testId)
@@ -78,7 +90,7 @@ class CampsiteDetailScreenTest {
         composeRule.onNodeWithTag("campsiteRating").assertTextEquals("★ 4.5 / 5.0")
     }
 
-    /** Each detail is on screen, not just in the semantics tree. */
+    /** US 01.01.04, US 01.01.05: each detail is on screen, not just in the semantics tree. */
     @Test
     fun allFourDetailsAreDisplayed() {
         openDetails(testId)
@@ -89,7 +101,7 @@ class CampsiteDetailScreenTest {
         composeRule.onNodeWithTag("campsiteRating").assertIsDisplayed()
     }
 
-    /** A campsite that doesn't exist shows a message instead of crashing. */
+    /** US 01.01.04: A campsite that doesn't exist shows a message instead of crashing. */
     @Test
     fun missingCampsiteShowsNotFoundMessage() {
         openDetails("no-such-campsite")
@@ -98,7 +110,7 @@ class CampsiteDetailScreenTest {
         }
     }
 
-    /** With no ID, the screen shows its built-in sample campsite. */
+    /** US 01.01.04: with no ID, the screen shows its built-in sample campsite. */
     @Test
     fun noIdShowsSampleCampsite() {
         openDetails("")

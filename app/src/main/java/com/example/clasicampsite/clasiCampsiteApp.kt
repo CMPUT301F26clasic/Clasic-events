@@ -1,15 +1,23 @@
-/*
-Purpose: Root navigation graph connecting all screens in the clasiCampsite app.
-Outstanding issues: None.
+/**
+ * Purpose: Sets up the app's navigation and routes users to the appropriate screens.
+ * Handles campsite deep links opened through a campsite QR code (US 02.02.01).
+ * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-26: Removing owners and admin images (AI_Usage.md Claude #18)
+ * - Claude (Anthropic), 2026-11-27: Owner notifies the waitlist (AI_Usage.md Claude #22)
+ * - ChatGPT (OpenAI), 2026-11-28: Asked ChatGPT to help implement campsite QR codes that link to
+ *   campsite details, and to integrate the generated QR code into the app (AI_Usage.md ChatGPT #1)
  */
-
 package com.example.clasicampsite
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
 
+/** Sets up navigation between every screen of the app, starting at Home. */
 @Composable
 fun clasiCampsiteApp() {
     val navController = rememberNavController()
@@ -35,9 +43,15 @@ fun clasiCampsiteApp() {
         composable("admin_profiles") { AdminProfilesScreen(navController) }
         composable("admin_campsites") {AdminCampsitesScreen(navController)}
         composable("admin_images") { AdminImagesScreen(navController) }
-        composable("register_campsite") { RegisterCampsiteScreen(navController) }
 
-        composable("campsite_detail/{campsiteId}") { backStackEntry ->
+        composable(
+            route = "campsite_detail/{campsiteId}",
+            deepLinks = listOf(
+                navDeepLink {
+                    uriPattern = "clasicampsite://campsite/{campsiteId}"
+                }
+            )
+        ) { backStackEntry ->
             val campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: ""
             CampsiteDetailScreen(navController, campsiteId = campsiteId)
         }
@@ -59,5 +73,12 @@ fun clasiCampsiteApp() {
         }
         composable("shared_lottery") { SharedLotteryScreen(navController) }
         composable("admin_reviews") { AdminReviewsScreen(navController) }
+        composable("owner_reservations/{campsiteId}") { backStackEntry ->
+            OwnerReservationsScreen(
+                navController = navController,
+                campsiteId = backStackEntry.arguments?.getString("campsiteId") ?: ""
+            )
+        }
+        composable("admin_notifications") { AdminNotificationLogsScreen(navController) }
     }
 }

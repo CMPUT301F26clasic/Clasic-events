@@ -1,7 +1,13 @@
-/*
-Purpose: Holds what Profile screen shows and talks to database. Loads user for
-this device, saves their details, notification and color blind settings and deletes their profile
-Outstanding issues: None.
+/**
+ * Purpose: Holds what Profile screen shows and talks to database. Loads user for
+ * this device, saves their details, notification and color blind settings and deletes their profile
+ * Also counts how many trips the user has booked, for the header.
+ * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-25: Admin roles and View as (AI_Usage.md Claude #17)
+ * - Claude (Anthropic), 2026-11-27: Colour blind mode (WOW factor) (AI_Usage.md Claude #23)
+ * - Claude (Anthropic), 2026-11-29: Profile and admin screen redesign (AI_Usage.md Claude #30)
  */
 package com.example.clasicampsite
 
@@ -25,22 +31,34 @@ import java.io.ByteArrayOutputStream
 /** Holds Profile screen's data. */
 class ProfileViewModel(application: Application) : AndroidViewModel(application) {
 
+    /** the Firestore helper this ViewModel loads and saves through */
     private val database = DatabaseController()
 
     /** This device's ID */
     @SuppressLint("HardwareIds")
     val deviceId: String = Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID)
 
+    /** the name typed into the profile */
     var name by mutableStateOf("")
+    /** the email typed into the profile */
     var email by mutableStateOf("")
+    /** the optional phone number typed into the profile */
     var phone by mutableStateOf("")
+    /** false when the user opted out of notifications (US 01.10.01) */
     var notificationsEnabled by mutableStateOf(true)
+    /** the profile picture as Base64 text, empty when there is none */
     var profileImage by mutableStateOf("")
+    /** result of the last save or delete, shown under the form */
     var message by mutableStateOf("")
+    /** true once the first load from Firestore has finished */
     var loaded by mutableStateOf(false)
 
-    // Whether this user is an admin. Only shown, never edited here (set in Firebase).
+    /** Whether this user is an admin. Only shown, never edited here (set in Firebase). */
     var admin by mutableStateOf(false)
+        private set
+
+    /** How many active reservations this user has, shown as "trips booked" in the header. */
+    var tripCount by mutableStateOf(0)
         private set
 
     init {
@@ -58,6 +76,12 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 message = "Couldn't load your profile"
             }
             loaded = true
+            /** separate try, so a failed count doesn't stop the profile from loading */
+            try {
+                tripCount = database.getReservationsForUser(deviceId).count { it.status == "active" }
+            } catch (e: Exception) {
+                tripCount = 0
+            }
         }
     }
 
@@ -89,8 +113,26 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
     }
 
     /**
+     * Switches the color blind mode right away and saves it, so it stays picked after leaving Profile.
+     *
+     * @param mode the mode to use: "regular", "protanopia", "deuteranopia" or "tritanopia"
+     */
+    fun setColorMode(mode: String) {
+        ColorBlindMode.mode = mode
+        viewModelScope.launch {
+            try {
+                database.saveColorMode(deviceId, mode)
+            } catch (e: Exception) {
+                message = "Couldn't save color blind mode"
+            }
+        }
+    }
+
+    /**
      * Shrinks the picture at [uri] to 300 pixels wide and stores it as text, so it can be saved
-     * in Firestore with the rest of the profile when Update info is pressed.
+     * in Firestore with the rest of the profile when Save changes is pressed.
+     *
+     * @param uri the picture the user picked
      */
     fun setImage(uri: Uri) {
         val input = getApplication<Application>().contentResolver.openInputStream(uri) ?: return
@@ -105,7 +147,11 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         profileImage = Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
     }
 
-    /** Deletes device's profile, then runs [onDeleted] */
+    /**
+     * Deletes device's profile, then runs [onDeleted]
+     *
+     * @param onDeleted called after the profile is deleted
+     */
     fun delete(onDeleted: () -> Unit) {
         viewModelScope.launch {
             try {

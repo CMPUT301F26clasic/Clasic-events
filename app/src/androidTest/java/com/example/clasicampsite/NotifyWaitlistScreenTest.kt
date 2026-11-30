@@ -1,8 +1,11 @@
-/*
+/**
  * Purpose: Intent tests for the owner notifying their campsite's waitlist (US 02.10.01).
  * Outstanding issues: Uses the real Firestore database, so it needs internet. Before and
- *                     after each test it deletes this phone's campsite named CAMPSITE_NAME
- *                     and the notifications sent to ENTRANT_ID.
+ * after each test it deletes this phone's campsite named CAMPSITE_NAME
+ * and the notifications sent to ENTRANT_ID.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: Owner notifies the waitlist (AI_Usage.md Claude #22)
  */
 package com.example.clasicampsite
 
@@ -25,6 +28,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -35,12 +39,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class NotifyWaitlistScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    /** the app's Firestore helper, used to set up and clean up test data */
     private val database = DatabaseController()
 
-    /** This phone's ID, which the app uses as the owner ID. */
+    /**
+     * This phone's ID, which the app uses as the owner ID.
+     *
+     * @return this emulator's device ID, used as the campsite owner
+     */
     private fun ownerId(): String =
         Settings.Secure.getString(composeRule.activity.contentResolver, Settings.Secure.ANDROID_ID)
 
@@ -70,7 +80,7 @@ class NotifyWaitlistScreenTest {
 
     /** Deletes this phone's test campsite (and its waitlist entry) and the test entrant's notifications. */
     private suspend fun cleanUp() {
-        // If cleanup fails (e.g. no internet), the tests themselves still decide pass/fail.
+        /** If cleanup fails (e.g. no internet), the tests themselves still decide pass/fail. */
         runCatching {
             database.getCampsitesByOwner(ownerId()).filter { it.name == CAMPSITE_NAME }.forEach {
                 database.leaveLottery(it.id, ENTRANT_ID)
@@ -82,14 +92,22 @@ class NotifyWaitlistScreenTest {
         }
     }
 
-    /** Waits up to 10 seconds for [text] to appear, because Firestore takes a moment. */
+    /**
+     * Waits up to 10 seconds for [text] to appear, because Firestore takes a moment.
+     *
+     * @param text the text to wait for
+     */
     private fun waitForText(text: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    /** Waits up to 10 seconds for the node with [tag] to appear. */
+    /**
+     * Waits up to 10 seconds for the node with [tag] to appear.
+     *
+     * @param tag the test tag to wait for
+     */
     private fun waitForTag(tag: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
@@ -98,7 +116,7 @@ class NotifyWaitlistScreenTest {
 
     /** Goes Home -> My Campsites -> the test campsite -> Notify waitlist, and waits for it to load. */
     private fun openNotifyWaitlist() {
-        composeRule.onNodeWithTag("myCampsitesButton").performClick()
+        composeRule.onNodeWithTag("myCampsitesButton").performScrollTo().performClick()
         composeRule.waitUntil(10_000) {
             try {
                 composeRule.onNodeWithTag("myCampsitesList").performScrollToNode(hasText(CAMPSITE_NAME))
@@ -107,7 +125,7 @@ class NotifyWaitlistScreenTest {
                 false
             }
         }
-        composeRule.onNodeWithText(CAMPSITE_NAME).performClick()
+        composeRule.onNodeWithText(CAMPSITE_NAME, useUnmergedTree = true).performClick()
         waitForTag("notifyWaitlistButton")
         composeRule.onNodeWithTag("notifyWaitlistButton").performScrollTo().performClick()
         waitForText("1 entrant on the waitlist")
@@ -121,9 +139,14 @@ class NotifyWaitlistScreenTest {
         composeRule.onNodeWithTag("sendWaitlistNotificationButton").performClick()
         waitForText("Sent to 1 entrant")
 
-        // Check the entrant really got it in Firestore.
+        /** Check the entrant really got it in Firestore. */
         val received = runBlocking { database.getNotificationsForUser(ENTRANT_ID) }.map { it.message }
         assertTrue(received.contains("$CAMPSITE_NAME: $MESSAGE"))
+
+        // It's saved as a waitlist notice, so Alerts shows it as a message from the owner.
+        val saved = runBlocking { database.getNotifications(ENTRANT_ID) }
+            .first { it["message"] == "$CAMPSITE_NAME: $MESSAGE" }
+        assertEquals("waitlist_notice", saved["type"])
     }
 
     /** US 02.10.01: an empty message is not sent. */

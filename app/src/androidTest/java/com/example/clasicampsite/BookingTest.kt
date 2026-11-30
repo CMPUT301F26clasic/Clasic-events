@@ -5,6 +5,14 @@
  * (US 01.05.01, US 01.05.02).
  * Outstanding issues: Uses the real Firestore database, so it needs internet. It saves a test
  * lottery and deletes its test reservations before each test.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-06: "Let a winner of a multi-campsite lottery choose a campsite
+ *   and dates and reserve them" (AI_Usage.md Claude #9)
+ * - Claude (Anthropic), 2026-11-06: "Let a winner decline their reservation" (AI_Usage.md Claude
+ *   #10)
+ * - Claude (Anthropic), 2026-11-25: "Make entrants accept the campsite rules before reserving"
+ *   (AI_Usage.md Claude #16)
  */
 package com.example.clasicampsite
 
@@ -17,6 +25,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -36,13 +45,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class BookingTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** Firestore ID of the test lottery the device wins */
     private val testLotteryId = "ui-test-lottery"
+    /** first campsite in the test lottery */
     private val campsiteA = "ui-test-camp-a"
+    /** second campsite in the test lottery */
     private val campsiteB = "ui-test-camp-b"
 
+    /** this emulator's device ID, the same one the app saves data under */
     private val deviceId: String = Settings.Secure.getString(
         InstrumentationRegistry.getInstrumentation().targetContext.contentResolver,
         Settings.Secure.ANDROID_ID
@@ -97,25 +111,25 @@ class BookingTest {
     @Test
     fun winnerSeesAvailableDates() {
         openScreen()
-        composeRule.onNodeWithTag("date_2099-07-01").assertIsDisplayed()
-        composeRule.onNodeWithTag("date_2099-07-02").assertIsDisplayed()
-        composeRule.onNodeWithTag("date_2099-07-03").assertIsDisplayed()
+        composeRule.onNodeWithTag("date_2099-07-01").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("date_2099-07-02").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("date_2099-07-03").performScrollTo().assertIsDisplayed()
     }
 
     /** US 01.04.02: a winner can pick a campsite and dates */
     @Test
     fun winnerCanPickACampsiteAndDates() {
         openScreen()
-        composeRule.onNodeWithTag("campsite_$campsiteA").assertIsDisplayed()
-        composeRule.onNodeWithTag("campsite_$campsiteB").performClick()
+        composeRule.onNodeWithTag("campsite_$campsiteA").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("campsite_$campsiteB").performScrollTo().performClick()
         waitFor("date_2099-07-01")
 
         composeRule.onNodeWithTag("reserveButton").assertIsNotEnabled()
-        composeRule.onNodeWithTag("date_2099-07-01").performClick()
-        composeRule.onNodeWithTag("date_2099-07-02").performClick()
+        composeRule.onNodeWithTag("date_2099-07-01").performScrollTo().performClick()
+        composeRule.onNodeWithTag("date_2099-07-02").performScrollTo().performClick()
 
         composeRule.onNodeWithTag("selectedCountText").assertTextContains("2 night(s) selected")
-        composeRule.onNodeWithTag("acceptRulesCheckbox").performClick()
+        composeRule.onNodeWithTag("acceptRulesCheckbox").performScrollTo().performClick()
         composeRule.onNodeWithTag("reserveButton").assertIsEnabled()
     }
 
@@ -123,10 +137,10 @@ class BookingTest {
     @Test
     fun reserveNeedsRulesToBeAccepted() {
         openScreen()
-        composeRule.onNodeWithTag("date_2099-07-01").performClick()
+        composeRule.onNodeWithTag("date_2099-07-01").performScrollTo().performClick()
         composeRule.onNodeWithTag("reserveButton").assertIsNotEnabled()
 
-        composeRule.onNodeWithTag("acceptRulesCheckbox").performClick()
+        composeRule.onNodeWithTag("acceptRulesCheckbox").performScrollTo().performClick()
         composeRule.onNodeWithTag("reserveButton").assertIsEnabled()
     }
 
@@ -134,11 +148,11 @@ class BookingTest {
     @Test
     fun winnerCanReadAndAcceptTheRules() {
         openScreen()
-        composeRule.onNodeWithTag("viewRulesLink").performClick()
+        composeRule.onNodeWithTag("viewRulesLink").performScrollTo().performClick()
         composeRule.onNodeWithTag("rulesText").assertIsDisplayed()
         composeRule.onNodeWithTag("acceptRulesButton").performClick()
 
-        composeRule.onNodeWithTag("date_2099-07-01").performClick()
+        composeRule.onNodeWithTag("date_2099-07-01").performScrollTo().performClick()
         composeRule.onNodeWithTag("reserveButton").assertIsEnabled()
     }
 
@@ -146,8 +160,8 @@ class BookingTest {
     @Test
     fun reservingShowsConfirmationWithCsvDownload() {
         openScreen()
-        composeRule.onNodeWithTag("date_2099-07-01").performClick()
-        composeRule.onNodeWithTag("acceptRulesCheckbox").performClick()
+        composeRule.onNodeWithTag("date_2099-07-01").performScrollTo().performClick()
+        composeRule.onNodeWithTag("acceptRulesCheckbox").performScrollTo().performClick()
         composeRule.onNodeWithTag("reserveButton").performClick()
 
         waitFor("confirmedTitle")
@@ -159,10 +173,10 @@ class BookingTest {
     @Test
     fun winnerCanDecline() {
         openScreen()
-        composeRule.onNodeWithTag("declineButton").performClick()
+        composeRule.onNodeWithTag("declineButton").performScrollTo().performClick()
         composeRule.onNodeWithTag("confirmDeclineButton").performClick()
 
         waitFor("declinedText")
-        composeRule.onNodeWithTag("declinedText").assertIsDisplayed()
+        composeRule.onNodeWithTag("declinedText").performScrollTo().assertIsDisplayed()
     }
 }
