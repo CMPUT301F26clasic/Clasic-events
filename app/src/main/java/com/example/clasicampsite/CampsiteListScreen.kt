@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -218,19 +219,32 @@ fun CampsiteListScreen(
                     )
                 },
                 trailingIcon = {
+                    /** turns solid and shows how many filters are on, e.g. "2" (US 01.01.02) */
+                    val activeFilters = filter.activeCount
                     Surface(
                         onClick = { showFilterDialog = true },
-                        modifier = Modifier.padding(end = 6.dp).size(38.dp).testTag("filterButton"),
+                        modifier = Modifier.padding(end = 6.dp).height(38.dp).widthIn(min = 38.dp).testTag("filterButton"),
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = if (activeFilters > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = if (activeFilters > 0) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = if (activeFilters > 0) 10.dp else 0.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
+                        ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_filter),
-                                contentDescription = if (filter.activeCount > 0) "Filters, ${filter.activeCount} on" else "Filters",
+                                contentDescription = if (activeFilters > 0) "Filters, $activeFilters on" else "Filters",
                                 modifier = Modifier.size(18.dp)
                             )
+                            if (activeFilters > 0) {
+                                Text(
+                                    "$activeFilters",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    modifier = Modifier.testTag("filterCountBadge")
+                                )
+                            }
                         }
                     }
                 },
@@ -245,29 +259,6 @@ fun CampsiteListScreen(
             )
 
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item {
-                    val guests = filter.guests
-                    PillChip(
-                        label = if (guests == null) "Any guests" else "$guests+ guests",
-                        selected = guests != null,
-                        onClick = { showFilterDialog = true },
-                        modifier = Modifier.testTag("guestsChip")
-                    )
-                }
-                item {
-                    val from = filter.startDate
-                    val to = filter.endDate
-                    PillChip(
-                        label = when {
-                            from != null && to != null -> "${shortDay(from)} – ${shortDay(to)}"
-                            from != null || to != null -> shortDay(from ?: to!!)
-                            else -> "Dates"
-                        },
-                        selected = from != null || to != null,
-                        onClick = { showFilterDialog = true },
-                        modifier = Modifier.testTag("datesChip")
-                    )
-                }
                 item {
                     PillChip(
                         label = "Lottery open",
@@ -318,6 +309,14 @@ fun CampsiteListScreen(
                     text = buildString {
                         append(if (filteredCampsites.size == 1) "1 campsite" else "${filteredCampsites.size} campsites")
                         if (place.isNotEmpty()) append(" near $place")
+                        filter.guests?.let { append(" · $it+ guests") }
+                        val from = filter.startDate
+                        val to = filter.endDate
+                        when {
+                            from != null && to != null -> append(" · ${shortDay(from)} – ${shortDay(to)}")
+                            from != null -> append(" · ${shortDay(from)}")
+                            to != null -> append(" · ${shortDay(to)}")
+                        }
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = CampsiteTheme.colors.muted,
@@ -367,7 +366,7 @@ fun CampsiteListScreen(
 }
 
 /**
- * Turns a date into a short label like "Dec 4" for the dates chip.
+ * Turns a date into a short label like "Dec 4" for the results line under the search bar.
  *
  * @param date the date
  * @return the short label
