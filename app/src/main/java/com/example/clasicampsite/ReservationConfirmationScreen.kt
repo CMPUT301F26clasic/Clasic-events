@@ -166,7 +166,7 @@ fun ReservationConfirmationScreen(
                     onClick = { csvLauncher.launch("reservation-${currentReservation.id}.csv") },
                     modifier = Modifier.weight(1f).height(52.dp).testTag("downloadCsvButton")
                 ) {
-                    Text("Download as CSV")
+                    Text("Download CSV")
                 }
             }
             Button(

@@ -242,7 +242,7 @@ fun CampSiteReservationScreen(
                     onClick = { csvLauncher.launch("cancellation-${cancelled.id}.csv") },
                     modifier = Modifier.fillMaxWidth().testTag("downloadCancelCsvButton")
                 ) {
-                    Text("Download cancellation as CSV")
+                    Text("Download cancellation CSV")
                 }
             }
 

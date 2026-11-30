@@ -148,7 +148,7 @@ class CampsiteListScreenTest {
         applyFilter(location = "Banff")
         composeRule.onNodeWithText("Lakeside Haven").assertExists()
         assertResultCount(1)
-        composeRule.onNodeWithTag("filterButton").assertTextEquals("Filter (1)")
+        composeRule.onNodeWithTag("filterCountBadge").assertTextEquals("1")
     }
 
     /** US 01.01.02, US 01.01.03: filtering by guests shows only the campsites with room for them */
@@ -173,7 +173,7 @@ class CampsiteListScreenTest {
         applyFilter(location = "Canmore", guests = "10")
         composeRule.onNodeWithText("Cedar Hollow").assertExists()
         assertResultCount(1)
-        composeRule.onNodeWithTag("filterButton").assertTextEquals("Filter (2)")
+        composeRule.onNodeWithTag("filterCountBadge").assertTextEquals("2")
     }
 
     /** US 01.01.02: a location and guest count that no campsite matches shows no results */
@@ -189,7 +189,7 @@ class CampsiteListScreenTest {
         applyFilter(location = "Banff")
         composeRule.onNodeWithTag("filterButton").performClick()
         composeRule.onNodeWithTag("resetFilterButton").performClick()
-        composeRule.onNodeWithTag("filterButton").assertTextEquals("Filter")
+        composeRule.onNodeWithTag("filterCountBadge").assertDoesNotExist()
         composeRule.onNodeWithTag("noResultsText").assertDoesNotExist()
         composeRule.onNodeWithTag("campsiteList").performScrollToNode(hasText("Pine Ridge"))
         composeRule.onNodeWithText("Pine Ridge").assertExists()
