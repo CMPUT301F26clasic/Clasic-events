@@ -70,12 +70,12 @@ class AdminCampsitesScreenTest {
     }
 
     /**
-     * Wait 10s because Firestore takes time.
+     * Waits up to 20 seconds for [text] to appear, because Firestore takes time.
      *
      * @param text the text to wait for
      */
     private fun waitForText(text: String) {
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -85,12 +85,12 @@ class AdminCampsitesScreenTest {
         /** Leave Home and come back so it checks admin again, then wait for the admin button. */
         composeRule.onNodeWithTag("profileButton").performClick()
         composeRule.onNodeWithTag("backButton").performClick()
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithTag("adminCampsitesButton").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("adminCampsitesButton").performScrollTo().performClick()
         waitForText("All campsites")
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithTag("adminCampsiteList").fetchSemanticsNodes().isNotEmpty()
         }
         /** The list is lazy, so scroll to the test campsite in case there are many. */

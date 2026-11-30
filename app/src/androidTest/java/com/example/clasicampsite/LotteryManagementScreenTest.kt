@@ -116,6 +116,10 @@ class LotteryManagementScreenTest {
         }
 
         waitForText("Manage Lottery")
+        /** The title shows while it is still loading, so also wait for the settings to appear. */
+        composeRule.waitUntil(15_000) {
+            composeRule.onAllNodesWithTag("winnerCountField").fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     /**

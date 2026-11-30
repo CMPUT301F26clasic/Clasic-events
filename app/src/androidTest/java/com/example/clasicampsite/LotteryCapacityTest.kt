@@ -16,6 +16,7 @@ package com.example.clasicampsite
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -106,6 +107,10 @@ class LotteryCapacityTest {
 
         waitForText("Manage Lottery")
         waitForText("Capacity Test Campsite")
+        /** The title shows while it is still loading, so also wait for the settings to appear. */
+        composeRule.waitUntil(15_000) {
+            composeRule.onAllNodesWithTag("lotteryCapacityField").fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     /**

@@ -211,7 +211,11 @@ class OwnerCampsiteScreenTest {
         composeRule.onNodeWithTag("editCampsiteButton").performScrollTo().performClick()
         type("campsitePriceField", "55")
         composeRule.onNodeWithTag("saveCampsiteButton").performScrollTo().performClick()
-        waitForText("Campsite updated")
+        /** Saving waits for Firestore, so give it longer, then check the message it shows. */
+        composeRule.waitUntil(20_000) {
+            composeRule.onAllNodesWithTag("campsiteFormMessage").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("campsiteFormMessage").assertTextEquals("Campsite updated")
     }
     /** US 02.01.02: a map location the owner types is saved and shown with the campsite. */
     @Test
