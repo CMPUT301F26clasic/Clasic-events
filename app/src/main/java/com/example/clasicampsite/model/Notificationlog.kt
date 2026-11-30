@@ -14,7 +14,7 @@ package com.example.clasicampsite.model
  * @property sentAt Time sent, in milliseconds since 1970
  * @property campsiteId Campsite the notification relates to, or empty
  * @property campsiteName Name of that campsite, or empty
- * @property type "owner_message", "lottery_result" or "system"
+ * @property type "owner_message", "entrant_message", "waitlist_notice", "lottery_result" or "system"
  */
 data class NotificationLog(
     val id: String = "",

@@ -228,6 +228,7 @@ private fun ReservationCard(reservation: Reservation, campsite: Campsite?) {
         if (campsite != null) {
             CampsitePhoto(
                 image = campsite.image,
+                sceneKey = campsite.id,
                 contentDescription = "Photo of ${reservation.campsiteName}",
                 modifier = Modifier
                     .fillMaxWidth()

@@ -39,8 +39,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.data.DatabaseController
 import com.example.clasicampsite.model.Campsite
 import com.example.clasicampsite.model.Lottery
@@ -103,18 +103,10 @@ fun SharedLotteryScreen(
         modifier = Modifier.fillMaxSize().statusBarsPadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Button(
-            onClick = { navController.popBackStack() },
-            modifier = Modifier.testTag("backButton"),
-        ) {
-            Text("Back")
-        }
-
-        Text(
-            text = "Create Shared Lottery",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.testTag("sharedLotteryTitle"),
+        ScreenHeader(
+            title = "Create Shared Lottery",
+            onBack = { navController.popBackStack() },
+            titleTag = "sharedLotteryTitle",
         )
 
         if (isLoading) {

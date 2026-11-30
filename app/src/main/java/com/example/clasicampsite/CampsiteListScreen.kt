@@ -337,6 +337,7 @@ fun CampsiteListScreen(
                             rating = campsite.rating,
                             price = campsite.pricePerNight,
                             image = campsite.image,
+                            sceneKey = campsite.id,
                             photoHeight = 140.dp,
                             badge = if (isOpen(campsite)) "Lottery open" else null,
                             details = listOf(campsite.location, "up to ${campsite.maxOccupancy}")

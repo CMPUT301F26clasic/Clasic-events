@@ -246,6 +246,7 @@ private fun OwnerCampsiteCard(
         Box {
             CampsitePhoto(
                 image = campsite.image,
+                sceneKey = campsite.id,
                 contentDescription = "Photo of ${campsite.name}",
                 modifier = Modifier.fillMaxWidth().height(120.dp),
             )

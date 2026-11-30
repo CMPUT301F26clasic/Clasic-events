@@ -246,6 +246,7 @@ fun CampsiteDetailScreen(
                     /** the big photo, with the back and share buttons floating over it */
                     CampsitePhoto(
                         image = site.image,
+                        sceneKey = site.id,
                         contentDescription = "Photo of ${site.name}",
                         modifier = Modifier.fillMaxWidth().height(290.dp)
                     )
