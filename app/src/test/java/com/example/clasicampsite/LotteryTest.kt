@@ -2,6 +2,10 @@
  * Purpose: Unit tests for Lottery: who won, who declined, which dates are still free, and
  * drawing winners for a campsite.
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-03: "Show a lottery winner the dates they can reserve"
+ *   (AI_Usage.md Claude #8)
  */
 package com.example.clasicampsite
 

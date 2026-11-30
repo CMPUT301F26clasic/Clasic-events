@@ -5,16 +5,22 @@
  * deletes the emulator's saved profile, so its admin setting is remembered and put back after every
  * test. Picking a photo opens Android's own
  * picker, which these tests can't control, so that is tested by hand.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-29: Profile and admin screen redesign (AI_Usage.md Claude #30)
  */
 package com.example.clasicampsite
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -68,6 +74,16 @@ class ProfileScreenTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    /**
+     * Scrolls to the button with [tag] and taps it. The raised scan button in the bottom bar
+     * covers the bottom of the screen, so a normal tap there would open the QR scanner instead.
+     *
+     * @param tag test tag of the button
+     */
+    private fun tapNearBottom(tag: String) {
+        composeRule.onNodeWithTag(tag).performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
     }
 
     /** Opens Profile from the Home screen and waits for it to load. */
@@ -144,7 +160,10 @@ class ProfileScreenTest {
     @Test
     fun policyButtonOpensPolicy() {
         openProfile()
-        composeRule.onNodeWithTag("policyButton").performScrollTo().performClick()
+        tapNearBottom("policyButton")
+        composeRule.waitUntil(10_000) {
+            composeRule.onAllNodesWithTag("policyTitle").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("policyTitle").assertIsDisplayed()
     }
 
@@ -152,7 +171,8 @@ class ProfileScreenTest {
     @Test
     fun deleteAsksFirstThenGoesHome() {
         openProfile()
-        composeRule.onNodeWithTag("deleteButton").performScrollTo().performClick()
+        tapNearBottom("deleteButton")
+        waitForText("Delete profile?")
         composeRule.onNodeWithText("Delete profile?").assertIsDisplayed()
         composeRule.onNodeWithTag("confirmDeleteButton").performClick()
         waitForText("Campsite escape")

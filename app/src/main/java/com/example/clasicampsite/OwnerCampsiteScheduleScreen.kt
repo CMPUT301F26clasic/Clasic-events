@@ -6,6 +6,13 @@
  * a month calendar of booked nights, filter chips, a card per guest with their initials, Message
  * (US 02.12.01) and Reject buttons, and a bottom sheet asking for the reason before rejecting.
  * Outstanding issues: Rejected reservations are listed under the Cancelled filter.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: "Let an owner reject a reservation with a reason" (AI_Usage.md
+ *   Claude #19)
+ * - Gemini (Google), 2026-11-30: "I want to add notifications when campsite is won or lost (#5),
+ *   owner booked dates (#25), and owner past/active/cancelled reservations (#26)" (AI_Usage.md
+ *   Gemini)
  */
 package com.example.clasicampsite
 
@@ -63,7 +70,9 @@ import com.example.clasicampsite.ui.components.PillTone
 import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.ui.components.StatusPill
 import com.example.clasicampsite.ui.theme.CampsiteTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -101,7 +110,8 @@ fun OwnerCampsiteScheduleScreen(
     campsiteId: String,
     dbController: DatabaseController = remember { DatabaseController() },
 ) {
-    val scope = rememberCoroutineScope()
+    /** Dispatchers.Main keeps screen updates on the main thread; in tests they could otherwise run on Firestore's thread and crash */
+    val scope = rememberCoroutineScope { Dispatchers.Main }
     val context = LocalContext.current
     val ownerId = remember { AdminAccess.deviceId(context) }
 
@@ -124,24 +134,27 @@ fun OwnerCampsiteScheduleScreen(
     val todayStr = remember { LocalDate.now().toString() }
 
     LaunchedEffect(campsiteId) {
-        try {
-            isLoading = true
-            errorMessage = null
+        /** run on the main thread: in tests this could otherwise carry on on Firestore's thread and crash the screen */
+        withContext(Dispatchers.Main) {
+            try {
+                isLoading = true
+                errorMessage = null
 
-            val campsite = dbController.getCampsite(campsiteId)
-            campsiteName = campsite?.name ?: "Campsite"
+                val campsite = dbController.getCampsite(campsiteId)
+                campsiteName = campsite?.name ?: "Campsite"
 
-            val loaded = dbController.getReservationsForCampsite(campsiteId)
-            reservations = loaded
-            bookedDates = upcomingBookedDates(loaded, todayStr)
-            /** names are extras, so a guest that fails to load just shows as "Guest" */
-            guestNames = loaded.map { it.userId }.distinct().associateWith { id ->
-                runCatching { dbController.getUser(id).name }.getOrNull().orEmpty()
+                val loaded = dbController.getReservationsForCampsite(campsiteId)
+                reservations = loaded
+                bookedDates = upcomingBookedDates(loaded, todayStr)
+                /** names are extras, so a guest that fails to load just shows as "Guest" */
+                guestNames = loaded.map { it.userId }.distinct().associateWith { id ->
+                    runCatching { dbController.getUser(id).name }.getOrNull().orEmpty()
+                }
+            } catch (e: Exception) {
+                errorMessage = "Failed to load schedule: ${e.localizedMessage}"
+            } finally {
+                isLoading = false
             }
-        } catch (e: Exception) {
-            errorMessage = "Failed to load schedule: ${e.localizedMessage}"
-        } finally {
-            isLoading = false
         }
     }
 

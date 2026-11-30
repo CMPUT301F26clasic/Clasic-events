@@ -10,7 +10,19 @@
  * Notify Waitlist (US 02.10.01).
  * Outstanding issues: The automatic draw waits until someone opens the campsite. Registration
  * dates are picked on a calendar popup, but can't be cleared once saved.
- * Restyled into cards to match the app's design with help from Claude (Anthropic), 2026-11-30
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - ChatGPT (OpenAI), 2026-11-06: "Provide a layout for my lotterymanagementscreen"
+ *   (AI_Usage.md ChatGPT #5)
+ * - ChatGPT (OpenAI), 2026-11-28: Asked ChatGPT to help owners update their campsite lottery
+ *   listing and optionally set a maximum waitlist capacity, including help with tests (AI_Usage.md
+ *   ChatGPT #2)
+ * - Claude (Anthropic), 2026-11-29: "Fix the failing instrumented tests" (AI_Usage.md Claude #27)
+ * - Claude (Anthropic), 2026-11-30: Manage Lottery redesign (AI_Usage.md Claude #34)
+ * - Claude (Anthropic), 2026-11-30: Alerts: Mark all read and Decline (AI_Usage.md Claude #35)
+ * - Gemini (Google), 2026-11-30: "I want to add notifications when campsite is won or lost (#5),
+ *   owner booked dates (#25), and owner past/active/cancelled reservations (#26)" (AI_Usage.md
+ *   Gemini)
  */
 package com.example.clasicampsite
 
@@ -82,9 +94,6 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /**
- * The following ui and function layouts are from, ChatGPT "Provide a layout for my lotterymanagementscreen", 2026-11-06
- *
- *
  * Screen where a campsite owner manages lottery winner count, draws winners and notifies entrants.
  *
  * @param navController used to go back

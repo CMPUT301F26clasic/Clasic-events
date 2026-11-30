@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
+    // Dokka turns our KDoc comments into an HTML website (Lab 6)
+    id("org.jetbrains.dokka") version "2.3.0"
 }
 
 android {
@@ -33,6 +35,15 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+}
+
+// Run: gradlew :app:dokkaGeneratePublicationHtml
+// The HTML docs go straight into docs/dokka so they can be committed for the TA.
+dokka {
+    moduleName.set("clasiCampsite")
+    dokkaPublications.html {
+        outputDirectory.set(rootProject.layout.projectDirectory.dir("docs/dokka"))
     }
 }
 

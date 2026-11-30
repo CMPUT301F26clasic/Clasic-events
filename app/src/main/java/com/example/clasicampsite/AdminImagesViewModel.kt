@@ -2,6 +2,9 @@
  * Purpose: Holds the admin's list of uploaded images, both profile pictures and campsite promo
  * images, and removes ones that break the app policy (US 03.06.01, US 03.03.01).
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-26: Removing owners and admin images (AI_Usage.md Claude #18)
  */
 package com.example.clasicampsite
 

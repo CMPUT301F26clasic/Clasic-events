@@ -2,7 +2,8 @@
 <!--
   Purpose: Cartoon campsite scene shown when a campsite has no uploaded photo. Alpine meadow: blue sky, clouds and snowy peaks over a green meadow with a small tent.
   Outstanding issues: None known.
-  Parts of this file were made with help from Claude (Anthropic), 2026-11-29
+  AI use (prompts and outputs are listed in AI_Usage.md):
+  - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"

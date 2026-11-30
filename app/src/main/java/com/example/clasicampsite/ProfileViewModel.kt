@@ -3,6 +3,11 @@
  * this device, saves their details, notification and color blind settings and deletes their profile
  * Also counts how many trips the user has booked, for the header.
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-25: Admin roles and View as (AI_Usage.md Claude #17)
+ * - Claude (Anthropic), 2026-11-27: Colour blind mode (WOW factor) (AI_Usage.md Claude #23)
+ * - Claude (Anthropic), 2026-11-29: Profile and admin screen redesign (AI_Usage.md Claude #30)
  */
 package com.example.clasicampsite
 
@@ -103,6 +108,22 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
                 message = "Profile saved"
             } catch (e: Exception) {
                 message = "Couldn't save your profile"
+            }
+        }
+    }
+
+    /**
+     * Switches the color blind mode right away and saves it, so it stays picked after leaving Profile.
+     *
+     * @param mode the mode to use: "regular", "protanopia", "deuteranopia" or "tritanopia"
+     */
+    fun setColorMode(mode: String) {
+        ColorBlindMode.mode = mode
+        viewModelScope.launch {
+            try {
+                database.saveColorMode(deviceId, mode)
+            } catch (e: Exception) {
+                message = "Couldn't save color blind mode"
             }
         }
     }

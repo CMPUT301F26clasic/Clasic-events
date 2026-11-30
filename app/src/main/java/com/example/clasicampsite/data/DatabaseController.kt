@@ -6,6 +6,25 @@
  *
  * Supports updating campsite lottery listings and managing optional lottery capacity
  * (US 02.04.06, US 02.04.07).
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic): "Here's the code I have, why am I unable to see the alerts" (AI_Usage.md
+ *   Claude #1)
+ * - Claude (Anthropic), 2026-11-03: "Show a lottery winner the dates they can reserve"
+ *   (AI_Usage.md Claude #8)
+ * - Claude (Anthropic), 2026-11-24: "Let a user cancel a reservation" (AI_Usage.md Claude #13)
+ * - Claude (Anthropic), 2026-11-24: Campsite photo and map location (AI_Usage.md Claude #15)
+ * - Claude (Anthropic), 2026-11-26: Removing owners and admin images (AI_Usage.md Claude #18)
+ * - Claude (Anthropic), 2026-11-27: "Let an owner reject a reservation with a reason" (AI_Usage.md
+ *   Claude #19)
+ * - Claude (Anthropic), 2026-11-27: Owner notifies the waitlist (AI_Usage.md Claude #22)
+ * - ChatGPT (OpenAI), 2026-11-28: Asked ChatGPT to help owners update their campsite lottery
+ *   listing and optionally set a maximum waitlist capacity, including help with tests (AI_Usage.md
+ *   ChatGPT #2)
+ * - Claude (Anthropic), 2026-11-30: Alerts: Mark all read and Decline (AI_Usage.md Claude #35)
+ * - Gemini (Google), 2026-11-30: "I want to add notifications when campsite is won or lost (#5),
+ *   owner booked dates (#25), and owner past/active/cancelled reservations (#26)" (AI_Usage.md
+ *   Gemini)
  */
 package com.example.clasicampsite.data
 
@@ -119,6 +138,16 @@ class DatabaseController {
     /** Saves [user], replacing what was saved before */
     suspend fun saveUser(user: User) {
         users.document(user.id).set(user).await()
+    }
+
+    /**
+     * Saves just the color blind [mode] for [userId], keeping the rest of their profile.
+     *
+     * @param userId the user's device ID
+     * @param mode "regular", "protanopia", "deuteranopia" or "tritanopia"
+     */
+    suspend fun saveColorMode(userId: String, mode: String) {
+        users.document(userId).set(mapOf("colorMode" to mode), SetOptions.merge()).await()
     }
 
     /** Deletes the user saved under [deviceId] and removes them from any campsite waitlists */

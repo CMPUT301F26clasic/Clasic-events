@@ -2,6 +2,12 @@
  * Purpose: Represents a campsite and stores the information needed to display and manage it,
  * including its lottery details and optional waitlist capacity (US 02.04.06, US 02.04.07).
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-24: Campsite photo and map location (AI_Usage.md Claude #15)
+ * - ChatGPT (OpenAI), 2026-11-28: Asked ChatGPT to help owners update their campsite lottery
+ *   listing and optionally set a maximum waitlist capacity, including help with tests (AI_Usage.md
+ *   ChatGPT #2)
  */
 package com.example.clasicampsite.model
 

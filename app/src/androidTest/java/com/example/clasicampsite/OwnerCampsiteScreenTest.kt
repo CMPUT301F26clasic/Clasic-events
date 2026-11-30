@@ -7,7 +7,10 @@
  * deletes this phone's campsites named in TEST_NAMES before and after
  * it runs, so don't use those names for real campsites. Picking a photo
  * isn't tested, because Android's photo picker is outside the app.
- * Parts of this file were written with help from Claude (Anthropic), 2026-11-03, updated 2026-11-24
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-03: help writing parts of these tests (AI_Usage.md Claude #38)
+ * - Claude (Anthropic), 2026-11-24: Campsite photo and map location (AI_Usage.md Claude #15)
  */
 package com.example.clasicampsite
 
@@ -211,7 +214,11 @@ class OwnerCampsiteScreenTest {
         composeRule.onNodeWithTag("editCampsiteButton").performScrollTo().performClick()
         type("campsitePriceField", "55")
         composeRule.onNodeWithTag("saveCampsiteButton").performScrollTo().performClick()
-        waitForText("Campsite updated")
+        /** Saving waits for Firestore, so give it longer, then check the message it shows. */
+        composeRule.waitUntil(20_000) {
+            composeRule.onAllNodesWithTag("campsiteFormMessage").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("campsiteFormMessage").assertTextEquals("Campsite updated")
     }
     /** US 02.01.02: a map location the owner types is saved and shown with the campsite. */
     @Test

@@ -2,6 +2,9 @@
  * Purpose: Unit tests for WaitlistNotice: checking the owner's message, the text entrants
  * see, and who gets it (US 02.10.01).
  * Outstanding issues: None known.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: Owner notifies the waitlist (AI_Usage.md Claude #22)
  */
 package com.example.clasicampsite
 

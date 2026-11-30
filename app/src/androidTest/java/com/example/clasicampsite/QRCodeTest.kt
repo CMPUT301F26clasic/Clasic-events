@@ -1,11 +1,14 @@
 /**
- * The following test layout was generated with ChatGPT,
- * "Create tests for campsite QR codes", 2026-11-28.
- *
  * Purpose: Tests that campsite QR codes generate the correct deep link and that
  * different campsite IDs produce unique QR code contents (US 02.02.01), and that a scanned
  * code is read back to the right campsite (US 01.12.01).
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - ChatGPT (OpenAI), 2026-11-28: Asked ChatGPT to help implement campsite QR codes that link to
+ *   campsite details, and to integrate the generated QR code into the app (AI_Usage.md ChatGPT #1)
+ * - Claude (Anthropic), 2026-11-29: "Add an in-app QR scanner and a lottery start date, and write
+ *   tests for reviews, messaging and logs" (AI_Usage.md Claude #25)
  */
 
 package com.example.clasicampsite

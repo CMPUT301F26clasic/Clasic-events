@@ -6,6 +6,7 @@
 package com.example.clasicampsite
 
 import android.provider.Settings
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.clasicampsite.data.DatabaseController
 import com.google.firebase.firestore.FirebaseFirestore
@@ -70,12 +72,12 @@ class AdminCampsitesScreenTest {
     }
 
     /**
-     * Wait 10s because Firestore takes time.
+     * Waits up to 20 seconds for [text] to appear, because Firestore takes time.
      *
      * @param text the text to wait for
      */
     private fun waitForText(text: String) {
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -85,12 +87,15 @@ class AdminCampsitesScreenTest {
         /** Leave Home and come back so it checks admin again, then wait for the admin button. */
         composeRule.onNodeWithTag("profileButton").performClick()
         composeRule.onNodeWithTag("backButton").performClick()
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithTag("adminCampsitesButton").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("adminCampsitesButton").performScrollTo().performClick()
+        /** The raised QR scan button can cover this button at the bottom of Home and open the scanner,
+         *  so press the button directly instead of tapping that spot on the screen. */
+        composeRule.onNodeWithTag("adminCampsitesButton").performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
         waitForText("All campsites")
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithTag("adminCampsiteList").fetchSemanticsNodes().isNotEmpty()
         }
         /** The list is lazy, so scroll to the test campsite in case there are many. */
@@ -122,7 +127,8 @@ class AdminCampsitesScreenTest {
         openAdminCampsites()
         composeRule.onNodeWithTag("backButton").performClick()
         waitForText("Campsite escape")
-        composeRule.onNodeWithText("Campsite escape").assertIsDisplayed()
+        /** Home remembers it was scrolled down to the admin buttons, so scroll back up to the title. */
+        composeRule.onNodeWithText("Campsite escape").performScrollTo().assertIsDisplayed()
     }
 
     /** US 03.04.01: tapping a campsite opens its details. May fail until getCampsite() reads dates safely. */
@@ -130,7 +136,10 @@ class AdminCampsitesScreenTest {
     fun tappingCampsiteOpensDetails() {
         openAdminCampsites()
         composeRule.onNodeWithText(testName).performClick()
-        waitForText("Campsite Details")
+        /** The details page no longer has a "Campsite Details" title, so wait for its name header. */
+        composeRule.waitUntil(20_000) {
+            composeRule.onAllNodesWithTag("campsiteDetailsTitle").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("campsiteName").assertIsDisplayed()
     }
 

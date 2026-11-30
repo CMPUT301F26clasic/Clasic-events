@@ -3,6 +3,12 @@
  * colour blind looks (protanopia, deuteranopia, tritanopia), and gives screens the few extra
  * design colours Material doesn't have, such as the star and highlight pill colours.
  * Outstanding issues: The design has no dark mode, so the app always uses the light look.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic): "Make the theme colours match with the mockups" (AI_Usage.md Claude #6)
+ * - Claude (Anthropic), 2026-11-27: Colour blind mode (WOW factor) (AI_Usage.md Claude #23)
+ * - Claude (Anthropic), 2026-11-30: "Fix unresolved references in the theme and CampsiteTheme
+ *   colours" (AI_Usage.md Claude #33)
  */
 package com.example.clasicampsite.ui.theme
 

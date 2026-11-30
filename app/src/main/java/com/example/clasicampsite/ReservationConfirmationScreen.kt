@@ -3,6 +3,10 @@
  * as a CSV file (US 01.05.02). The card shows the campsite's photo, place, the booked nights and
  * the total price, in the same style as the rest of the app.
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
+ * - Claude (Anthropic), 2026-11-30: Manage Lottery redesign (AI_Usage.md Claude #34)
  */
 package com.example.clasicampsite
 

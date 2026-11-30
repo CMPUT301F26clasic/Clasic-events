@@ -2,6 +2,10 @@
  * Purpose: Intent tests for color blind mode (WOW factor). Picking a mode from the Profile
  * dropdown changes it right away, and the mode is saved with the profile.
  * Outstanding issues: Changes this emulator's saved profile, then sets it back to regular.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: Colour blind mode (WOW factor) (AI_Usage.md Claude #23)
+ * - Claude (Anthropic), 2026-11-29: Profile and admin screen redesign (AI_Usage.md Claude #30)
  */
 package com.example.clasicampsite
 
@@ -85,7 +89,7 @@ class ColorBlindModeTest {
         ColorBlindMode.mode = "regular"
     }
 
-    /** WOW factor: Profile starts on None, and every mode can be picked from the dropdown. */
+    /** WOW factor (#76): Profile starts on None, and every mode can be picked from the dropdown. */
     @Test
     fun eachModeCanBePicked() {
         setSaved("regular")
@@ -98,7 +102,7 @@ class ColorBlindModeTest {
         }
     }
 
-    /** WOW factor: Save changes saves the mode, and it is still picked when Profile is opened again. */
+    /** WOW factor (#76): Save changes saves the mode, and it is still picked when Profile is opened again. */
     @Test
     fun modeIsSavedWithProfile() {
         setSaved("regular")
@@ -118,5 +122,23 @@ class ColorBlindModeTest {
         composeRule.onNodeWithTag("backButton").performScrollTo().performClick()
         openProfile()
         composeRule.onNodeWithTag("colorModeLabel", useUnmergedTree = true).assertTextEquals("Tritanopia (blue-blind)")
+    }
+
+    /** WOW factor (#76): a picked mode is saved right away, without pressing Save changes, and stays after leaving Profile. */
+    @Test
+    fun modeStaysAfterLeavingProfile() {
+        setSaved("regular")
+        openProfile()
+        pick("deuteranopia")
+
+        composeRule.waitUntil(10_000) {
+            runBlocking { DatabaseController().getUser(deviceId()).colorMode } == "deuteranopia"
+        }
+
+        composeRule.onNodeWithTag("backButton").performScrollTo().performClick()
+        openProfile()
+        composeRule.onNodeWithTag("colorModeLabel", useUnmergedTree = true)
+            .assertTextEquals("Deuteranopia (green-blind)")
+        assertEquals("deuteranopia", ColorBlindMode.mode)
     }
 }

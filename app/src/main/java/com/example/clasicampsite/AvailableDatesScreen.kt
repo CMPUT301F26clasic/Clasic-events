@@ -6,6 +6,17 @@
  * A winner can only book once per lottery. The nights are
  * shown on an availability calendar.
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-03: "Show a lottery winner the dates they can reserve"
+ *   (AI_Usage.md Claude #8)
+ * - Claude (Anthropic), 2026-11-06: "Let a winner of a multi-campsite lottery choose a campsite
+ *   and dates and reserve them" (AI_Usage.md Claude #9)
+ * - Claude (Anthropic), 2026-11-06: "Let a winner decline their reservation" (AI_Usage.md Claude
+ *   #10)
+ * - Claude (Anthropic), 2026-11-25: "Make entrants accept the campsite rules before reserving"
+ *   (AI_Usage.md Claude #16)
+ * - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
  */
 package com.example.clasicampsite
 
@@ -99,7 +110,8 @@ fun AvailableDatesScreen(
     val context = LocalContext.current
     val deviceId = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
     val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-    val coroutineScope = rememberCoroutineScope()
+    /** Dispatchers.Main keeps screen updates on the main thread; in tests they could otherwise run on Firestore's thread and crash */
+    val coroutineScope = rememberCoroutineScope { Dispatchers.Main }
 
     var lottery by remember { mutableStateOf<Lottery?>(null) }
     var campsiteNames by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
@@ -121,42 +133,48 @@ fun AvailableDatesScreen(
     var alreadyReserved by remember { mutableStateOf(false) }
 
     LaunchedEffect(lotteryId) {
-        try {
-            val loaded = dbController.getLottery(lotteryId)
-            if (loaded == null) {
-                errorMessage = "Lottery not found."
-            } else {
-                lottery = loaded
-                val campsites = loaded.campsiteIds.associateWith { id ->
-                    try {
-                        dbController.getCampsite(id)
-                    } catch (e: Exception) {
-                        null
+        /** run on the main thread: in tests this could otherwise carry on on Firestore's thread and crash the screen */
+        withContext(Dispatchers.Main) {
+            try {
+                val loaded = dbController.getLottery(lotteryId)
+                if (loaded == null) {
+                    errorMessage = "Lottery not found."
+                } else {
+                    lottery = loaded
+                    val campsites = loaded.campsiteIds.associateWith { id ->
+                        try {
+                            dbController.getCampsite(id)
+                        } catch (e: Exception) {
+                            null
+                        }
                     }
+                    campsiteNames = campsites.mapValues { (id, campsite) -> campsite?.name ?: id }
+                    campsitePrices = campsites.mapValues { (_, campsite) -> campsite?.pricePerNight ?: 0.0 }
+                    campsiteImages = campsites.mapValues { (_, campsite) -> campsite?.image ?: "" }
+                    campsiteRules = campsites.mapValues { (_, campsite) -> campsite?.rules ?: "" }
+                    selectedCampsiteId = loaded.campsiteIds.firstOrNull() ?: ""
+                    alreadyReserved = Reservation.hasActiveReservationFor(
+                        dbController.getReservationsForUser(deviceId), loaded.id
+                    )
                 }
-                campsiteNames = campsites.mapValues { (id, campsite) -> campsite?.name ?: id }
-                campsitePrices = campsites.mapValues { (_, campsite) -> campsite?.pricePerNight ?: 0.0 }
-                campsiteImages = campsites.mapValues { (_, campsite) -> campsite?.image ?: "" }
-                campsiteRules = campsites.mapValues { (_, campsite) -> campsite?.rules ?: "" }
-                selectedCampsiteId = loaded.campsiteIds.firstOrNull() ?: ""
-                alreadyReserved = Reservation.hasActiveReservationFor(
-                    dbController.getReservationsForUser(deviceId), loaded.id
-                )
+            } catch (e: Exception) {
+                errorMessage = "Failed to load lottery: ${e.localizedMessage}"
+            } finally {
+                isLoading = false
             }
-        } catch (e: Exception) {
-            errorMessage = "Failed to load lottery: ${e.localizedMessage}"
-        } finally {
-            isLoading = false
         }
     }
 
     LaunchedEffect(selectedCampsiteId) {
-        if (selectedCampsiteId.isNotBlank()) {
-            try {
-                bookedDates = Reservation.bookedDates(dbController.getReservationsForCampsite(selectedCampsiteId))
-            } catch (e: Exception) {
-                /** shown under the Reserve button, so the rest of the screen stays */
-                bookingMessage = "Failed to load booked dates: ${e.localizedMessage}"
+        /** run on the main thread: in tests this could otherwise carry on on Firestore's thread and crash the screen */
+        withContext(Dispatchers.Main) {
+            if (selectedCampsiteId.isNotBlank()) {
+                try {
+                    bookedDates = Reservation.bookedDates(dbController.getReservationsForCampsite(selectedCampsiteId))
+                } catch (e: Exception) {
+                    /** shown under the Reserve button, so the rest of the screen stays */
+                    bookingMessage = "Failed to load booked dates: ${e.localizedMessage}"
+                }
             }
         }
     }

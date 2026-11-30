@@ -3,6 +3,9 @@
  * Also knows how many campsites each user owns, and removing a user removes those too (US 03.07.01).
  * Outstanding issues: Removing a profile does not yet remove that user's waiting list entries or
  * reservations.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-26: Removing owners and admin images (AI_Usage.md Claude #18)
  */
 package com.example.clasicampsite
 

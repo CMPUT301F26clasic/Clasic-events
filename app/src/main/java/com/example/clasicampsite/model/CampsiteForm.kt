@@ -2,6 +2,9 @@
  * Purpose: Whatever the owner typed into the campsite form. Checks it makes sense
  * and turns it into a real Campsite (US 02.01.01 - 02.01.03).
  * Outstanding issues: Available dates can be changed but not cleared once they are saved.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-24: Campsite photo and map location (AI_Usage.md Claude #15)
  */
 package com.example.clasicampsite.model
 

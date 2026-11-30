@@ -4,6 +4,13 @@
  * (US 03.03.01).
  * Only admins can use it. Everyone else sees "Admins only" (US 03.11.01).
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-26: Removing owners and admin images (AI_Usage.md Claude #18)
+ * - Claude (Anthropic), 2026-11-29: "Finish the remaining user stories: admin
+ *   ratings/reviews/photos, shared lotteries with other owners, campsite rules, map and calendar"
+ *   (AI_Usage.md Claude #26)
+ * - Claude (Anthropic), 2026-11-29: Profile and admin screen redesign (AI_Usage.md Claude #30)
  */
 package com.example.clasicampsite
 

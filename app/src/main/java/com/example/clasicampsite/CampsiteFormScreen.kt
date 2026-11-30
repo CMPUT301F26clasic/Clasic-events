@@ -5,7 +5,12 @@
  * winners, and the campsite's own rules and cancellation policy (US 02.11.01).
  * Outstanding issues: None known.
  * The photo picker code is based on ProfileScreen.kt.
- * Grouped into cards to match the app's design with help from Claude (Anthropic), 2026-11-30
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-24: Campsite photo and map location (AI_Usage.md Claude #15)
+ * - Claude (Anthropic), 2026-11-27: Owner notifies the waitlist (AI_Usage.md Claude #22)
+ * - Claude (Anthropic), 2026-11-30: grouped into cards to match the app's design
+ *   (AI_Usage.md Claude #36)
  */
 package com.example.clasicampsite
 
@@ -306,6 +311,7 @@ fun CampsiteFormScreen(navController: NavController, campsiteId: String = "") {
  * @param tag test tag for the field
  * @param keyboardType which keyboard to show
  * @param singleLine false for the description, which can wrap
+ * @param modifier size and spacing for the field, full width by default
  * @param onValueChange called with the new text when the owner types
  */
 @Composable

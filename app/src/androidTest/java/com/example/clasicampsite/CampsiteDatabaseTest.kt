@@ -1,10 +1,11 @@
 /**
- * The following tests are from, ChatGPT, "Write me test cases for campsites in my database", 2026-11-06
- */
-/**
  * Purpose: Tests campsite registration and storage in Firestore (US 02.01.01).
  * Outstanding issues: Uses the real Firestore database, so it needs internet
  * and Firestore rules that allow reads and writes.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - ChatGPT (OpenAI), 2026-11-06: "Write me test cases for campsites in my database"
+ *   (AI_Usage.md ChatGPT #3)
  */
 
 package com.example.clasicampsite

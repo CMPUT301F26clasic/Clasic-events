@@ -2,6 +2,10 @@
  * Purpose: Unit tests for a campsite lottery's registration period: the first day to join
  * (US 02.04.03) and the last day to join (US 02.05.01).
  * Outstanding issues: None known.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-29: "Add an in-app QR scanner and a lottery start date, and write
+ *   tests for reviews, messaging and logs" (AI_Usage.md Claude #25)
  */
 package com.example.clasicampsite
 

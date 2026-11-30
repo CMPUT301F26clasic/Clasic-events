@@ -2,7 +2,10 @@
  * Purpose: Unit tests for SentNotice: grouping single notifications into sends, and the
  * text shown on the Sent Notifications screen (US 02.10.02).
  * Outstanding issues: None known.
- * Parts of this file were written with help from Claude (Anthropic), 2026-11-27
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: "Let an owner see the notifications they have sent"
+ *   (AI_Usage.md Claude #20)
  */
 package com.example.clasicampsite
 

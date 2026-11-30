@@ -104,12 +104,12 @@ class AdminReviewsScreenTest {
     }
 
     /**
-     * Waits up to 10 seconds for [text] to appear, because Firestore takes time.
+     * Waits up to 20 seconds for [text] to appear, because Firestore takes time.
      *
      * @param text the text to wait for
      */
     private fun waitForText(text: String) {
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -118,15 +118,23 @@ class AdminReviewsScreenTest {
     private fun openAdminReviews() {
         composeRule.onNodeWithTag("profileButton").performClick()
         composeRule.onNodeWithTag("backButton").performClick()
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithTag("adminReviewsButton").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("adminReviewsButton").performScrollTo().performClick()
         waitForText("All campsite reviews")
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithTag("adminReviewList").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("adminReviewList").performScrollToNode(hasText(testCampsiteName))
+        /** The reviews load in after the list appears, so keep trying to scroll to the test campsite. */
+        composeRule.waitUntil(20_000) {
+            try {
+                composeRule.onNodeWithTag("adminReviewList").performScrollToNode(hasText(testCampsiteName))
+                true
+            } catch (e: AssertionError) {
+                false
+            }
+        }
     }
 
     /** US 03.09.01: admin sees star ratings in the moderation list. */

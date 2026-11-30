@@ -3,6 +3,10 @@
  * promotional QR code and go straight to its details (US 01.12.01).
  * Outstanding issues: Needs Google Play services. The first scan can fail while the phone
  * downloads the scanner screen; trying again a moment later works.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-29: "Add an in-app QR scanner and a lottery start date, and write
+ *   tests for reviews, messaging and logs" (AI_Usage.md Claude #25)
  */
 package com.example.clasicampsite
 

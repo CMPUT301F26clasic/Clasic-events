@@ -3,6 +3,10 @@
  * document has admin = true, which is set by hand in Firebase. Also holds the message shown to
  * non-admins who reach an admin screen. An admin can choose to view the app as a regular user.
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-25: Admin roles and View as (AI_Usage.md Claude #17)
+ * - Claude (Anthropic), 2026-11-29: Profile and admin screen redesign (AI_Usage.md Claude #30)
  */
 package com.example.clasicampsite
 

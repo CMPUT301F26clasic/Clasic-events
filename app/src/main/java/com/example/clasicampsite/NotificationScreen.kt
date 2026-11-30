@@ -6,7 +6,13 @@
  * pick dates or decline the spot (US 01.04.01, US 01.04.03). Unread alerts say NEW until the user
  * taps Mark all read.
  * Outstanding issues: Alerts sent before read/unread was added show as NEW until marked read.
- * Mark all read and Decline were added with help from Claude (Anthropic), 2026-11-30
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: Owner notifies the waitlist (AI_Usage.md Claude #22)
+ * - Claude (Anthropic), 2026-11-30: Alerts: Mark all read and Decline (AI_Usage.md Claude #35)
+ * - Gemini (Google), 2026-11-30: "I want to add notifications when campsite is won or lost (#5),
+ *   owner booked dates (#25), and owner past/active/cancelled reservations (#26)" (AI_Usage.md
+ *   Gemini)
  */
 package com.example.clasicampsite
 

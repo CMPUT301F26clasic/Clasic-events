@@ -4,7 +4,9 @@
  * Outstanding issues: Uses the real Firestore database, so it needs internet. Before and
  * after each test it deletes this phone's campsite named CAMPSITE_NAME
  * and the notifications sent to the two test entrants.
- * Parts of this file were written with help from Claude (Anthropic), 2026-11-27
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: help writing parts of these tests (AI_Usage.md Claude #20)
  */
 package com.example.clasicampsite
 
@@ -97,12 +99,12 @@ class SentNotificationsScreenTest {
     }
 
     /**
-     * Waits up to 10 seconds for [text] to appear, because Firestore takes a moment.
+     * Waits up to 20 seconds for [text] to appear, because Firestore takes a moment.
      *
      * @param text the text to wait for
      */
     private fun waitForText(text: String) {
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -166,7 +168,8 @@ class SentNotificationsScreenTest {
         waitForText("1 entrant on the waitlist")
 
         composeRule.onNodeWithTag("waitlistMessageField").performTextInput(NEW_MESSAGE)
-        composeRule.onNodeWithTag("sendWaitlistNotificationButton").performClick()
+        /** The keyboard is open after typing, so scroll the send button onto the screen first. */
+        composeRule.onNodeWithTag("sendWaitlistNotificationButton").performScrollTo().performClick()
         waitForText("Sent to 1 entrant")
 
         composeRule.onNodeWithTag("viewSentNotificationsButton").performScrollTo().performClick()

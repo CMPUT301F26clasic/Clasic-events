@@ -3,6 +3,10 @@
  * screen (#4).
  * Outstanding issues: Uses the real Firestore database, so it needs internet. It saves one test
  * campsite before each test and removes it (and this device's lottery entry) afterwards.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-06: "Write UI tests for joining a lottery and fix the admin
+ *   profile tests" (AI_Usage.md Claude #11)
  */
 package com.example.clasicampsite
 

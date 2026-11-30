@@ -5,6 +5,12 @@
  * campsites, hosting shortcuts (My Campsites, Register a campsite), admin moderation shortcuts
  * for admins, and the main bottom bar with the raised QR scan button (US 01.12.01).
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-25: Admin roles and View as (AI_Usage.md Claude #17)
+ * - Claude (Anthropic), 2026-11-26: Removing owners and admin images (AI_Usage.md Claude #18)
+ * - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
+ * - Claude (Anthropic), 2026-11-30: Alerts: Mark all read and Decline (AI_Usage.md Claude #35)
  */
 package com.example.clasicampsite
 

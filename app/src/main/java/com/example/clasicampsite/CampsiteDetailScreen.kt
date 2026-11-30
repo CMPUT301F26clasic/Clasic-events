@@ -6,6 +6,11 @@
  * owner (US 01.14.01), and the owner sees Manage Lottery and the campsite QR code (US 02.02.01).
  * Opening a campsite whose lottery deadline has passed draws its winners (US 02.05.01).
  * Outstanding issues: The automatic draw only happens when someone opens the campsite.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - ChatGPT (OpenAI), 2026-11-28: Asked ChatGPT to help implement campsite QR codes that link to
+ *   campsite details, and to integrate the generated QR code into the app (AI_Usage.md ChatGPT #1)
+ * - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
  */
 package com.example.clasicampsite
 

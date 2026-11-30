@@ -4,13 +4,16 @@
  * Admins are marked with admin = true, set by hand in Firebase (US 03.11.01). Everyone can use
  * entrant and owner features.
  * Outstanding issues: Firestore rules don't yet stop users from setting admin on themselves.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-25: Admin roles and View as (AI_Usage.md Claude #17)
+ * - Claude (Anthropic), 2026-11-27: Colour blind mode (WOW factor) (AI_Usage.md Claude #23)
  */
 package com.example.clasicampsite.model
 
 import com.google.firebase.firestore.IgnoreExtraProperties
 
 /** The shape of a valid email: text@text.text, with one @ and no spaces. */
-/** made by claude */
 private val EMAIL_FORMAT = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 
 /**

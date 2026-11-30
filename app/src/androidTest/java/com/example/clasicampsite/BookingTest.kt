@@ -5,6 +5,14 @@
  * (US 01.05.01, US 01.05.02).
  * Outstanding issues: Uses the real Firestore database, so it needs internet. It saves a test
  * lottery and deletes its test reservations before each test.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-06: "Let a winner of a multi-campsite lottery choose a campsite
+ *   and dates and reserve them" (AI_Usage.md Claude #9)
+ * - Claude (Anthropic), 2026-11-06: "Let a winner decline their reservation" (AI_Usage.md Claude
+ *   #10)
+ * - Claude (Anthropic), 2026-11-25: "Make entrants accept the campsite rules before reserving"
+ *   (AI_Usage.md Claude #16)
  */
 package com.example.clasicampsite
 

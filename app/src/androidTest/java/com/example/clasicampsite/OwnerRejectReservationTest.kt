@@ -5,6 +5,10 @@
  * Outstanding issues: Uses the real Firestore database, so it needs internet. It saves a test
  * campsite and one test reservation before each test and deletes them, and the test
  * notification, afterwards.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: "Let an owner reject a reservation with a reason" (AI_Usage.md
+ *   Claude #19)
  */
 package com.example.clasicampsite
 

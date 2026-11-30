@@ -3,6 +3,9 @@
  * emulator an admin first, since only admins see the admin buttons (US 03.11.01).
  * Outstanding issues: Saves a test user with a profile picture and a test campsite with a promo
  * photo first, and deletes them after. Uses the real Firestore database, so it needs internet.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-26: Removing owners and admin images (AI_Usage.md Claude #18)
  */
 package com.example.clasicampsite
 
@@ -84,12 +87,12 @@ class AdminImagesScreenTest {
     }
 
     /**
-     * Waits up to 10 seconds for [text] to appear, because Firestore takes time.
+     * Waits up to 20 seconds for [text] to appear, because Firestore takes time.
      *
      * @param text the text to wait for
      */
     private fun waitForText(text: String) {
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -99,11 +102,11 @@ class AdminImagesScreenTest {
         /** Leave Home and come back so it checks admin again */
         composeRule.onNodeWithTag("profileButton").performClick()
         composeRule.onNodeWithTag("backButton").performClick()
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithTag("adminImagesButton").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("adminImagesButton").performScrollTo().performClick()
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithTag("imageList").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("imageList").performScrollToNode(hasText("Uploaded by: $testName"))
@@ -121,7 +124,10 @@ class AdminImagesScreenTest {
     @Test
     fun removeImageAsksFirstThenRemovesIt() {
         openAdminImages()
+        /** The remove button is below the picture, so scroll it onto the screen before tapping. */
+        composeRule.onNodeWithTag("imageList").performScrollToNode(hasTestTag("removeImageButton_$testId"))
         composeRule.onNodeWithTag("removeImageButton_$testId").performClick()
+        waitForText("Remove image?")
         composeRule.onNodeWithText("Remove image?").assertIsDisplayed()
         composeRule.onNodeWithTag("confirmRemoveImageButton").performClick()
         waitForText("Image removed")

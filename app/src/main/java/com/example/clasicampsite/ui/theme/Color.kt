@@ -3,6 +3,10 @@
  * pink background, plus the colour blind safe sets for protanopia, deuteranopia and tritanopia
  * (colour blind mode).
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-30: "Fix unresolved references in the theme and CampsiteTheme
+ *   colours" (AI_Usage.md Claude #33)
  */
 package com.example.clasicampsite.ui.theme
 

@@ -3,6 +3,11 @@
  * in a shared lottery (#69).
  * Covers an owner's own campsites (US 02.04.02) and other owners' campsites (US 02.04.08).
  * Outstanding issues: Uses the real Firestore database, so it needs internet.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-29: "Finish the remaining user stories: admin
+ *   ratings/reviews/photos, shared lotteries with other owners, campsite rules, map and calendar"
+ *   (AI_Usage.md Claude #26)
  */
 package com.example.clasicampsite
 

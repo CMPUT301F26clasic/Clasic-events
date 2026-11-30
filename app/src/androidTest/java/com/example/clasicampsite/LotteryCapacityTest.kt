@@ -1,8 +1,5 @@
 
 /*
- * The following test layout was generated with ChatGPT,
- * "Create tests for lottery capacity", 2026-11-28.
- *
  * Purpose: Intent tests for updating a campsite lottery listing and its optional waitlist capacity.
  * User stories:
  * US 02.04.06 As a campsite owner, I want to update my campsite lottery listing.
@@ -10,12 +7,18 @@
  *
  * Outstanding issues: Uses the real Firestore database, so it needs internet and Firestore
  * rules that allow the required reads and writes.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - ChatGPT (OpenAI), 2026-11-28: Asked ChatGPT to help owners update their campsite lottery
+ *   listing and optionally set a maximum waitlist capacity, including help with tests (AI_Usage.md
+ *   ChatGPT #2)
  */
 
 package com.example.clasicampsite
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -106,6 +109,10 @@ class LotteryCapacityTest {
 
         waitForText("Manage Lottery")
         waitForText("Capacity Test Campsite")
+        /** The title shows while it is still loading, so also wait for the settings to appear. */
+        composeRule.waitUntil(15_000) {
+            composeRule.onAllNodesWithTag("lotteryCapacityField").fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     /**

@@ -5,6 +5,9 @@
  * Only admins can use it; everyone else sees "Admins only" (US 03.11.01). Campsites use the
  * same photo cards as the Browse screen.
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
  */
 package com.example.clasicampsite
 

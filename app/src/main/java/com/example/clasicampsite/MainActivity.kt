@@ -2,6 +2,9 @@
  * Purpose: The app's only activity. Loads the saved colour blind setting and shows the app
  * inside the theme.
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: Colour blind mode (WOW factor) (AI_Usage.md Claude #23)
  */
 package com.example.clasicampsite
 

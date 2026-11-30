@@ -4,7 +4,11 @@
  * section titles, white info cards, filter chips, initials badges, the bottom price bar and the
  * main bottom navigation bar with its raised QR scan button.
  * Outstanding issues: None.
- * The cartoon campsite scenes in CampsitePhoto were added with help from Claude (Anthropic), 2026-11-29
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-28: "Fix the leftover merge errors and add the Campsite UI theme"
+ *   (AI_Usage.md Claude #24)
+ * - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
  */
 package com.example.clasicampsite.ui.components
 

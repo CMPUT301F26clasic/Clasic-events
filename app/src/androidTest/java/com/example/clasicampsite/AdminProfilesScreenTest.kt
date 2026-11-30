@@ -3,6 +3,12 @@
  * The tests make this emulator an admin first, since only admins see the admin buttons (US 03.11.01).
  * Outstanding issues: The remove test deletes this emulator's profile, so it is made an admin again
  * after every test.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-06: "Write UI tests for joining a lottery and fix the admin
+ *   profile tests" (AI_Usage.md Claude #11)
+ * - Claude (Anthropic), 2026-11-26: Removing owners and admin images (AI_Usage.md Claude #18)
+ * - Claude (Anthropic), 2026-11-29: Profile and admin screen redesign (AI_Usage.md Claude #30)
  */
 package com.example.clasicampsite
 

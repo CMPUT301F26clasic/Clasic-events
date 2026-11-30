@@ -1,12 +1,15 @@
 /**
- * The following implementation was generated with ChatGPT,
- * "Implement QR code generation for campsite details", 2026-11-28.
- *
  * Purpose: Generates a QR code containing a deep link to a campsite's details page,
  * allowing users to scan the code and open the campsite in ClasiCampsite
  * (US 02.02.01), and reads the campsite ID back out of a scanned code (US 01.12.01).
  * Outstanding issues: The app must be installed and able to handle the campsite
  * deep link for the QR code to open the details page directly.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - ChatGPT (OpenAI), 2026-11-28: Asked ChatGPT to help implement campsite QR codes that link to
+ *   campsite details, and to integrate the generated QR code into the app (AI_Usage.md ChatGPT #1)
+ * - Claude (Anthropic), 2026-11-29: "Add an in-app QR scanner and a lottery start date, and write
+ *   tests for reviews, messaging and logs" (AI_Usage.md Claude #25)
  */
 package com.example.clasicampsite
 
