@@ -63,7 +63,9 @@ import com.example.clasicampsite.ui.components.PillTone
 import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.ui.components.StatusPill
 import com.example.clasicampsite.ui.theme.CampsiteTheme
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -101,7 +103,8 @@ fun OwnerCampsiteScheduleScreen(
     campsiteId: String,
     dbController: DatabaseController = remember { DatabaseController() },
 ) {
-    val scope = rememberCoroutineScope()
+    /** Dispatchers.Main keeps screen updates on the main thread; in tests they could otherwise run on Firestore's thread and crash */
+    val scope = rememberCoroutineScope { Dispatchers.Main }
     val context = LocalContext.current
     val ownerId = remember { AdminAccess.deviceId(context) }
 
@@ -124,24 +127,27 @@ fun OwnerCampsiteScheduleScreen(
     val todayStr = remember { LocalDate.now().toString() }
 
     LaunchedEffect(campsiteId) {
-        try {
-            isLoading = true
-            errorMessage = null
+        /** run on the main thread: in tests this could otherwise carry on on Firestore's thread and crash the screen */
+        withContext(Dispatchers.Main) {
+            try {
+                isLoading = true
+                errorMessage = null
 
-            val campsite = dbController.getCampsite(campsiteId)
-            campsiteName = campsite?.name ?: "Campsite"
+                val campsite = dbController.getCampsite(campsiteId)
+                campsiteName = campsite?.name ?: "Campsite"
 
-            val loaded = dbController.getReservationsForCampsite(campsiteId)
-            reservations = loaded
-            bookedDates = upcomingBookedDates(loaded, todayStr)
-            /** names are extras, so a guest that fails to load just shows as "Guest" */
-            guestNames = loaded.map { it.userId }.distinct().associateWith { id ->
-                runCatching { dbController.getUser(id).name }.getOrNull().orEmpty()
+                val loaded = dbController.getReservationsForCampsite(campsiteId)
+                reservations = loaded
+                bookedDates = upcomingBookedDates(loaded, todayStr)
+                /** names are extras, so a guest that fails to load just shows as "Guest" */
+                guestNames = loaded.map { it.userId }.distinct().associateWith { id ->
+                    runCatching { dbController.getUser(id).name }.getOrNull().orEmpty()
+                }
+            } catch (e: Exception) {
+                errorMessage = "Failed to load schedule: ${e.localizedMessage}"
+            } finally {
+                isLoading = false
             }
-        } catch (e: Exception) {
-            errorMessage = "Failed to load schedule: ${e.localizedMessage}"
-        } finally {
-            isLoading = false
         }
     }
 
