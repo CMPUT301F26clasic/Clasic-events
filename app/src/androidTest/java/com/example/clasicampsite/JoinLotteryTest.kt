@@ -89,7 +89,7 @@ class JoinLotteryTest {
         composeRule.onNodeWithTag("leaveLotteryButton").assertDoesNotExist()
     }
 
-    /** US 01.01.06: tapping Join saves this device in the lottery, and the button changes to Leave. */
+    /** US 01.01.06, US 01.02.01: tapping Join saves this device in the lottery, and the button changes to Leave. */
     @Test
     fun joiningAddsYouToTheLottery() {
         openDetails()
@@ -101,7 +101,7 @@ class JoinLotteryTest {
         assertTrue(runBlocking { db.isUserInLottery(testId, deviceId) })
     }
 
-    /** US 01.01.06: someone already in the lottery sees Leave; tapping it takes them out again. */
+    /** US 01.01.06, US 01.02.02: someone already in the lottery sees Leave; tapping it takes them out again. */
     @Test
     fun leavingTakesYouOutOfTheLottery() {
         runBlocking { db.joinLottery(testId, deviceId) }
@@ -114,7 +114,7 @@ class JoinLotteryTest {
         assertFalse(runBlocking { db.isUserInLottery(testId, deviceId) })
     }
 
-    /** Owners cannot join their own campsite's lottery. */
+    /** US 01.01.06: owners cannot join their own campsite's lottery. */
     @Test
     fun ownerCannotJoinOwnLottery() {
         runBlocking {
@@ -126,7 +126,7 @@ class JoinLotteryTest {
         composeRule.onNodeWithTag("joinLotteryButton").assertDoesNotExist()
     }
 
-    /** Once winners are drawn, Join Lottery is closed. */
+    /** US 01.01.06, US 02.05.01: once winners are drawn, Join Lottery is closed. */
     @Test
     fun cannotJoinAfterLotteryIsDrawn() {
         runBlocking {

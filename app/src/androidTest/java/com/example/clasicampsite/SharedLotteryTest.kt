@@ -1,16 +1,19 @@
 /**
  * Purpose: Intent and database tests for listing multiple campsites together
  * in a shared lottery (#69).
+ * Covers an owner's own campsites (US 02.04.02) and other owners' campsites (US 02.04.08).
  * Outstanding issues: Uses the real Firestore database, so it needs internet.
  */
 package com.example.clasicampsite
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -29,7 +32,7 @@ import org.junit.runner.RunWith
 import java.time.LocalDate
 import java.util.UUID
 
-/** Tests creating a shared lottery across multiple campsites owned by the same user. */
+/** Tests creating shared lotteries with your own campsites and other owners' campsites. */
 @RunWith(AndroidJUnit4::class)
 class SharedLotteryTest {
 
@@ -41,8 +44,12 @@ class SharedLotteryTest {
     private val testOwnerId = "shared_lottery_owner_${UUID.randomUUID()}"
     private val siteOneId = "shared_site_1_${UUID.randomUUID()}"
     private val siteTwoId = "shared_site_2_${UUID.randomUUID()}"
+    private val otherOwnerId = "shared_lottery_other_owner_${UUID.randomUUID()}"
+    private val otherSiteId = "shared_other_site_${UUID.randomUUID()}"
+    /** starts with "Aaa" so it is near the top of the other owners' list */
+    private val otherSiteName = "Aaa Other Owner Shared Site"
 
-    /** Creates two campsites owned by [testOwnerId] before each test. */
+    /** Creates two campsites owned by [testOwnerId] and one owned by another owner before each test. */
     @Before
     fun setUp() = runBlocking {
         db.saveCampsite(
@@ -67,6 +74,17 @@ class SharedLotteryTest {
                 availableTo = LocalDate.of(2027, 8, 31),
             )
         )
+        db.saveCampsite(
+            Campsite(
+                id = otherSiteId,
+                ownerId = otherOwnerId,
+                name = otherSiteName,
+                location = "Hinton, AB",
+                maxOccupancy = 8,
+                availableFrom = LocalDate.of(2027, 6, 1),
+                availableTo = LocalDate.of(2027, 8, 31),
+            )
+        )
     }
 
     /** Cleans up test campsites and any lotteries created for them. */
@@ -79,8 +97,23 @@ class SharedLotteryTest {
         for (doc in lotteries.documents) {
             doc.reference.delete().await()
         }
+        val otherLotteries = firestore.collection("lotteries")
+            .whereArrayContains("campsiteIds", otherSiteId)
+            .get()
+            .await()
+        for (doc in otherLotteries.documents) {
+            doc.reference.delete().await()
+        }
+        val notices = firestore.collection("notifications")
+            .whereEqualTo("userId", otherOwnerId)
+            .get()
+            .await()
+        for (doc in notices.documents) {
+            doc.reference.delete().await()
+        }
         db.deleteCampsite(siteOneId)
         db.deleteCampsite(siteTwoId)
+        db.deleteCampsite(otherSiteId)
     }
 
     /**
@@ -94,7 +127,7 @@ class SharedLotteryTest {
         }
     }
 
-    /** US 02.04.08: selecting fewer than 2 campsites shows a validation error. */
+    /** US 02.04.02, US 02.04.08: selecting fewer than 2 campsites shows a validation error. */
     @Test
     fun requiresAtLeastTwoCampsites() {
         composeRule.setContent {
@@ -111,7 +144,7 @@ class SharedLotteryTest {
         composeRule.onNodeWithText("Please select at least 2 campsites.").assertIsDisplayed()
     }
 
-    /** US 02.04.08: owner can select two campsites and save a shared lottery in Firestore. */
+    /** US 02.04.02, US 02.04.08: owner can select two campsites and save a shared lottery in Firestore. */
     @Test
     fun createsSharedLotteryForTwoCampsites() {
         composeRule.setContent {
@@ -134,7 +167,7 @@ class SharedLotteryTest {
         assertTrue(siteTwoId in saved.first().campsiteIds)
     }
 
-    /** Entrants who join a campsite in a shared lottery can be drawn as winners and book. */
+    /** US 02.04.08: entrants who join a campsite in a shared lottery can be drawn as winners and book. */
     @Test
     fun sharedLotteryCanBeJoinedDrawnAndWon() = runBlocking {
         val entrantId = "shared_entrant_${UUID.randomUUID()}"
@@ -156,5 +189,63 @@ class SharedLotteryTest {
         assertTrue(wonByEntrant.any { it.id == lotteryId && it.isWinner(entrantId) })
 
         db.leaveLottery(siteOneId, entrantId)
+    }
+
+    /** US 02.04.08: another owner's campsite is listed and can be put in a shared lottery with yours. */
+    @Test
+    fun ownerCanShareALotteryWithAnotherOwner() {
+        openScreenWithTitleAndDates()
+        composeRule.onNodeWithTag("sharedLotteryCampsiteList")
+            .performScrollToNode(hasTestTag("sharedSite_$otherSiteId"))
+        composeRule.onNodeWithTag("otherOwnersHeader").assertExists()
+        composeRule.onNodeWithTag("sharedSite_$otherSiteId").performClick()
+        composeRule.onNodeWithTag("sharedLotteryCampsiteList")
+            .performScrollToNode(hasTestTag("sharedSite_$siteOneId"))
+        composeRule.onNodeWithTag("sharedSite_$siteOneId").performClick()
+        composeRule.onNodeWithTag("createSharedLotteryButton").performClick()
+
+        waitForText("Shared lottery created for 2 campsites!")
+
+        val saved = runBlocking { db.getLotteriesForCampsite(otherSiteId) }
+        assertEquals(1, saved.size)
+        assertTrue(siteOneId in saved.first().campsiteIds)
+    }
+
+    /** US 02.04.08: a shared lottery has to include at least one of your own campsites. */
+    @Test
+    fun cannotShareOnlyOtherOwnersCampsites() {
+        assertEquals(
+            "Include at least one of your own campsites.",
+            com.example.clasicampsite.model.Lottery.sharedLotteryProblem(
+                listOf(otherSiteId, "some_other_site"), listOf(siteOneId, siteTwoId)
+            )
+        )
+    }
+
+    /** US 02.04.08: the other owner is notified that their campsite was added. */
+    @Test
+    fun otherOwnerIsNotified() = runBlocking {
+        val lottery = com.example.clasicampsite.model.Lottery(
+            title = "Two Owner Lottery",
+            campsiteIds = listOf(siteOneId, otherSiteId),
+            availableDates = listOf("2027-07-20"),
+        )
+        db.createSharedLottery(lottery)
+        val notified = db.notifyOwnersOfSharedLottery(lottery, testOwnerId)
+        assertEquals(1, notified)
+        val received = db.getNotifications(otherOwnerId)
+        assertTrue(received.any { (it["message"] as? String)?.contains("Two Owner Lottery") == true })
+        assertTrue(db.getNotifications(testOwnerId).none { (it["message"] as? String)?.contains("Two Owner Lottery") == true })
+    }
+
+    /** Shows the shared lottery screen for [testOwnerId] and fills in the title and dates. */
+    private fun openScreenWithTitleAndDates() {
+        composeRule.setContent {
+            val navController = rememberNavController()
+            SharedLotteryScreen(navController = navController, ownerIdOverride = testOwnerId)
+        }
+        waitForText("Shared Alpha Site")
+        composeRule.onNodeWithTag("sharedLotteryTitleField").performTextInput("Two Owner Shared Lottery")
+        composeRule.onNodeWithTag("sharedLotteryDatesField").performTextInput("2027-07-12")
     }
 }

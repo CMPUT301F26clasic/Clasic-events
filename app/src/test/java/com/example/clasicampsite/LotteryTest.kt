@@ -144,4 +144,28 @@ class LotteryTest {
         assertEquals(listOf("device-a"), drawn.winners)
         assertEquals(listOf("2027-07-01", "2027-07-02"), drawn.availableDates)
     }
+
+    /** US 02.04.02, US 02.04.08: a shared lottery needs at least 2 campsites */
+    @Test
+    fun sharedLotteryNeedsTwoCampsites() {
+        assertEquals(
+            "Please select at least 2 campsites.",
+            Lottery.sharedLotteryProblem(listOf("mine-1"), listOf("mine-1", "mine-2"))
+        )
+    }
+
+    /** US 02.04.08: a shared lottery can mix your campsites with other owners' campsites */
+    @Test
+    fun sharedLotteryCanIncludeOtherOwners() {
+        assertEquals(null, Lottery.sharedLotteryProblem(listOf("mine-1", "theirs-1"), listOf("mine-1")))
+    }
+
+    /** US 02.04.08: a shared lottery must include at least one of your own campsites */
+    @Test
+    fun sharedLotteryNeedsOneOfYourCampsites() {
+        assertEquals(
+            "Include at least one of your own campsites.",
+            Lottery.sharedLotteryProblem(listOf("theirs-1", "theirs-2"), listOf("mine-1"))
+        )
+    }
 }

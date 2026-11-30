@@ -1,6 +1,7 @@
 /**
  * Purpose: Intent tests for the admin campsites screen (US 03.04.01: admin browses every campsite).
  * The tests make this emulator an admin first, since only admins see the admin buttons (US 03.11.01).
+ * Outstanding issues: Uses the real Firestore database, so it needs internet.
  */
 package com.example.clasicampsite
 
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.clasicampsite.data.DatabaseController
 import com.google.firebase.firestore.FirebaseFirestore
@@ -79,7 +81,7 @@ class AdminCampsitesScreenTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("adminCampsitesButton").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("adminCampsitesButton").performClick()
+        composeRule.onNodeWithTag("adminCampsitesButton").performScrollTo().performClick()
         waitForText("All campsites")
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("adminCampsiteList").fetchSemanticsNodes().isNotEmpty()
@@ -101,10 +103,10 @@ class AdminCampsitesScreenTest {
         openAdminCampsites()
         val card = hasText(testName)
         composeRule.onNode(card).assertExists()
-        composeRule.onNode(card and hasText("Location: Test Location, AB")).assertExists()
-        composeRule.onNode(card and hasText("Max occupancy: 6")).assertExists()
-        composeRule.onNode(card and hasText("Rating: 4.5")).assertExists()
-        composeRule.onNode(card and hasText("Available: 2027-05-01 to 2027-09-30")).assertExists()
+        composeRule.onNode(card and hasText("Test Location, AB", substring = true)).assertExists()
+        composeRule.onNode(card and hasText("Max occupancy: 6", substring = true)).assertExists()
+        composeRule.onNode(card and hasText("4.5")).assertExists()
+        composeRule.onNode(card and hasText("Available 2027-05-01 to 2027-09-30", substring = true)).assertExists()
     }
 
     /** US 03.04.01: Back button to return Home. */
@@ -112,8 +114,8 @@ class AdminCampsitesScreenTest {
     fun backButtonReturnsHome() {
         openAdminCampsites()
         composeRule.onNodeWithTag("backButton").performClick()
-        waitForText("clasiCampsite Home")
-        composeRule.onNodeWithText("clasiCampsite Home").assertIsDisplayed()
+        waitForText("Campsite escape")
+        composeRule.onNodeWithText("Campsite escape").assertIsDisplayed()
     }
 
     /** US 03.04.01: tapping a campsite opens its details. May fail until getCampsite() reads dates safely. */
@@ -125,7 +127,7 @@ class AdminCampsitesScreenTest {
         composeRule.onNodeWithTag("campsiteName").assertIsDisplayed()
     }
 
-    /** Admin can remove a campsite after confirming, and it is deleted from Firestore. */
+    /** US 03.01.01: admin can remove a campsite after confirming, and it is deleted from Firestore. */
     @Test
     fun removeCampsiteAsksFirstThenRemovesIt() {
         openAdminCampsites()
@@ -138,7 +140,7 @@ class AdminCampsitesScreenTest {
         val saved = runBlocking { DatabaseController().getCampsite(testId) }
         assertNull(saved)
     }
-    /** Deleting a campsite also removes its waitlist, ratings, reservations, and drawn lottery. */
+    /** US 03.01.01: deleting a campsite also removes its waitlist, ratings, reservations, and drawn lottery. */
     @Test
     fun deleteCampsiteCleansUpRelatedData() = runBlocking {
         val db = DatabaseController()

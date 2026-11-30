@@ -17,7 +17,7 @@ object ColorBlindMode {
 
     /** The modes the user can pick, as (saved value, name shown in the dropdown) */
     val options = listOf(
-        "regular" to "Regular",
+        "regular" to "None",
         "protanopia" to "Protanopia (red-blind)",
         "deuteranopia" to "Deuteranopia (green-blind)",
         "tritanopia" to "Tritanopia (blue-blind)",
@@ -27,7 +27,7 @@ object ColorBlindMode {
     var mode by mutableStateOf("regular")
 
     /** Returns the name shown for the current mode */
-    fun label(): String = options.firstOrNull { it.first == mode }?.second ?: "Regular"
+    fun label(): String = options.firstOrNull { it.first == mode }?.second ?: "None"
 
     /** Loads this device's saved mode from Firestore, using regular if that fails. */
     suspend fun load(context: Context) {

@@ -1,5 +1,7 @@
 /**
- * Purpose: Unit tests for the campsite search bar and the location, date and guests filter.
+ * Purpose: Unit tests for the campsite search bar and the location, date and guests filter
+ * (US 01.01.01, US 01.01.02).
+ * Outstanding issues: None.
  */
 package com.example.clasicampsite
 

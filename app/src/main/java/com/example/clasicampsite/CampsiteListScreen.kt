@@ -1,13 +1,13 @@
-
 /**
- * Purpose: Shows the list of campsites, with a search bar (US 01.01.01) and filters for location,
- * dates and number of guests (US 01.01.02). Tapping a campsite opens its details.
+ * Purpose: The Browse tab from the Campsite design: a round search bar (US 01.01.01) with a filter
+ * button for location, dates and number of guests (US 01.01.02), quick chips (guests, dates,
+ * lottery open, rating 4+ and popular tags) and big photo cards. Tapping a campsite opens its
+ * details.
  * Outstanding issues: Loads every campsite at once, which is fine for a class project but slow
  * with many campsites.
  */
 package com.example.clasicampsite
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -51,6 +50,24 @@ import com.example.clasicampsite.model.CampsiteFilter
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.Instant
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import com.example.clasicampsite.ui.components.CampsiteCard
+import com.example.clasicampsite.ui.components.MainNavBar
+import com.example.clasicampsite.ui.components.MainTab
+import com.example.clasicampsite.ui.components.PillChip
+import com.example.clasicampsite.ui.theme.CampsiteTheme
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** Sample campsites the list tests use, so they don't depend on what is saved in Firestore. */
 internal val sampleCampsites = listOf(
@@ -94,8 +111,10 @@ internal fun Campsite.matchesFilter(filter: CampsiteFilter): Boolean {
 
     if (filter.guests != null && maxOccupancy < filter.guests) return false
 
-    // The campsite must be available for the whole requested stay.
-    // If only one date is picked, that single date must be available.
+    /**
+     * The campsite must be available for the whole requested stay.
+     * If only one date is picked, that single date must be available.
+     */
     val needFrom = filter.startDate ?: filter.endDate
     val needTo = filter.endDate ?: filter.startDate
     if (needFrom != null && needTo != null) {
@@ -105,9 +124,15 @@ internal fun Campsite.matchesFilter(filter: CampsiteFilter): Boolean {
     return true
 }
 
+/** Key Home uses to tell Browse which chip to start with. */
+internal const val BROWSE_CHIP_KEY = "browseChip"
+
+/** The Browse chip for campsites whose lottery is open. */
+internal const val BROWSE_CHIP_LOTTERY = "lottery_open"
+
 /**
- * Shows the campsites saved in Firestore with a search bar (US 01.01.01) and a filter button
- * (US 01.01.02). Tapping a campsite opens its details (US 01.01.04).
+ * Shows the campsites saved in Firestore with a search bar (US 01.01.01), a filter button and
+ * quick filter chips (US 01.01.02). Tapping a campsite opens its details (US 01.01.04).
  *
  * @param navController used to open a campsite's details
  * @param dbController where the campsites are loaded from
@@ -119,9 +144,17 @@ fun CampsiteListScreen(
     dbController: DatabaseController = remember { DatabaseController() },
     campsites: List<Campsite>? = null,
 ) {
+    /** a chip picked on Home before opening Browse, if any */
+    val startChip = remember {
+        navController.previousBackStackEntry?.savedStateHandle?.remove<String>(BROWSE_CHIP_KEY)
+    }
+    val today = remember { LocalDate.now() }
     var searchQuery by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(CampsiteFilter()) }
     var showFilterDialog by remember { mutableStateOf(false) }
+    var lotteryOpenOnly by remember { mutableStateOf(startChip == BROWSE_CHIP_LOTTERY) }
+    var highRatedOnly by remember { mutableStateOf(false) }
+    var selectedTag by remember { mutableStateOf(startChip?.takeIf { it != BROWSE_CHIP_LOTTERY }) }
     var allCampsites by remember { mutableStateOf(campsites ?: emptyList()) }
     var isLoading by remember { mutableStateOf(campsites == null) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
@@ -138,90 +171,186 @@ fun CampsiteListScreen(
         }
     }
 
-    val filteredCampsites = remember(allCampsites, searchQuery, filter) {
-        allCampsites.filter { it.matchesSearch(searchQuery) && it.matchesFilter(filter) }
+    /** the most used campsite tags, shown as extra chips like the design's "Lakeside" */
+    val popularTags = remember(allCampsites) {
+        allCampsites.flatMap { it.tags }
+            .map { it.trim().lowercase() }
+            .filter { it.isNotBlank() }
+            .groupingBy { it }
+            .eachCount()
+            .entries.sortedByDescending { it.value }
+            .take(5)
+            .map { it.key }
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)
-    ) {
-        Button(
-            onClick = { navController.popBackStack() },
-            modifier = Modifier.testTag("backButton")
-        ) {
-            Text("Back")
+    val isOpen: (Campsite) -> Boolean = { it.isLotteryOpen(today) && !it.lotteryResolved }
+    val filteredCampsites = remember(allCampsites, searchQuery, filter, selectedTag, lotteryOpenOnly, highRatedOnly) {
+        allCampsites.filter {
+            it.matchesSearch(searchQuery) && it.matchesFilter(filter) &&
+                (selectedTag == null || it.tags.any { tag -> tag.trim().lowercase() == selectedTag }) &&
+                (!lotteryOpenOnly || isOpen(it)) &&
+                (!highRatedOnly || it.rating >= 4.0)
         }
+    }
 
-        Spacer(modifier = Modifier.height(16.dp))
+    Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
+        Column(
+            modifier = Modifier.weight(1f).padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Text(
+                text = "Browse campsites",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 16.dp).testTag("browseTitle")
+            )
 
-        Row(modifier = Modifier.fillMaxWidth()) {
+            /** the round search bar with the filter button at its end (US 01.01.01, US 01.01.02) */
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
-                label = { Text("Search name, location, or occupancy") },
-                singleLine = true,
-                modifier = Modifier
-                    .weight(1f)
-                    .testTag("searchField")
-            )
-
-            Spacer(modifier = Modifier.width(8.dp))
-
-            Button(
-                onClick = { showFilterDialog = true },
-                modifier = Modifier.testTag("filterButton")
-            ) {
-                Text(if (filter.activeCount > 0) "Filter (${filter.activeCount})" else "Filter")
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        if (isLoading) {
-            CircularProgressIndicator()
-            Text("Loading campsites...")
-        } else if (errorMessage != null) {
-            Text(
-                text = errorMessage ?: "",
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.testTag("errorText")
-            )
-        } else if (filteredCampsites.isEmpty()) {
-            Text(
-                text = "No campsites found",
-                fontSize = 16.sp,
-                modifier = Modifier.testTag("noResultsText")
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .testTag("campsiteList")
-            ) {
-                items(filteredCampsites, key = { it.id }) { campsite ->
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clickable { navController.navigate("campsite_detail/${campsite.id}") }
+                placeholder = { Text("Search campsites, places…") },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_search),
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                },
+                trailingIcon = {
+                    Surface(
+                        onClick = { showFilterDialog = true },
+                        modifier = Modifier.padding(end = 6.dp).size(38.dp).testTag("filterButton"),
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(text = campsite.name, fontSize = 18.sp)
-                            Text(text = campsite.location, fontSize = 14.sp)
-                            Text(
-                                text = "Max occupancy: ${campsite.maxOccupancy}",
-                                fontSize = 14.sp
-                            )
-                            Text(
-                                text = "Available: ${campsite.availableFrom} to ${campsite.availableTo}",
-                                fontSize = 14.sp
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_filter),
+                                contentDescription = if (filter.activeCount > 0) "Filters, ${filter.activeCount} on" else "Filters",
+                                modifier = Modifier.size(18.dp)
                             )
                         }
                     }
+                },
+                singleLine = true,
+                shape = CircleShape,
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedBorderColor = CampsiteTheme.colors.line
+                ),
+                modifier = Modifier.fillMaxWidth().testTag("searchField")
+            )
+
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    val guests = filter.guests
+                    PillChip(
+                        label = if (guests == null) "Any guests" else "$guests+ guests",
+                        selected = guests != null,
+                        onClick = { showFilterDialog = true },
+                        modifier = Modifier.testTag("guestsChip")
+                    )
+                }
+                item {
+                    val from = filter.startDate
+                    val to = filter.endDate
+                    PillChip(
+                        label = when {
+                            from != null && to != null -> "${shortDay(from)} – ${shortDay(to)}"
+                            from != null || to != null -> shortDay(from ?: to!!)
+                            else -> "Dates"
+                        },
+                        selected = from != null || to != null,
+                        onClick = { showFilterDialog = true },
+                        modifier = Modifier.testTag("datesChip")
+                    )
+                }
+                item {
+                    PillChip(
+                        label = "Lottery open",
+                        selected = lotteryOpenOnly,
+                        onClick = { lotteryOpenOnly = !lotteryOpenOnly },
+                        modifier = Modifier.testTag("lotteryOpenChip")
+                    )
+                }
+                item {
+                    PillChip(
+                        label = "Rating 4+",
+                        selected = highRatedOnly,
+                        onClick = { highRatedOnly = !highRatedOnly },
+                        modifier = Modifier.testTag("ratingChip")
+                    )
+                }
+                items(popularTags) { tag ->
+                    PillChip(
+                        label = tag.replaceFirstChar { it.uppercase() },
+                        selected = tag == selectedTag,
+                        onClick = { selectedTag = if (tag == selectedTag) null else tag },
+                        modifier = Modifier.testTag("tagChip_$tag")
+                    )
+                }
+            }
+
+            if (isLoading) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                    Text("Loading campsites...", color = CampsiteTheme.colors.muted)
+                }
+            } else if (errorMessage != null) {
+                Text(
+                    text = errorMessage ?: "",
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("errorText")
+                )
+            } else if (filteredCampsites.isEmpty()) {
+                Text(
+                    text = "No campsites found",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = CampsiteTheme.colors.muted,
+                    modifier = Modifier.testTag("noResultsText")
+                )
+            } else {
+                val place = filter.location.trim()
+                Text(
+                    text = buildString {
+                        append(if (filteredCampsites.size == 1) "1 campsite" else "${filteredCampsites.size} campsites")
+                        if (place.isNotEmpty()) append(" near $place")
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = CampsiteTheme.colors.muted,
+                    modifier = Modifier.testTag("resultCountText")
+                )
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .testTag("campsiteList"),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    items(filteredCampsites, key = { it.id }) { campsite ->
+                        CampsiteCard(
+                            name = campsite.name,
+                            location = campsite.location,
+                            rating = campsite.rating,
+                            price = campsite.pricePerNight,
+                            image = campsite.image,
+                            photoHeight = 140.dp,
+                            badge = if (isOpen(campsite)) "Lottery open" else null,
+                            details = listOf(campsite.location, "up to ${campsite.maxOccupancy}")
+                                .filter { it.isNotBlank() }
+                                .joinToString(" · "),
+                            onClick = { navController.navigate("campsite_detail/${campsite.id}") }
+                        )
+                    }
+                    item { Spacer(modifier = Modifier.height(8.dp)) }
                 }
             }
         }
+
+        MainNavBar(navController = navController, selected = MainTab.Browse)
     }
 
     if (showFilterDialog) {
@@ -235,6 +364,15 @@ fun CampsiteListScreen(
         )
     }
 }
+
+/**
+ * Turns a date into a short label like "Dec 4" for the dates chip.
+ *
+ * @param date the date
+ * @return the short label
+ */
+private fun shortDay(date: LocalDate): String =
+    date.format(DateTimeFormatter.ofPattern("MMM d", Locale.US))
 
 /**
  * Popup for filtering campsites by location, dates and number of guests (US 01.01.02).
@@ -312,7 +450,7 @@ private fun FilterDialog(
                     Text(
                         text = "End date must be after start date",
                         fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.error,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                 }

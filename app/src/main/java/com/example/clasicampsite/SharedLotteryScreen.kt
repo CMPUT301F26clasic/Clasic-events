@@ -1,6 +1,7 @@
 /**
- * Purpose: Lets a campsite owner select multiple campsites they own and list them
- * together in a shared lottery (#69).
+ * Purpose: Lets a campsite owner select multiple campsites and list them together in a shared
+ * lottery: their own (US 02.04.02) and other owners' campsites (US 02.04.08). Other owners are
+ * notified when their campsite is added.
  * Outstanding issues: None.
  */
 package com.example.clasicampsite
@@ -67,6 +68,8 @@ fun SharedLotteryScreen(
     val coroutineScope = rememberCoroutineScope()
 
     var ownedCampsites by remember { mutableStateOf<List<Campsite>>(emptyList()) }
+    /** campsites registered by other owners, which can join a shared lottery too (US 02.04.08) */
+    var otherCampsites by remember { mutableStateOf<List<Campsite>>(emptyList()) }
     var selectedIds by remember { mutableStateOf<List<String>>(emptyList()) }
     var lotteryTitle by remember { mutableStateOf("") }
     var availableDatesText by remember { mutableStateOf("") }
@@ -86,6 +89,9 @@ fun SharedLotteryScreen(
             ownedCampsites = dbController.getCampsitesByOwner(ownerId)
                 .sortedBy { it.name.lowercase() }
             existingLotteries = dbController.getSharedLotteriesForCampsites(ownedCampsites.map { it.id })
+            otherCampsites = runCatching { dbController.getCampsites() }.getOrDefault(emptyList())
+                .filter { it.ownerId.isNotBlank() && it.ownerId != ownerId }
+                .sortedBy { it.name.lowercase() }
         } catch (e: Exception) {
             errorMessage = "Failed to load your campsites: ${e.localizedMessage}"
         } finally {
@@ -120,9 +126,9 @@ fun SharedLotteryScreen(
                 CircularProgressIndicator()
                 Text("Loading your campsites...")
             }
-        } else if (ownedCampsites.size < 2) {
+        } else if (ownedCampsites.isEmpty() || ownedCampsites.size + otherCampsites.size < 2) {
             Text(
-                text = "You need at least 2 registered campsites to create a shared lottery.",
+                text = "You need a registered campsite, and at least 2 campsites in the app, to create a shared lottery.",
                 modifier = Modifier.testTag("notEnoughCampsitesText"),
             )
         } else {
@@ -159,26 +165,46 @@ fun SharedLotteryScreen(
                 modifier = Modifier.fillMaxWidth().weight(1f).testTag("sharedLotteryCampsiteList"),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                items(ownedCampsites, key = { it.id }) { site ->
+                item {
+                    Text("Your campsites", style = MaterialTheme.typography.titleSmall)
+                }
+                items(ownedCampsites + otherCampsites, key = { it.id }) { site ->
                     val checked = site.id in selectedIds
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                selectedIds = if (checked) selectedIds - site.id else selectedIds + site.id
-                                errorMessage = null
-                                successMessage = ""
-                            }
-                            .testTag("sharedSite_${site.id}"),
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(12.dp),
+                    val isOthers = site.ownerId != ownerId
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (isOthers && site.id == otherCampsites.firstOrNull()?.id) {
+                            Text(
+                                "Other owners' campsites",
+                                style = MaterialTheme.typography.titleSmall,
+                                modifier = Modifier.padding(top = 8.dp).testTag("otherOwnersHeader"),
+                            )
+                        }
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    selectedIds = if (checked) selectedIds - site.id else selectedIds + site.id
+                                    errorMessage = null
+                                    successMessage = ""
+                                }
+                                .testTag("sharedSite_${site.id}"),
                         ) {
-                            Checkbox(checked = checked, onCheckedChange = null)
-                            Column(modifier = Modifier.padding(start = 8.dp)) {
-                                Text(site.name.ifBlank { "(no name)" }, fontWeight = FontWeight.SemiBold)
-                                Text(site.location, style = MaterialTheme.typography.bodySmall)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(12.dp),
+                            ) {
+                                Checkbox(checked = checked, onCheckedChange = null)
+                                Column(modifier = Modifier.padding(start = 8.dp)) {
+                                    Text(site.name.ifBlank { "(no name)" }, fontWeight = FontWeight.SemiBold)
+                                    Text(site.location, style = MaterialTheme.typography.bodySmall)
+                                    if (isOthers) {
+                                        Text(
+                                            "Another owner's campsite: they'll be notified",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -208,9 +234,11 @@ fun SharedLotteryScreen(
 
                     val invalidDate = parsedDates.firstOrNull { runCatching { LocalDate.parse(it) }.isFailure }
 
+                    val selectionProblem = Lottery.sharedLotteryProblem(selectedIds, ownedCampsites.map { it.id })
+
                     when {
                         lotteryTitle.isBlank() -> errorMessage = "Please enter a title for the shared lottery."
-                        selectedIds.size < 2 -> errorMessage = "Please select at least 2 campsites."
+                        selectionProblem != null -> errorMessage = selectionProblem
                         parsedDates.isEmpty() -> errorMessage = "Please enter at least one valid date."
                         invalidDate != null -> errorMessage = "Invalid date format: $invalidDate (use yyyy-MM-dd)."
                         else -> {
@@ -227,7 +255,12 @@ fun SharedLotteryScreen(
                                     existingLotteries = dbController.getSharedLotteriesForCampsites(
                                         ownedCampsites.map { it.id }
                                     )
-                                    successMessage = "Shared lottery created for ${selectedIds.size} campsites!"
+                                    /** a failed notice shouldn't undo the lottery, so it has its own try */
+                                    val notified = runCatching {
+                                        dbController.notifyOwnersOfSharedLottery(newLottery, ownerId)
+                                    }.getOrDefault(0)
+                                    successMessage = "Shared lottery created for ${selectedIds.size} campsites!" +
+                                        if (notified > 0) " $notified other owner(s) were notified." else ""
                                 } catch (e: Exception) {
                                     errorMessage = "Failed to create shared lottery: ${e.localizedMessage}"
                                 } finally {

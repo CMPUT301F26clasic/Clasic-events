@@ -4,7 +4,7 @@
  *
  * Purpose: Generates a QR code containing a deep link to a campsite's details page,
  * allowing users to scan the code and open the campsite in ClasiCampsite
- * (US 02.02.01).
+ * (US 02.02.01), and reads the campsite ID back out of a scanned code (US 01.12.01).
  * Outstanding issues: The app must be installed and able to handle the campsite
  * deep link for the QR code to open the details page directly.
  */
@@ -25,6 +25,21 @@ object QRCode {
             .appendPath(campsiteId)
             .build()
             .toString()
+
+    /**
+     * Reads the campsite ID out of a scanned campsite link, like
+     * "clasicampsite://campsite/camp_123" (US 01.12.01).
+     *
+     * @param scanned the text inside the scanned QR code
+     * @return the campsite ID, or null if the code isn't a campsite link
+     */
+    fun campsiteIdFrom(scanned: String): String? {
+        val prefix = "clasicampsite://campsite/"
+        val text = scanned.trim()
+        if (!text.startsWith(prefix)) return null
+        val id = Uri.decode(text.removePrefix(prefix).substringBefore('?').substringBefore('/'))
+        return id.ifBlank { null }
+    }
 
     /** Encodes [content] as a black-and-white QR bitmap. */
     fun generate(content: String, size: Int = 512): Bitmap {

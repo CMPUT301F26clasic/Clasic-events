@@ -1,6 +1,7 @@
 /**
  * Purpose: Unit tests for User's validation (US 01.07.03) and its default settings
  * (US 01.10.01, US 03.11.01, colour blind mode WOW factor).
+ * Outstanding issues: None.
  */
 package com.example.clasicampsite
 

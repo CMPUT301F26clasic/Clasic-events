@@ -152,13 +152,13 @@ class CampsiteFormTest {
         assertEquals(campsite, CampsiteForm.from(campsite).applyTo(campsite))
     }
 
-    /** US 02.01.01: available dates have to be picked together */
+    /** US 02.01.01, US 02.04.04: available dates have to be picked together */
     @Test
     fun onlyOneAvailableDateIsAnError() {
         assertEquals("Pick both available dates", validForm.copy(availableFrom = LocalDate.of(2027, 5, 1)).errorMessage())
     }
 
-    /** US 02.01.01: the last available night can't be before the first */
+    /** US 02.01.01, US 02.04.04: the last available night can't be before the first */
     @Test
     fun datesInWrongOrderAreAnError() {
         val form = validForm.copy(availableFrom = LocalDate.of(2027, 5, 10), availableTo = LocalDate.of(2027, 5, 1))
@@ -174,7 +174,7 @@ class CampsiteFormTest {
         assertNull(validForm.copy(numberOfWinners = "3").errorMessage())
     }
 
-    /** US 02.01.01: the dates and number of winners are saved with the campsite */
+    /** US 02.01.01, US 02.04.01, US 02.04.04: the dates and number of winners are saved with the campsite */
     @Test
     fun datesAndWinnersAreSaved() {
         val form = validForm.copy(
@@ -197,5 +197,20 @@ class CampsiteFormTest {
         assertEquals(LocalDate.of(2027, 6, 1), form.availableFrom)
         assertEquals("3", form.numberOfWinners)
         assertEquals(campsite, form.applyTo(campsite))
+    }
+
+    /** US 02.11.01: the owner's rules and cancellation policy are saved with the campsite, trimmed */
+    @Test
+    fun rulesAreSavedWithTheCampsite() {
+        val form = validForm.copy(rules = "  No fireworks.\nFull refund up to 7 days before.  ")
+        val saved = form.applyTo(Campsite(id = "camp-1", ownerId = "owner-1"))
+        assertEquals("No fireworks.\nFull refund up to 7 days before.", saved.rules)
+    }
+
+    /** US 02.11.01: editing a campsite fills its rules back into the form */
+    @Test
+    fun editingFillsInTheRules() {
+        val campsite = Campsite(id = "camp-1", name = "Hinton Hideaway", rules = "Quiet after 10 PM.")
+        assertEquals("Quiet after 10 PM.", CampsiteForm.from(campsite).rules)
     }
 }

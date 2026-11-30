@@ -58,7 +58,7 @@ class CampsiteListScreenTest {
 
     /** Checks exactly [count] campsite cards are on screen. Only use for 2 or fewer cards. */
     private fun assertResultCount(count: Int) {
-        composeRule.onAllNodes(hasText("Max occupancy", substring = true)).assertCountEquals(count)
+        composeRule.onAllNodes(hasText("up to", substring = true)).assertCountEquals(count)
     }
 
     /** Opens the filter dialog, fills in what is given, and applies it. */
@@ -132,7 +132,7 @@ class CampsiteListScreenTest {
 
     /** ----- Filter ----- */
 
-    /** US 01.01.02: filtering by location shows only the campsites in that location */
+    /** US 01.01.02, US 01.01.03: filtering by location shows only the campsites in that location */
     @Test
     fun filterByLocationShowsOnlyThatLocation() {
         applyFilter(location = "Banff")
@@ -141,7 +141,7 @@ class CampsiteListScreenTest {
         composeRule.onNodeWithTag("filterButton").assertTextEquals("Filter (1)")
     }
 
-    /** US 01.01.02: filtering by guests shows only the campsites with room for them */
+    /** US 01.01.02, US 01.01.03: filtering by guests shows only the campsites with room for them */
     @Test
     fun filterByGuestsShowsOnlyCampsitesWithRoom() {
         applyFilter(guests = "8")
@@ -157,7 +157,7 @@ class CampsiteListScreenTest {
         composeRule.onNodeWithTag("noResultsText").assertIsDisplayed()
     }
 
-    /** US 01.01.02: the location and guests filters work together */
+    /** US 01.01.02, US 01.01.03: the location and guests filters work together */
     @Test
     fun locationAndGuestsFiltersWorkTogether() {
         applyFilter(location = "Canmore", guests = "10")
@@ -185,7 +185,7 @@ class CampsiteListScreenTest {
         composeRule.onNodeWithText("Pine Ridge").assertExists()
     }
 
-    /** US 01.01.01, US 01.01.02: search and filter narrow the list together */
+    /** US 01.01.01, US 01.01.02, US 01.01.03: search and filter narrow the list together */
     @Test
     fun searchAndFilterNarrowTheListTogether() {
         applyFilter(guests = "6")
@@ -196,7 +196,7 @@ class CampsiteListScreenTest {
 
     /** ----- Opening details ----- */
 
-    /** US 01.01.04: tapping a campsite opens its details */
+    /** US 01.01.04, US 01.01.05: tapping a campsite opens its details */
     @Test
     fun tappingACampsiteOpensDetails() {
         composeRule.onNodeWithText("Pine Ridge").performClick()

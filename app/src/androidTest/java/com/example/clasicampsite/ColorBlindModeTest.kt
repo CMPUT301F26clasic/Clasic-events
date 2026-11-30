@@ -5,12 +5,12 @@
  */
 package com.example.clasicampsite
 
-import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -52,12 +52,12 @@ class ColorBlindModeTest {
     /** Opens Profile from Home and waits for it to load. */
     private fun openProfile() {
         composeRule.onNodeWithTag("profileButton").performClick()
-        waitForText("Update info")
+        waitForText("Save changes")
     }
 
     /** Picks [mode] from the color blind dropdown. */
     private fun pick(mode: String) {
-        composeRule.onNodeWithTag("colorModeButton").performClick()
+        composeRule.onNodeWithTag("colorModeButton").performScrollTo().performClick()
         composeRule.onNodeWithTag("colorMode_$mode").performClick()
     }
 
@@ -68,20 +68,20 @@ class ColorBlindModeTest {
         ColorBlindMode.mode = "regular"
     }
 
-    /** WOW factor: Profile starts on Regular, and every mode can be picked from the dropdown. */
+    /** WOW factor: Profile starts on None, and every mode can be picked from the dropdown. */
     @Test
     fun eachModeCanBePicked() {
         setSaved("regular")
         openProfile()
-        composeRule.onNodeWithText("Color blind mode: Regular").assertIsDisplayed()
+        composeRule.onNodeWithTag("colorModeLabel", useUnmergedTree = true).assertTextEquals("None")
         for ((mode, label) in ColorBlindMode.options) {
             pick(mode)
             assertEquals(mode, ColorBlindMode.mode)
-            composeRule.onNodeWithText("Color blind mode: $label").assertIsDisplayed()
+            composeRule.onNodeWithTag("colorModeLabel", useUnmergedTree = true).assertTextEquals(label)
         }
     }
 
-    /** WOW factor: Update info saves the mode, and it is still picked when Profile is opened again. */
+    /** WOW factor: Save changes saves the mode, and it is still picked when Profile is opened again. */
     @Test
     fun modeIsSavedWithProfile() {
         setSaved("regular")
@@ -92,14 +92,14 @@ class ColorBlindModeTest {
         composeRule.onNodeWithTag("emailField").performTextInput("color.test@ualberta.ca")
         composeRule.onNodeWithTag("phoneField").performTextClearance()
         pick("tritanopia")
-        composeRule.onNodeWithTag("saveButton").performClick()
+        composeRule.onNodeWithTag("saveButton").performScrollTo().performClick()
         waitForText("Profile saved")
 
         val user = runBlocking { DatabaseController().getUser(deviceId()) }
         assertEquals("tritanopia", user.colorMode)
 
-        composeRule.onNodeWithTag("backButton").performClick()
+        composeRule.onNodeWithTag("backButton").performScrollTo().performClick()
         openProfile()
-        composeRule.onNodeWithText("Color blind mode: Tritanopia (blue-blind)").assertIsDisplayed()
+        composeRule.onNodeWithTag("colorModeLabel", useUnmergedTree = true).assertTextEquals("Tritanopia (blue-blind)")
     }
 }

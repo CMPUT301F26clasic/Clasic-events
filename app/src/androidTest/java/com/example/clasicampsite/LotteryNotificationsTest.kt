@@ -21,7 +21,7 @@ class LotteryNotificationsTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    /** US 01.03.01: winners get a won message and everyone else gets a not selected message */
+    /** US 01.03.01, US 01.03.02: winners get a won message and everyone else gets a not selected message */
     @Test
     fun sendLotteryOutcomeNotifications_sendsWinAndLossMessages() = runBlocking {
         val db = DatabaseController()
@@ -52,6 +52,6 @@ class LotteryNotificationsTest {
 
         composeTestRule.onNodeWithTag("backButton").assertIsDisplayed()
         composeTestRule.onNodeWithTag("notificationsTitle").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Notifications").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Alerts").assertIsDisplayed()
     }
 }
