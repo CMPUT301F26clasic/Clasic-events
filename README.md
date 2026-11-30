@@ -1,35 +1,47 @@
 # Clasic-events (clasiCampsite)
 
 ## Project Description
-**Clasic-events** **Clasic-events** is an Android application designed to facilitate event registration through a lottery-based system. The application aims to provide users with a fair and accessible way to register for events, while allowing organizers to manage events and participant selection.
+**Clasic-events** (clasiCampsite) is an Android app for booking popular campsites through a fair lottery. Campers join a campsite's waiting list during its registration period, winners are drawn at random, and winners pick their nights and reserve. Campsite owners register their campsites and run the lotteries, and administrators keep the app safe by removing content that breaks app policy.
 
 ## Features
-**Entrants**
+**Entrants (campers)**
 - Search and filter campsites by location, dates, and number of guests
-- View campsite details and join or leave a lottery waiting list
-- Get notified when they win or lose a lottery
-- Choose dates and reserve, or decline a win
-- Manage their profile
+- Scan a campsite's QR code to open its details
+- View campsite details, photos, map location, rules, ratings and reviews
+- Join or leave a campsite's lottery waiting list
+- Get alerts when they win or lose a lottery, and mark all alerts as read
+- Pick dates and reserve after winning, or decline the spot
+- View active and past trips, cancel a reservation, and download confirmations as CSV
+- Rate and review campsites, and message campsite owners
+- Manage their profile and turn notifications on or off
 
 **Campsite Owners**
-- Register campsites with name, location, description, occupancy, price, and tags
-- View and edit their campsites from a "My Campsites" list
-- Create lotteries with registration and booking periods and a number of winners
-- View the entrants on their waiting list
+- Register campsites with name, location, description, occupancy, price, tags, rules, a photo and a map location
+- View and edit their campsites from a "My Campsites" list, and share each one with its own QR code
+- Set a registration period, a booking period, the number of winners and an optional waiting list capacity
+- Have lotteries drawn automatically when registration closes, or draw them by hand
+- List several campsites, including other owners' campsites, together in a shared lottery
+- View the entrants on their waiting list, send them notifications, and see every notification they have sent
+- See booked dates and active, past and cancelled reservations, message guests, and reject a reservation with a reason
 
 **Administrators**
-- Browse and remove campsites and profiles that break app policy
+- Browse and remove campsites, profiles, images and reviews that break app policy (removing an owner also removes their campsites)
+- Review notification logs and owner-to-entrant message logs
+- View the app as a regular user
+
+## WOW Factor: Colour Blind Mode
+Users can choose a colour blind mode in their Profile: **Protanopia**, **Deuteranopia** or **Tritanopia**. The whole app switches to a colour palette that is easier to tell apart for that type of colour blindness. The choice is saved to their profile and is used every time they open the app.
 
 ## Team Members
 
-| Name | GitHub Username | CCID | Main Area (Part 3) | 
+| Name | GitHub Username | CCID | Main Area (Part 4) |
 | :--- | :--- | :--- | :--- |
-| Emery Theroux | [emery-collab](https://github.com/emery-collab) | eptherou | Owner lotteries | 
-| Evan Rosenblood | [EvanRosenblood](https://github.com/EvanRosenblood) | ewrosenb | Setup, profile, admin profiles |
-| Keya Modi | [Keya_M](https://github.com/KeyaModi) | kmodi1 | Lottery engine, waitlist, notifications |
-| Dhavanil Patel | [dhavanilp](https://github.com/dhavanilp) | dhavanil |Finding campsites, admin campsites |
-| Manush Patel | [Manush10](https://github.com/Manush10) | manush | Booking and reservations |
-| Steve Thomas | [SteveThomas3269](https://github.com/SteveThomas3269) | ssthoma1 | Owner campsites (register, view/edit, My Campsites) |
+| Emery Theroux | [emery-collab](https://github.com/emery-collab) | eptherou | Owner lotteries, campsite QR codes, lottery capacity |
+| Evan Rosenblood | [EvanRosenblood](https://github.com/EvanRosenblood) | ewrosenb | Setup, profile, admin roles and profiles, admin images, colour blind mode |
+| Keya Modi | [Keya_M](https://github.com/KeyaModi) | kmodi1 | Lottery engine and automatic draw, messaging, reviews, admin notification and message logs |
+| Dhavanil Patel | [dhavanilp](https://github.com/dhavanilp) | dhavanil | Finding campsites, win/lose notifications, owner bookings, shared lotteries, admin campsite and review removal |
+| Manush Patel | [Manush10](https://github.com/Manush10) | manush | Booking and reservations, cancellations, campsite rules, rejecting reservations, QR scanner, UI redesign |
+| Steve Thomas | [SteveThomas3269](https://github.com/SteveThomas3269) | ssthoma1 | Owner campsites (register, view/edit, My Campsites, photo and map), notifying the waitlist, sent notifications, campsite scenes |
 
 ## Project Documentation
 These documents cover the design, planning, and structure of Clasic-events.
@@ -54,6 +66,17 @@ The diagram helps demonstrate how the different components of the application in
 
 ## Project Wiki
 For design decisions, implementation details, and development notes, see our [GitHub Wiki](https://github.com/CMPUT301F26clasic/Clasic-events/wiki).
+
+## Third-Party Libraries
+Our app uses the following third-party libraries and services. Their source code is not copied into this repository; Gradle downloads them when the app is built.
+
+| Library | Version | What we use it for | Main files | License |
+| :--- | :--- | :--- | :--- | :--- |
+| [ZXing core](https://github.com/zxing/zxing) | 3.5.3 | Creates the QR code for each campsite | `QRCode.kt` | Apache License 2.0 |
+| [Google code scanner](https://developers.google.com/ml-kit/vision/barcode-scanning/code-scanner) (ML Kit, Google Play services) | 16.1.0 | Scans campsite QR codes inside the app | `QRScanner.kt` | [ML Kit Terms of Service](https://developers.google.com/ml-kit/terms) |
+| [Firebase Cloud Firestore](https://firebase.google.com/docs/firestore) | Firebase BoM 35.1.0 | Stores all app data (campsites, lotteries, reservations, notifications, profiles) | `DatabaseController.kt` | Apache License 2.0 |
+| [kotlinx-coroutines-play-services](https://github.com/Kotlin/kotlinx.coroutines) | 1.10.2 | Lets the app wait for Firestore results with `await()` | `DatabaseController.kt` | Apache License 2.0 |
+| [Jetpack Compose](https://developer.android.com/develop/ui/compose) and [Navigation Compose](https://developer.android.com/develop/ui/compose/navigation) | Compose BoM 2026.02.01, Navigation 2.9.8 | Builds the screens and moves between them | All screens, `clasiCampsiteApp.kt` | Apache License 2.0 |
 
 # AI Usage Log
 
@@ -110,12 +133,4 @@ For design decisions, implementation details, and development notes, see our [Gi
 | # | Date | Prompt / subject | User story / issue | What was produced / used | Main files |
 |---|---|---|---|---|---|
 | 1 | 2026-11-28 | Asked ChatGPT to help implement campsite QR codes that link to campsite details, and to integrate the generated QR code into the app | US 02.02.01 | QR code generation using campsite information, integration with campsite screens and navigation, and test-case assistance. The QR codes work when scanned on another device with the app installed. | `QRCode.kt`, `CampsiteDetailScreen.kt`, `MyCampsitesScreen.kt`, `clasiCampsiteApp.kt`, `QRCodeTest.kt` |
-| 2 | 2026-11-28 | Asked ChatGPT to help owners update their campsite lottery listing and optionally set a maximum waitlist capacity, including help with tests | US 02.04.06, US 02.04.07 | Assistance with campsite data and Firestore logic for listing updates and optional capacity, plus tests for updating lottery information, setting/removing capacity, and validating capacity against current entrants. Helped debug test setup and Compose testing issues. | `Campsite.kt`, `DatabaseController.kt`, `LotteryManagementScreen.kt`, `LotteryCapacityTest.kt` |
-
-## Google Gemini usage
-
-**Estimated comprehensiveness:** Moderate for Part 4 user stories, bug fixes, tests, and meeting summary formatting. All generated code was reviewed, integrated, and tested by the team before committing.
-
-| Date | Prompt / subject | Output used |
-|---|---|---|
-| 2026-11-30 | "I want to add notifications when campsite is won or lost (#5), owner booked dates (#25), and owner past/active/cancelled reservations (#26)" | Generated `OwnerCampsiteScheduleScreen.kt`, `NotificationScreen.kt` UI updates, `DatabaseController.kt` notification helpers, and `LotteryManagementScreen.kt` draw/notify button. |
+| 2 | 2026-11-28 | Asked ChatGPT to help owners update their campsite lottery listing and optionally set a maximum waitlist capacity, including help with tests | US
