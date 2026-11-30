@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.clasicampsite.data.DatabaseController
 import com.example.clasicampsite.model.User
@@ -92,7 +93,7 @@ class AdminImagesScreenTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("adminImagesButton").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("adminImagesButton").performClick()
+        composeRule.onNodeWithTag("adminImagesButton").performScrollTo().performClick()
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("imageList").fetchSemanticsNodes().isNotEmpty()
         }

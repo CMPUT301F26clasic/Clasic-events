@@ -58,7 +58,7 @@ class CampsiteListScreenTest {
 
     /** Checks exactly [count] campsite cards are on screen. Only use for 2 or fewer cards. */
     private fun assertResultCount(count: Int) {
-        composeRule.onAllNodes(hasText("Max occupancy", substring = true)).assertCountEquals(count)
+        composeRule.onAllNodes(hasText("up to", substring = true)).assertCountEquals(count)
     }
 
     /** Opens the filter dialog, fills in what is given, and applies it. */

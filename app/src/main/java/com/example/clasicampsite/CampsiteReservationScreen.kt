@@ -4,8 +4,9 @@
  * active reservation opens its confirmation, and active reservations can be cancelled (US 01.07.01).
  * After cancelling, the user gets a notification and can download the cancellation as a CSV
  * file (US 01.07.02). Lotteries the user won and hasn't booked yet are listed at the top, with a
- * button to pick dates (US 01.04.01). It follows the Campsite design's "My trips" screen and has
- * the main bottom bar.
+ * button to pick dates (US 01.04.01). It follows the Campsite design's "My trips" screen: Active
+ * and Past chips, big photo cards with Details, CSV and Cancel buttons for coming-up trips, and
+ * small rows with a status pill for trips that have ended, plus the main bottom bar.
  * Outstanding issues: The cancellation notification is sent even if the user turned
  * notifications off, because it is the confirmation they asked for.
  */
@@ -44,7 +45,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
@@ -58,7 +58,6 @@ import com.example.clasicampsite.ui.components.InfoCard
 import com.example.clasicampsite.ui.components.MainNavBar
 import com.example.clasicampsite.ui.components.MainTab
 import com.example.clasicampsite.ui.components.PillTone
-import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.ui.components.StatusPill
 import com.example.clasicampsite.ui.theme.CampsiteTheme
 import kotlinx.coroutines.launch
@@ -67,6 +66,16 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.ui.text.font.FontWeight
+import com.example.clasicampsite.model.Campsite
+import com.example.clasicampsite.ui.components.CapsLabel
+import com.example.clasicampsite.ui.components.PillChip
+import java.time.temporal.ChronoUnit
 
 /**
  * The My Reservations screen. When it opens it loads this device's reservations and lists them
@@ -98,6 +107,10 @@ fun CampSiteReservationScreen(
     var cancelMessage by remember { mutableStateOf("") }
     var reservationToCancel by remember { mutableStateOf<Reservation?>(null) }
     var cancelledReservation by remember { mutableStateOf<Reservation?>(null) }
+    /** each reservation's campsite, for the trip photos */
+    var campsitesById by remember { mutableStateOf<Map<String, Campsite>>(emptyMap()) }
+    /** the trip the CSV button was tapped on (US 01.05.02) */
+    var csvReservation by remember { mutableStateOf<Reservation?>(null) }
 
 
     val csvLauncher = rememberLauncherForActivityResult(
@@ -116,6 +129,22 @@ fun CampSiteReservationScreen(
         }
     }
 
+    val tripCsvLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        val trip = csvReservation
+        if (uri != null && trip != null) {
+            try {
+                context.contentResolver.openOutputStream(uri)?.use { stream ->
+                    stream.write(trip.toCsv().toByteArray())
+                }
+                Toast.makeText(context, "Reservation saved as CSV", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(context, "Could not save the CSV", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     LaunchedEffect(deviceId) {
         try {
             reservations = dbController.getReservationsForUser(deviceId)
@@ -124,6 +153,10 @@ fun CampSiteReservationScreen(
         } finally {
             isLoading = false
         }
+        /** photos are extras, so a campsite that fails to load just shows the placeholder */
+        campsitesById = reservations.map { it.campsiteId }.distinct().mapNotNull { id ->
+            runCatching { dbController.getCampsite(id) }.getOrNull()?.let { id to it }
+        }.toMap()
         /** a failed lottery load shouldn't hide the reservations, so it has its own try */
         try {
             wonLotteries = dbController.getWonLotteriesForUser(deviceId)
@@ -134,13 +167,38 @@ fun CampSiteReservationScreen(
 
     val active = Reservation.activeReservations(reservations, today)
     val past = Reservation.pastReservations(reservations, today)
+    val listState = rememberLazyListState()
+    /** list position of the "Recently ended" heading, so the Past chip can jump to it */
+    val pastIndex = active.size + (if (active.isEmpty()) 2 else 1)
+    val showingPast = listState.firstVisibleItemIndex >= pastIndex
 
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
         Column(
             modifier = Modifier.weight(1f).padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            ScreenHeader(title = "My trips", onBack = { navController.popBackStack() })
+            Text(
+                text = "My trips",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 16.dp).testTag("myTripsTitle")
+            )
+
+            /** Active and Past chips; tapping one scrolls the list to that part */
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PillChip(
+                    label = "Active · ${active.size}",
+                    selected = !showingPast,
+                    onClick = { coroutineScope.launch { listState.animateScrollToItem(0) } },
+                    modifier = Modifier.testTag("activeChip")
+                )
+                PillChip(
+                    label = "Past · ${past.size}",
+                    selected = showingPast,
+                    onClick = { coroutineScope.launch { listState.animateScrollToItem(pastIndex) } },
+                    modifier = Modifier.testTag("pastChip")
+                )
+            }
 
             /** lotteries this device won that still need dates picked */
             val winsToBook = wonLotteries.filter {
@@ -169,7 +227,7 @@ fun CampSiteReservationScreen(
                             onClick = { navController.navigate("available_dates/${lottery.id}") },
                             modifier = Modifier.testTag("pickDatesButton_${lottery.id}")
                         ) {
-                            Text("Pick your dates")
+                            Text("Pick dates")
                         }
                     }
                 }
@@ -194,16 +252,11 @@ fun CampSiteReservationScreen(
                 Text(errorMessage ?: "", color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("errorText"))
             } else {
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier.weight(1f).testTag("reservationsList"),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item {
-                        Text(
-                            "Active · ${active.size}",
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.padding(top = 4.dp).testTag("activeHeader")
-                        )
-                    }
+                    item { CapsLabel("Coming up", modifier = Modifier.testTag("activeHeader")) }
                     if (active.isEmpty()) {
                         item {
                             Text(
@@ -214,10 +267,15 @@ fun CampSiteReservationScreen(
                         }
                     }
                     items(active) { reservation ->
-                        ReservationCard(
-                            reservation,
+                        ActiveTripCard(
+                            reservation = reservation,
+                            campsite = campsitesById[reservation.campsiteId],
                             today = today,
-                            onClick = { navController.navigate("reservation_confirmation/${reservation.id}") },
+                            onDetails = { navController.navigate("reservation_confirmation/${reservation.id}") },
+                            onCsv = {
+                                csvReservation = reservation
+                                tripCsvLauncher.launch("reservation-${reservation.id}.csv")
+                            },
                             onCancel = if (reservation.canCancel(today)) {
                                 { reservationToCancel = reservation }
                             } else {
@@ -227,11 +285,7 @@ fun CampSiteReservationScreen(
                     }
 
                     item {
-                        Text(
-                            "Past · ${past.size}",
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.padding(top = 12.dp).testTag("pastHeader")
-                        )
+                        CapsLabel("Recently ended", modifier = Modifier.padding(top = 8.dp).testTag("pastHeader"))
                     }
                     if (past.isEmpty()) {
                         item {
@@ -243,9 +297,9 @@ fun CampSiteReservationScreen(
                         }
                     }
                     items(past) { reservation ->
-                        ReservationCard(reservation, today = today, onClick = null, onCancel = null)
+                        PastTripRow(reservation = reservation, today = today)
                     }
-                    item { Spacer(modifier = Modifier.height(8.dp)) }
+                    item { Spacer(modifier = Modifier.height(16.dp)) }
                 }
             }
         }
@@ -297,39 +351,100 @@ fun CampSiteReservationScreen(
 }
 
 /**
- * One reservation in the list, as a white card with a photo square, the campsite, dates and
- * nights, and a status pill. Active ones can be tapped and cancelled.
+ * A coming-up trip as a big card from the design: the campsite photo with an "Active · in N days"
+ * pill, the campsite, dates and nights, and Details, CSV and Cancel buttons. Tapping the card
+ * opens its confirmation.
  *
  * @param reservation the reservation to show
- * @param today today's date as yyyy-MM-dd, to tell active stays from finished ones
- * @param onClick called when the card is tapped, or null so past reservations can't be tapped
+ * @param campsite its campsite, for the photo, or null if it couldn't be loaded
+ * @param today today's date as yyyy-MM-dd
+ * @param onDetails opens the reservation's confirmation
+ * @param onCsv saves the reservation as a CSV file (US 01.05.02)
  * @param onCancel called when Cancel is tapped, or null to hide the Cancel button
  */
 @Composable
-private fun ReservationCard(
+private fun ActiveTripCard(
     reservation: Reservation,
+    campsite: Campsite?,
     today: String,
-    onClick: (() -> Unit)?,
+    onDetails: () -> Unit,
+    onCsv: () -> Unit,
     onCancel: (() -> Unit)?
 ) {
-    val (statusText, tone) = when {
-        reservation.status == "cancelled" -> "Cancelled" to PillTone.Danger
-        reservation.status == "rejected" -> "Rejected" to PillTone.Danger
-        reservation.isUpcoming(today) -> "Active" to PillTone.Primary
-        else -> "Completed" to PillTone.Neutral
-    }
-    InfoCard(
-        modifier = Modifier.testTag("reservation_${reservation.id}"),
-        onClick = onClick
+    Card(
+        onClick = onDetails,
+        modifier = Modifier.fillMaxWidth().testTag("reservation_${reservation.id}"),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, CampsiteTheme.colors.line)
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        Box {
             CampsitePhoto(
-                image = "",
-                modifier = Modifier.size(56.dp).clip(MaterialTheme.shapes.small)
+                image = campsite?.image ?: "",
+                contentDescription = "Photo of ${reservation.campsiteName}",
+                modifier = Modifier.fillMaxWidth().height(110.dp)
             )
+            StatusPill(
+                text = activeLabel(reservation, today),
+                tone = PillTone.Primary,
+                modifier = Modifier.align(Alignment.TopStart).padding(12.dp)
+            )
+        }
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(
+                reservation.campsiteName,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                "${dateRange(reservation.dates)} · ${reservation.nights()} night(s)",
+                style = MaterialTheme.typography.bodySmall,
+                color = CampsiteTheme.colors.muted
+            )
+        }
+        Row(
+            modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(onClick = onDetails, modifier = Modifier.weight(1f).height(42.dp)) {
+                Text("Details")
+            }
+            OutlinedButton(onClick = onCsv, modifier = Modifier.weight(1f).height(42.dp).testTag("tripCsvButton_${reservation.id}")) {
+                Text("CSV")
+            }
+            if (onCancel != null) {
+                OutlinedButton(
+                    onClick = onCancel,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    modifier = Modifier.weight(1f).height(42.dp).testTag("cancelButton_${reservation.id}")
+                ) {
+                    Text("Cancel")
+                }
+            }
+        }
+    }
+}
+
+/**
+ * A finished, cancelled or rejected trip as a small row with a status pill.
+ *
+ * @param reservation the reservation to show
+ * @param today today's date as yyyy-MM-dd
+ */
+@Composable
+private fun PastTripRow(reservation: Reservation, today: String) {
+    val (statusText, tone) = when {
+        reservation.status == "cancelled" -> "✕ Cancelled" to PillTone.Danger
+        reservation.status == "rejected" -> "✕ Rejected" to PillTone.Danger
+        reservation.isUpcoming(today) -> "Active" to PillTone.Primary
+        else -> "✓ Completed" to PillTone.Neutral
+    }
+    InfoCard(modifier = Modifier.testTag("reservation_${reservation.id}")) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     reservation.campsiteName,
@@ -338,29 +453,34 @@ private fun ReservationCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    "${dateRange(reservation.dates)} · ${reservation.nights()} night(s)",
+                    dateRange(reservation.dates),
                     style = MaterialTheme.typography.bodySmall,
                     color = CampsiteTheme.colors.muted
                 )
             }
             StatusPill(text = statusText, tone = tone)
         }
-        if (onCancel != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (onClick != null) {
-                    Button(onClick = onClick) {
-                        Text("Details")
-                    }
-                }
-                TextButton(
-                    onClick = onCancel,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                    modifier = Modifier.testTag("cancelButton_${reservation.id}")
-                ) {
-                    Text("Cancel")
-                }
-            }
+    }
+}
+
+/**
+ * The pill on an active trip's photo, like "Active · in 8 days" or "Active · now".
+ *
+ * @param reservation the reservation
+ * @param today today's date as yyyy-MM-dd
+ * @return the pill's words
+ */
+private fun activeLabel(reservation: Reservation, today: String): String {
+    val first = reservation.dates.minOrNull() ?: return "Active"
+    return try {
+        val days = ChronoUnit.DAYS.between(LocalDate.parse(today), LocalDate.parse(first))
+        when {
+            days <= 0 -> "Active · now"
+            days == 1L -> "Active · tomorrow"
+            else -> "Active · in $days days"
         }
+    } catch (e: Exception) {
+        "Active"
     }
 }
 

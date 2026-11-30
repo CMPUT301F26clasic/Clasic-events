@@ -1,8 +1,9 @@
 /**
- * Purpose: The app's home screen from the Campsite design. It has a search bar that opens the
- * campsite list, a scan button for campsite QR codes (US 01.12.01), a bell for notifications, a card for any lottery the user won and still needs to
- * book, hosting shortcuts (My Campsites, Register a Campground), admin moderation shortcuts for
- * admins, a row of popular campsites, and the main bottom bar (Home, Browse, Trips, Profile).
+ * Purpose: The app's home screen from the Campsite design. It has a bell for notifications, a
+ * search bar that opens the campsite list, quick chips (lottery open and popular tags), a card
+ * for any lottery the user won and still needs to book, a big featured campsite, a row of popular
+ * campsites, hosting shortcuts (My Campsites, Register a Campground), admin moderation shortcuts
+ * for admins, and the main bottom bar with the raised QR scan button (US 01.12.01).
  * Outstanding issues: None.
  */
 package com.example.clasicampsite
@@ -56,6 +57,20 @@ import com.example.clasicampsite.ui.components.RoundIconButton
 import com.example.clasicampsite.ui.components.SectionHeader
 import com.example.clasicampsite.ui.components.SmallCampsiteCard
 import com.example.clasicampsite.ui.theme.CampsiteTheme
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import com.example.clasicampsite.ui.components.CampsitePhoto
+import com.example.clasicampsite.ui.components.PillChip
+import com.example.clasicampsite.ui.components.PillTone
+import com.example.clasicampsite.ui.components.PriceText
+import com.example.clasicampsite.ui.components.RatingText
+import com.example.clasicampsite.ui.components.StatusPill
+import com.example.clasicampsite.ui.components.amenityIcon
+import java.time.LocalDate
 
 /**
  * The main home screen of clasiCampsite. The Browse, Trips and Profile tabs and the bell keep
@@ -76,6 +91,11 @@ fun HomeScreen(
     var isAdmin by remember { mutableStateOf(false) }
     var winsToBook by remember { mutableStateOf<List<Lottery>>(emptyList()) }
     var popular by remember { mutableStateOf<List<Campsite>>(emptyList()) }
+    /** the big campsite near the top: one with an open lottery, or else the best rated */
+    var featured by remember { mutableStateOf<Campsite?>(null) }
+    /** the most used campsite tags, shown as quick chips under the search bar */
+    var topTags by remember { mutableStateOf<List<String>>(emptyList()) }
+    val today = remember { LocalDate.now() }
     /** shown under the header if a scanned code isn't a campsite or the scanner can't open */
     var scanError by remember { mutableStateOf<String?>(null) }
 
@@ -93,7 +113,17 @@ fun HomeScreen(
             emptyList()
         }
         runCatching { dbController.resolveDueLotteries(allCampsites) }
-        popular = allCampsites.sortedByDescending { it.rating }.take(6)
+        val byRating = allCampsites.sortedByDescending { it.rating }
+        featured = byRating.firstOrNull { it.isLotteryOpen(today) && !it.lotteryResolved } ?: byRating.firstOrNull()
+        popular = byRating.filter { it.id != featured?.id }.take(6)
+        topTags = allCampsites.flatMap { it.tags }
+            .map { it.trim().lowercase() }
+            .filter { it.isNotBlank() }
+            .groupingBy { it }
+            .eachCount()
+            .entries.sortedByDescending { it.value }
+            .take(4)
+            .map { it.key }
         winsToBook = try {
             val reservations = dbController.getReservationsForUser(deviceId)
             dbController.getWonLotteriesForUser(deviceId).filter {
@@ -115,38 +145,24 @@ fun HomeScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "clasiCampsite Home",
+                        text = "Find your perfect",
                         style = MaterialTheme.typography.bodyMedium,
                         color = CampsiteTheme.colors.muted
                     )
                     Text(
-                        text = "Find your campsite escape",
+                        text = "Campsite escape",
                         style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    /** scan a campsite's promotional QR code to open its details (US 01.12.01) */
-                    RoundIconButton(
-                        icon = R.drawable.ic_qr,
-                        contentDescription = "Scan a campsite QR code",
-                        onClick = {
-                            scanError = null
-                            QRScanner.scan(
-                                context = context,
-                                onCampsite = { campsiteId -> navController.navigate("campsite_detail/$campsiteId") },
-                                onError = { message -> scanError = message }
-                            )
-                        },
-                        modifier = Modifier.testTag("scanQrButton")
-                    )
-                    RoundIconButton(
-                        icon = R.drawable.ic_bell,
-                        contentDescription = "Notifications",
-                        onClick = { navController.navigate("notifications") },
-                        modifier = Modifier.testTag("notificationButton")
-                    )
-                }
+                RoundIconButton(
+                    icon = R.drawable.ic_bell,
+                    contentDescription = "Notifications",
+                    onClick = { navController.navigate("notifications") },
+                    showDot = winsToBook.isNotEmpty(),
+                    modifier = Modifier.testTag("notificationButton")
+                )
             }
 
             scanError?.let { message ->
@@ -167,7 +183,7 @@ fun HomeScreen(
                 border = BorderStroke(1.dp, CampsiteTheme.colors.line)
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 18.dp),
+                    modifier = Modifier.padding(start = 18.dp, end = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -180,7 +196,53 @@ fun HomeScreen(
                     Text(
                         text = "Search campsites, places…",
                         style = MaterialTheme.typography.bodyLarge,
-                        color = CampsiteTheme.colors.muted
+                        color = CampsiteTheme.colors.muted,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_filter),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+
+            /** quick chips: each opens Browse with that chip already picked */
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item {
+                    PillChip(
+                        label = "Campsites",
+                        selected = true,
+                        icon = R.drawable.ic_tent,
+                        onClick = { navController.navigate("campsites") },
+                        modifier = Modifier.testTag("homeChip_all")
+                    )
+                }
+                item {
+                    PillChip(
+                        label = "Lottery open",
+                        selected = false,
+                        icon = R.drawable.ic_ticket,
+                        onClick = { openBrowseWith(navController, BROWSE_CHIP_LOTTERY) },
+                        modifier = Modifier.testTag("homeChip_lottery")
+                    )
+                }
+                items(topTags) { tag ->
+                    PillChip(
+                        label = tag.replaceFirstChar { it.uppercase() },
+                        selected = false,
+                        icon = amenityIcon(tag),
+                        onClick = { openBrowseWith(navController, tag) },
+                        modifier = Modifier.testTag("homeChip_$tag")
                     )
                 }
             }
@@ -191,6 +253,36 @@ fun HomeScreen(
                     onClick = { navController.navigate("available_dates/${lottery.id}") },
                     modifier = Modifier.testTag("homeLotteryWin_${lottery.id}")
                 )
+            }
+
+            featured?.let { campsite ->
+                FeaturedCampsite(
+                    campsite = campsite,
+                    lotteryOpen = campsite.isLotteryOpen(today) && !campsite.lotteryResolved,
+                    onClick = { navController.navigate("campsite_detail/${campsite.id}") },
+                    modifier = Modifier.testTag("featuredCampsite")
+                )
+            }
+
+            if (popular.isNotEmpty()) {
+                SectionHeader(
+                    title = "Popular campsites",
+                    actionLabel = "View all",
+                    onAction = { navController.navigate("campsites") },
+                    actionTag = "viewAllCampsitesButton"
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(popular, key = { it.id }) { campsite ->
+                        SmallCampsiteCard(
+                            name = campsite.name,
+                            rating = campsite.rating,
+                            price = campsite.pricePerNight,
+                            image = campsite.image,
+                            onClick = { navController.navigate("campsite_detail/${campsite.id}") },
+                            modifier = Modifier.testTag("popularCampsite_${campsite.id}")
+                        )
+                    }
+                }
             }
 
             SectionHeader(title = "Hosting")
@@ -223,27 +315,7 @@ fun HomeScreen(
                     AdminShortcut("Notification logs", "admin_notifications", "adminNotificationsButton", navController)
                 }
             }
-
-            if (popular.isNotEmpty()) {
-                SectionHeader(
-                    title = "Popular campsites",
-                    actionLabel = "View all",
-                    onAction = { navController.navigate("campsites") },
-                    actionTag = "viewAllCampsitesButton"
-                )
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(popular, key = { it.id }) { campsite ->
-                        SmallCampsiteCard(
-                            name = campsite.name,
-                            rating = campsite.rating,
-                            price = campsite.pricePerNight,
-                            image = campsite.image,
-                            onClick = { navController.navigate("campsite_detail/${campsite.id}") },
-                            modifier = Modifier.testTag("popularCampsite_${campsite.id}")
-                        )
-                    }
-                }
-            }
+            Spacer(modifier = Modifier.height(16.dp))
         }
 
         MainNavBar(
@@ -251,8 +323,62 @@ fun HomeScreen(
             selected = MainTab.Home,
             browseTag = "campsiteButton",
             tripsTag = "reservationButton",
-            profileTag = "profileButton"
+            profileTag = "profileButton",
+            onScanError = { message -> scanError = message }
         )
+    }
+}
+
+/**
+ * Opens Browse with one chip already picked, by leaving the chip on Home's back stack entry
+ * for Browse to read.
+ *
+ * @param navController used to open Browse
+ * @param chip the chip to pick: [BROWSE_CHIP_LOTTERY] or a campsite tag
+ */
+private fun openBrowseWith(navController: NavController, chip: String) {
+    navController.currentBackStackEntry?.savedStateHandle?.set(BROWSE_CHIP_KEY, chip)
+    navController.navigate("campsites")
+}
+
+/**
+ * The big campsite photo near the top of Home, with its name, place, rating and price under it.
+ *
+ * @param campsite the campsite to show
+ * @param lotteryOpen whether to put the pink "Lottery open" pill on the photo
+ * @param onClick called when it is tapped
+ * @param modifier extra modifiers such as a testTag
+ */
+@Composable
+private fun FeaturedCampsite(campsite: Campsite, lotteryOpen: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Box {
+                CampsitePhoto(
+                    image = campsite.image,
+                    contentDescription = "Photo of ${campsite.name}",
+                    modifier = Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(20.dp))
+                )
+                if (lotteryOpen) {
+                    StatusPill(
+                        text = "Lottery open",
+                        tone = PillTone.Highlight,
+                        modifier = Modifier.align(Alignment.TopStart).padding(12.dp)
+                    )
+                }
+            }
+            Row(verticalAlignment = Alignment.Top) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(campsite.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    RatingText(rating = campsite.rating, prefix = if (campsite.location.isNotBlank()) "${campsite.location} ·" else null)
+                }
+                PriceText(price = campsite.pricePerNight)
+            }
+        }
     }
 }
 

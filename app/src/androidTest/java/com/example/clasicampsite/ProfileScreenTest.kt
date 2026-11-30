@@ -145,6 +145,6 @@ class ProfileScreenTest {
         composeRule.onNodeWithTag("deleteButton").performScrollTo().performClick()
         composeRule.onNodeWithText("Delete profile?").assertIsDisplayed()
         composeRule.onNodeWithTag("confirmDeleteButton").performClick()
-        waitForText("clasiCampsite Home")
+        waitForText("Campsite escape")
     }
 }

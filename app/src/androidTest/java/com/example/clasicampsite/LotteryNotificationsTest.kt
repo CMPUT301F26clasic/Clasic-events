@@ -52,6 +52,6 @@ class LotteryNotificationsTest {
 
         composeTestRule.onNodeWithTag("backButton").assertIsDisplayed()
         composeTestRule.onNodeWithTag("notificationsTitle").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Notifications").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Alerts").assertIsDisplayed()
     }
 }

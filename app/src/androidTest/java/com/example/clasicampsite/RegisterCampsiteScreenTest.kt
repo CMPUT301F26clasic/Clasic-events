@@ -38,7 +38,7 @@ class RegisterCampsiteScreenTest {
     /** Opens the campsite registration screen from Home. */
     private fun openRegistrationScreen() {
         composeRule.onNodeWithTag("registerCampsiteButton")
-            .performClick()
+            .performScrollTo().performClick()
 
         waitForText("Register a Campground")
     }
