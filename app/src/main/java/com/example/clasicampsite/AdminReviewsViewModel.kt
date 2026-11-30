@@ -3,6 +3,11 @@
  * (US 03.10.01), and removes ones that violate app policy.
  * Outstanding issues: None.
  */
+
+/**
+ * The following code is from Google, Gemini,
+ * "Add ability for admin to remove campsite reviews that violate policy (#71)", 2026-11-30
+ */
 package com.example.clasicampsite
 
 import androidx.compose.runtime.getValue

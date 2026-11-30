@@ -3,6 +3,11 @@
  * Outstanding issues: Anyone can open this screen for now. It should only show for admins once
  * roles are added.
  */
+
+/**
+ * The following campsite removal logic and confirmation dialog are from Google, Gemini,
+ * "Add ability for admin to remove campsites (#39)", 2026-11-30
+ */
 package com.example.clasicampsite
 
 import androidx.compose.runtime.getValue

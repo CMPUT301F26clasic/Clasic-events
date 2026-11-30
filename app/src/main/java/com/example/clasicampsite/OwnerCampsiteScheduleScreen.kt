@@ -421,6 +421,12 @@ private fun GuestCard(
  * @param bookedDates the booked nights as yyyy-MM-dd
  * @param modifier extra modifiers such as a testTag
  */
+
+/**
+ * The following function is from Google, Gemini,
+ * "Add ability for campsite owner to view currently booked dates (#25)", 2026-11-30
+ */
+
 @Composable
 private fun BookedCalendar(bookedDates: List<String>, modifier: Modifier = Modifier) {
     val booked = bookedDates.toSet()

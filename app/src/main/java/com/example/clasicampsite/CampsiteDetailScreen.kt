@@ -806,6 +806,11 @@ private fun LotteryRow(site: Campsite, entrants: Int?) {
  * @param text the line
  * @param tag its testTag
  */
+
+/**
+ * The following owner/post-draw lottery join restrictions and scroll fixes are from Google, Gemini,
+ * "I want to show campsite status to prevent post-draw users from joining a campsite lottery", 2026-11-30
+ */
 @Composable
 private fun StatusLine(text: String, tag: String) {
     Text(

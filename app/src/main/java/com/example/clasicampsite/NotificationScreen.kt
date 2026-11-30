@@ -63,6 +63,11 @@ import java.util.Locale
  * @param deviceId the device ID of the user whose notifications are shown, or "" for this phone
  * @param dbController where the notifications are loaded from
  */
+
+/**
+ * The following notification loading and list UI are from Google, Gemini,
+ * "Add notifications when campsite is won or lost (#5)", 2026-11-30
+ */
 @Composable
 fun NotificationScreen(
     navController: NavController,
