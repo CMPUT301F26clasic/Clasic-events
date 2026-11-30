@@ -29,9 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.clasicampsite.ui.components.ScreenHeader
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -86,16 +86,14 @@ fun CampsiteFormScreen(navController: NavController, campsiteId: String = "") {
             .statusBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(horizontal = 20.dp, vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Button(
-            onClick = { navController.popBackStack() },
-            modifier = Modifier.testTag("backButton"),
-        ) {
-            Text("Back")
-        }
-        Text(title, fontSize = 24.sp, modifier = Modifier.testTag("campsiteFormTitle"))
+        ScreenHeader(
+            title = title,
+            onBack = { navController.popBackStack() },
+            titleTag = "campsiteFormTitle",
+        )
 
         if (!viewModel.loaded) {
             Text("Loading...")

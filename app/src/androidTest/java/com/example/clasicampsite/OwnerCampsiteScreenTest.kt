@@ -14,6 +14,7 @@ package com.example.clasicampsite
 import android.provider.Settings
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -134,6 +135,15 @@ class OwnerCampsiteScreenTest {
         /** Saving goes back to My Campsites; wait for it before checking the list. */
         waitForTag("myCampsitesTitle")
         waitForTag("myCampsiteItem")
+    }
+
+    /** US 02.01.01: the Register a campsite tile on Home opens the full register form. */
+    @Test
+    fun homeRegisterTileOpensRegisterForm() {
+        composeRule.onNodeWithTag("registerCampsiteButton").performScrollTo().performClick()
+        waitForTag("campsiteFormTitle")
+        composeRule.onNodeWithTag("campsiteFormTitle").assertTextEquals("Register Campsite")
+        composeRule.onNodeWithTag("campsitePriceField").performScrollTo().assertIsDisplayed()
     }
 
     /** US 02.03.01: My Campsites opens from Home and has a register button. */

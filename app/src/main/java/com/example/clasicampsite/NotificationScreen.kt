@@ -154,7 +154,8 @@ private enum class AlertKind { Won, NotSelected, Confirmed, Cancelled, Message, 
 private fun alertKind(notification: Map<String, Any?>): AlertKind {
     val message = (notification["message"] as? String ?: "").lowercase(Locale.US)
     return when {
-        notification["type"] == "owner_message" || notification["type"] == "entrant_message" -> AlertKind.Message
+        notification["type"] == "owner_message" || notification["type"] == "entrant_message" ||
+            notification["type"] == "waitlist_notice" -> AlertKind.Message
         notification["type"] == "shared_lottery" -> AlertKind.Shared
         "not selected" in message -> AlertKind.NotSelected
         "won" in message -> AlertKind.Won
@@ -193,7 +194,7 @@ private fun AlertCard(notification: Map<String, Any?>, zone: ZoneId, today: Loca
         AlertKind.NotSelected -> "Not selected this time" to R.drawable.ic_close
         AlertKind.Confirmed -> "Reservation confirmed" to R.drawable.ic_check
         AlertKind.Cancelled -> "Reservation update" to R.drawable.ic_close
-        AlertKind.Message -> (if (notification["type"] == "owner_message") "Message from the owner" else "Message from a camper") to R.drawable.ic_message
+        AlertKind.Message -> (if (notification["type"] == "entrant_message") "Message from a camper" else "Message from the owner") to R.drawable.ic_message
         AlertKind.Shared -> "Shared lottery" to R.drawable.ic_people
         AlertKind.Other -> "Notification" to R.drawable.ic_bell
     }

@@ -401,7 +401,8 @@ class DatabaseController {
     /**
      * Sends [message] from the campsite owner [ownerId] to the user with [deviceId], and also
      * saves who sent it and for which campsite, so sent notifications can be listed later
-     * (US 02.10.01, US 02.10.02). Entrants see it like any other notification.
+     * (US 02.10.01, US 02.10.02). It is saved with type "waitlist_notice", so the Alerts screen
+     * shows it as a message from the owner instead of guessing from its words.
      */
     suspend fun sendOwnerNotification(
         deviceId: String,
@@ -416,6 +417,7 @@ class DatabaseController {
             "sentAt" to sentAt,
             "senderId" to ownerId,
             "campsiteId" to campsiteId,
+            "type" to "waitlist_notice",
         )
         notifications.add(notification).await()
     }

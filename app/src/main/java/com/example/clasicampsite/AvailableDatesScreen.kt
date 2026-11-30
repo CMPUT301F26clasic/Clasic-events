@@ -223,6 +223,7 @@ fun AvailableDatesScreen(
                                 ) {
                                     CampsitePhoto(
                                         image = campsiteImages[id] ?: "",
+                                        sceneKey = id,
                                         modifier = Modifier.size(44.dp).clip(MaterialTheme.shapes.small)
                                     )
                                     Column(modifier = Modifier.weight(1f)) {
