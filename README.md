@@ -106,6 +106,13 @@ For design decisions, implementation details, and development notes, see our [Gi
 | 35 | 2026-11-30 | Manage Lottery redesign: told Claude the Manage Lottery page didn't match our theme and asked it to make it shorter and easier to read | UI | Maximum winners, Maximum entrants and Registration period in one compact card, calendar date pickers, entrant list as small name chips, "Message the waitlist" button, changed CSV button text. Page is shorter and matches the theme. All tests passed. | `LotteryManagementScreen.kt`, `ReservationConfirmationScreen.kt`, `CampsiteReservationScreen.kt` |
 | 36 | 2026-11-30 | Alerts: Mark all read and Decline: asked Claude to add a "Mark all read" button and a "Decline" button on lottery win alerts, based on the mockups | UI / Alerts | "Mark all read" clears the "New" tags and the bell dot; "Pick dates" and "Decline" buttons on win alerts, with Decline asking for confirmation; 2 intent tests. Alerts page matches mockup page 6. | `NotificationScreen.kt`, `HomeScreen.kt`, `DatabaseController.kt`, `LotteryManagementScreen.kt`, `AlertsScreenTest.kt` |
 
+## ChatGPT usage
+
+| # | Date | Prompt / subject | User story / issue | What was produced / used | Main files |
+|---|---|---|---|---|---|
+| 1 | 2026-11-28 | Asked ChatGPT to help implement campsite QR codes that link to campsite details, and to integrate the generated QR code into the app | US 02.02.01 | QR code generation using campsite information, integration with campsite screens and navigation, and test-case assistance. The QR codes work when scanned on another device with the app installed. | `QRCode.kt`, `CampsiteDetailScreen.kt`, `MyCampsitesScreen.kt`, `clasiCampsiteApp.kt`, `QRCodeTest.kt` |
+| 2 | 2026-11-28 | Asked ChatGPT to help owners update their campsite lottery listing and optionally set a maximum waitlist capacity, including help with tests | US 02.04.06, US 02.04.07 | Assistance with campsite data and Firestore logic for listing updates and optional capacity, plus tests for updating lottery information, setting/removing capacity, and validating capacity against current entrants. Helped debug test setup and Compose testing issues. | `Campsite.kt`, `DatabaseController.kt`, `LotteryManagementScreen.kt`, `LotteryCapacityTest.kt` |
+
 ## Google Gemini usage
 
 **Estimated comprehensiveness:** Moderate for Part 4 user stories, bug fixes, tests, and meeting summary formatting. All generated code was reviewed, integrated, and tested by the team before committing.
