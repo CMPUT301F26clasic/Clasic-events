@@ -13,6 +13,7 @@ import org.junit.Test
 /** Tests WaitlistNotice. */
 class WaitlistNoticeTest {
 
+    /** a sample waitlist notice */
     private val notice = WaitlistNotice(
         campsiteName = "Pigeon Lake Retreat",
         message = "Gates open at 3 pm on Friday.",

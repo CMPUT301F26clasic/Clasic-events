@@ -31,12 +31,16 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class JoinLotteryTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** Firestore ID of the test campsite with an open lottery */
     private val testId = "join_test_campsite"
+    /** the app's Firestore helper, used to set up and clean up test data */
     private val db = DatabaseController()
 
+    /** this emulator's device ID, the same one the app saves data under */
     private val deviceId: String = Settings.Secure.getString(
         InstrumentationRegistry.getInstrumentation().targetContext.contentResolver,
         Settings.Secure.ANDROID_ID
@@ -73,7 +77,11 @@ class JoinLotteryTest {
         }
     }
 
-    /** Waits up to 10 seconds for a node with [tag], because Firestore takes time. */
+    /**
+     * Waits up to 10 seconds for a node with [tag], because Firestore takes time.
+     *
+     * @param tag the test tag to wait for
+     */
     private fun waitForTag(tag: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()

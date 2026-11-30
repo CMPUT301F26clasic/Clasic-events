@@ -36,15 +36,23 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class SharedLotteryTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** the app's Firestore helper, used to set up and clean up test data */
     private val db = DatabaseController()
+    /** direct Firestore access, for writing test data the app has no method for */
     private val firestore = FirebaseFirestore.getInstance()
+    /** device ID of the owner who creates the shared lottery */
     private val testOwnerId = "shared_lottery_owner_${UUID.randomUUID()}"
+    /** Firestore ID of the owner's first campsite */
     private val siteOneId = "shared_site_1_${UUID.randomUUID()}"
+    /** Firestore ID of the owner's second campsite */
     private val siteTwoId = "shared_site_2_${UUID.randomUUID()}"
+    /** device ID of a different owner */
     private val otherOwnerId = "shared_lottery_other_owner_${UUID.randomUUID()}"
+    /** Firestore ID of the other owner's campsite */
     private val otherSiteId = "shared_other_site_${UUID.randomUUID()}"
     /** starts with "Aaa" so it is near the top of the other owners' list */
     private val otherSiteName = "Aaa Other Owner Shared Site"

@@ -18,12 +18,16 @@ import kotlinx.coroutines.launch
 /** Holds admin profiles screen's data. */
 class AdminProfilesViewModel : ViewModel() {
 
+    /** the Firestore helper this ViewModel loads and saves through */
     private val database = DatabaseController()
 
+    /** every saved profile, shown to the admin */
     var users by mutableStateOf(listOf<User>())
     /** owner's device ID -> how many campsites they own */
     var campsiteCounts by mutableStateOf(mapOf<String, Int>())
+    /** error or status text shown on the screen, empty when there is none */
     var message by mutableStateOf("")
+    /** true once the first load from Firestore has finished */
     var loaded by mutableStateOf(false)
 
     init {
@@ -38,7 +42,11 @@ class AdminProfilesViewModel : ViewModel() {
         }
     }
 
-    /** Deletes [user]'s profile and every campsite they own, then takes them off the list */
+    /**
+     * Deletes [user]'s profile and every campsite they own, then takes them off the list
+     *
+     * @param user the profile to delete
+     */
     fun remove(user: User) {
         viewModelScope.launch {
             try {

@@ -27,11 +27,16 @@ import java.time.LocalDate
 @RunWith(AndroidJUnit4::class)
 class ReviewsMessagesAndLogsTest {
 
+    /** the app's Firestore helper, used to set up and clean up test data */
     private val db = DatabaseController()
+    /** direct Firestore access, for writing test data the app has no method for */
     private val firestore = FirebaseFirestore.getInstance()
 
+    /** Firestore ID of the test campsite */
     private val campsiteId = "rml_test_campsite"
+    /** name of the test campsite */
     private val campsiteName = "Review Test Lakeside"
+    /** device ID of the test campsite owner */
     private val ownerId = "rml_test_owner"
     /** joined the lottery, so counts as a participant */
     private val entrantId = "rml_test_entrant"

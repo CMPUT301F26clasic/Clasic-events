@@ -13,6 +13,7 @@ import org.junit.Test
 /** Unit tests for the User model: profile checks (US 01.07.03) and new user defaults. */
 class UserTest {
 
+    /** a profile with every field filled in correctly */
     private val validUser = User(
         id = "device-1",
         name = "Bob Duncan",
@@ -20,7 +21,9 @@ class UserTest {
         phone = "123-456-7890",
     )
 
+    /** error shown for a bad email */
     private val emailError = "Enter a valid email, like name@example.com"
+    /** error shown for a bad phone number */
     private val phoneError = "Phone number must have 10 digits"
 
     /** US 01.07.03: a user with valid info has no error */

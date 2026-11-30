@@ -26,7 +26,11 @@ object ColorBlindMode {
     /** The current mode, one of the saved values in [options] */
     var mode by mutableStateOf("regular")
 
-    /** Returns the name shown for the current mode */
+    /**
+     * Returns the name shown for the current mode
+     *
+     * @return the name of the current mode, such as "None"
+     */
     fun label(): String = options.firstOrNull { it.first == mode }?.second ?: "None"
 
     /** Loads this device's saved mode from Firestore, using regular if that fails. */

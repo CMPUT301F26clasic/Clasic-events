@@ -29,20 +29,33 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ColorBlindModeTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
-    /** This emulator's device ID, the same one the app saves profiles under. */
+    /**
+     * This emulator's device ID, the same one the app saves profiles under.
+     *
+     * @return this emulator's device ID
+     */
     private fun deviceId(): String = AdminAccess.deviceId(composeRule.activity)
 
-    /** Sets this emulator's saved color blind mode, keeping its other fields. */
+    /**
+     * Sets this emulator's saved color blind mode, keeping its other fields.
+     *
+     * @param mode the saved value, such as "protanopia"
+     */
     private fun setSaved(mode: String) = runBlocking {
         FirebaseFirestore.getInstance().collection("users").document(deviceId())
             .set(mapOf("colorMode" to mode), SetOptions.merge()).await()
         Unit
     }
 
-    /** Waits up to 10 seconds for [text] to appear, because Firestore takes time. */
+    /**
+     * Waits up to 10 seconds for [text] to appear, because Firestore takes time.
+     *
+     * @param text the text to wait for
+     */
     private fun waitForText(text: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
@@ -55,7 +68,11 @@ class ColorBlindModeTest {
         waitForText("Save changes")
     }
 
-    /** Picks [mode] from the color blind dropdown. */
+    /**
+     * Picks [mode] from the color blind dropdown.
+     *
+     * @param mode the name shown in the dropdown
+     */
     private fun pick(mode: String) {
         composeRule.onNodeWithTag("colorModeButton").performScrollTo().performClick()
         composeRule.onNodeWithTag("colorMode_$mode").performClick()

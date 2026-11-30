@@ -34,7 +34,12 @@ import com.example.clasicampsite.ui.components.InfoCard
 import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.ui.theme.CampsiteTheme
 
-/** The Notify Waitlist screen for the campsite with [campsiteId]. */
+/**
+ * The Notify Waitlist screen for the campsite with [campsiteId].
+ *
+ * @param navController used to go back and to open Sent Notifications
+ * @param campsiteId the campsite whose waitlist gets the message
+ */
 @Composable
 fun NotifyWaitlistScreen(navController: NavController, campsiteId: String) {
     val viewModel: NotifyWaitlistViewModel = viewModel()

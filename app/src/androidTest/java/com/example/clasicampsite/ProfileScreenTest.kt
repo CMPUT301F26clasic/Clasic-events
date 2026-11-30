@@ -34,6 +34,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ProfileScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
@@ -58,7 +59,11 @@ class ProfileScreenTest {
         Unit
     }
 
-    /** Waits up to 10 seconds for [text] to appear, because Firestore takes a moment. */
+    /**
+     * Waits up to 10 seconds for [text] to appear, because Firestore takes a moment.
+     *
+     * @param text the text to wait for
+     */
     private fun waitForText(text: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
@@ -71,7 +76,12 @@ class ProfileScreenTest {
         waitForText("Save changes")
     }
 
-    /** Replaces the text in the field with [tag]. */
+    /**
+     * Replaces the text in the field with [tag].
+     *
+     * @param tag test tag of the text field
+     * @param text what to type
+     */
     private fun type(tag: String, text: String) {
         composeRule.onNodeWithTag(tag).performTextClearance()
         composeRule.onNodeWithTag(tag).performTextInput(text)

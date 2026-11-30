@@ -39,9 +39,11 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class OwnerCampsiteScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    /** the app's Firestore helper, used to set up and clean up test data */
     private val database = DatabaseController()
 
     /** Clears out campsites left behind by an earlier run, so the list starts short. */
@@ -74,14 +76,22 @@ class OwnerCampsiteScreenTest {
         }
     }
 
-    /** Waits up to 10 seconds for [text] to appear, because Firestore takes a moment. */
+    /**
+     * Waits up to 10 seconds for [text] to appear, because Firestore takes a moment.
+     *
+     * @param text the text to wait for
+     */
     private fun waitForText(text: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    /** Waits up to 10 seconds for the node with [tag] to appear. */
+    /**
+     * Waits up to 10 seconds for the node with [tag] to appear.
+     *
+     * @param tag the test tag to wait for
+     */
     private fun waitForTag(tag: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
@@ -91,6 +101,8 @@ class OwnerCampsiteScreenTest {
     /**
      * Waits up to 10 seconds for the campsite called [name] to load, and scrolls the
      * My Campsites list to it so it's on screen even when the owner has many campsites.
+     *
+     * @param name the campsite name on its card
      */
     private fun scrollToCampsite(name: String) {
         composeRule.waitUntil(10_000) {
@@ -103,7 +115,12 @@ class OwnerCampsiteScreenTest {
         }
     }
 
-    /** Replaces the text in the field with [tag]. */
+    /**
+     * Replaces the text in the field with [tag].
+     *
+     * @param tag test tag of the text field
+     * @param text what to type
+     */
     private fun type(tag: String, text: String) {
         composeRule.onNodeWithTag(tag).performScrollTo().performTextClearance()
         composeRule.onNodeWithTag(tag).performTextInput(text)
@@ -118,6 +135,11 @@ class OwnerCampsiteScreenTest {
     /**
      * Fills in and submits the register form with a campsite called [name] at [location].
      * [latitude] and [longitude] are optional and left blank if not given.
+     *
+     * @param name campsite name
+     * @param location campsite location
+     * @param latitude map latitude, or blank
+     * @param longitude map longitude, or blank
      */
     private fun registerCampsite(name: String, location: String, latitude: String = "", longitude: String = "") {
         composeRule.onNodeWithTag("registerCampsiteButton").performClick()
@@ -207,8 +229,11 @@ class OwnerCampsiteScreenTest {
     private companion object {
         /** Realistic campsite names the tests register, then delete. */
         const val REGISTER_NAME = "Pigeon Lake Retreat"
+        /** name given to the test campsite when it is edited */
         const val EDIT_NAME = "Sylvan Lake Pines"
+        /** name of the test campsite that gets a map location */
         const val MAP_NAME = "Waterton Shoreline Camp"
+        /** every test campsite name, so they can all be deleted afterwards */
         val TEST_NAMES = listOf(REGISTER_NAME, EDIT_NAME, MAP_NAME)
 
         /** Name starts used by older versions of these tests. */

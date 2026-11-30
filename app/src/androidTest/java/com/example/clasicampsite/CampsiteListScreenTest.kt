@@ -29,6 +29,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class CampsiteListScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -56,12 +57,21 @@ class CampsiteListScreenTest {
         composeRule.onNodeWithTag("searchField").performTextInput(text)
     }
 
-    /** Checks exactly [count] campsite cards are on screen. Only use for 2 or fewer cards. */
+    /**
+     * Checks exactly [count] campsite cards are on screen. Only use for 2 or fewer cards.
+     *
+     * @param count how many cards should be showing
+     */
     private fun assertResultCount(count: Int) {
         composeRule.onAllNodes(hasText("up to", substring = true)).assertCountEquals(count)
     }
 
-    /** Opens the filter dialog, fills in what is given, and applies it. */
+    /**
+     * Opens the filter dialog, fills in what is given, and applies it.
+     *
+     * @param location location to filter by, or blank
+     * @param guests number of guests to filter by, or blank
+     */
     private fun applyFilter(location: String = "", guests: String = "") {
         composeRule.onNodeWithTag("filterButton").performClick()
         if (location.isNotEmpty()) composeRule.onNodeWithTag("filterLocation").performTextInput(location)

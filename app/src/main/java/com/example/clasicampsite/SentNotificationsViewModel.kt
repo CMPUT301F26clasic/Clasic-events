@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 /** Loads the owner's sent notifications for the Sent Notifications screen. */
 class SentNotificationsViewModel(application: Application) : AndroidViewModel(application) {
 
+    /** the Firestore helper this ViewModel loads and saves through */
     private val database = DatabaseController()
 
     /** The phone's ID, used as the owner ID */
@@ -28,7 +29,9 @@ class SentNotificationsViewModel(application: Application) : AndroidViewModel(ap
 
     /** Each send, newest first */
     var notices by mutableStateOf<List<SentNotice>>(emptyList())
+    /** true while the list is being loaded from Firestore */
     var loading by mutableStateOf(false)
+    /** error or status text shown on the screen, empty when there is none */
     var message by mutableStateOf("")
 
     /** Gets this owner's sent notifications from Firestore. */

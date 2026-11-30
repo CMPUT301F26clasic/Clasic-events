@@ -38,13 +38,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class OwnerRejectReservationTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** Firestore ID of the test campsite */
     private val campsiteId = "ui-test-reject-camp"
+    /** name of the test campsite */
     private val campsiteName = "UI Test Reject Camp"
+    /** Firestore ID of the test reservation that gets rejected */
     private val reservationId = "ui-test-reject-res"
 
+    /** this emulator's device ID, the same one the app saves data under */
     private val deviceId: String = Settings.Secure.getString(
         InstrumentationRegistry.getInstrumentation().targetContext.contentResolver,
         Settings.Secure.ANDROID_ID
@@ -93,7 +98,11 @@ class OwnerRejectReservationTest {
             .set(mapOf("notificationsEnabled" to on), SetOptions.merge()).await()
     }
 
-    /** Reads the messages sent to this device that name the test campsite */
+    /**
+     * Reads the messages sent to this device that name the test campsite
+     *
+     * @return the text of each matching notification
+     */
     private fun messagesForTestCampsite(): List<String> = runBlocking {
         FirebaseFirestore.getInstance().collection("notifications")
             .whereEqualTo("userId", deviceId).get().await()

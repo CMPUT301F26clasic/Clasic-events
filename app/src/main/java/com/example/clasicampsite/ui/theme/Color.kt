@@ -58,23 +58,38 @@ val CampNeutralInk = Color(0xFF4A5256)
  * Uses blue and orange instead of red and green, which they mix up.
  */
 val ColorBlindBlue = Color(0xFF0072B2)
+/** pale blue behind blue pills and photo placeholders */
 val ColorBlindBlueSoft = Color(0xFFDCEBF6)
+/** text on [ColorBlindBlueSoft] */
 val ColorBlindBlueSoftInk = Color(0xFF005A8C)
+/** lighter version of [ColorBlindBlue] for dark backgrounds */
 val ColorBlindSkyBlue = Color(0xFF56B4E9)
+/** orange used instead of pink for highlights */
 val ColorBlindOrange = Color(0xFFE69F00)
+/** text on [ColorBlindOrange] */
 val ColorBlindOnOrange = Color(0xFF241800)
+/** pale orange behind highlighted pills and badges */
 val ColorBlindOrangeSoft = Color(0xFFFBEBC8)
+/** text on [ColorBlindOrangeSoft] */
 val ColorBlindOrangeSoftInk = Color(0xFF7A4E00)
 /** darker orange so stars and error text are readable on white */
 val ColorBlindAmber = Color(0xFFB86E00)
+/** vermillion used instead of red for cancel, reject and errors */
 val ColorBlindVermillion = Color(0xFFB34A00)
+/** pale vermillion behind cancelled or rejected pills */
 val ColorBlindVermillionSoft = Color(0xFFFBE2D2)
+/** text on [ColorBlindVermillionSoft] */
 val ColorBlindVermillionSoftInk = Color(0xFF8A3A00)
 
 /** tritanopia (blue-blind) colors. They mix up blue/green and yellow/violet but see red well. */
 val TritanTeal = Color(0xFF00796B)
+/** pale teal behind teal pills */
 val TritanTealSoft = Color(0xFFD2EEEA)
+/** text on [TritanTealSoft] */
 val TritanTealSoftInk = Color(0xFF00584E)
+/** lighter version of [TritanTeal] for dark backgrounds */
 val TritanTealLight = Color(0xFF4DB6AC)
+/** red used for cancel, reject and errors */
 val TritanRed = Color(0xFFC62828)
+/** lighter version of [TritanRed] for dark backgrounds */
 val TritanRedLight = Color(0xFFEF5350)

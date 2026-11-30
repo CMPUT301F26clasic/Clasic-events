@@ -37,13 +37,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class BookingTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** Firestore ID of the test lottery the device wins */
     private val testLotteryId = "ui-test-lottery"
+    /** first campsite in the test lottery */
     private val campsiteA = "ui-test-camp-a"
+    /** second campsite in the test lottery */
     private val campsiteB = "ui-test-camp-b"
 
+    /** this emulator's device ID, the same one the app saves data under */
     private val deviceId: String = Settings.Secure.getString(
         InstrumentationRegistry.getInstrumentation().targetContext.contentResolver,
         Settings.Secure.ANDROID_ID

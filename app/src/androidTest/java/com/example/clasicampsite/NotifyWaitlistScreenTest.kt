@@ -36,12 +36,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class NotifyWaitlistScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    /** the app's Firestore helper, used to set up and clean up test data */
     private val database = DatabaseController()
 
-    /** This phone's ID, which the app uses as the owner ID. */
+    /**
+     * This phone's ID, which the app uses as the owner ID.
+     *
+     * @return this emulator's device ID, used as the campsite owner
+     */
     private fun ownerId(): String =
         Settings.Secure.getString(composeRule.activity.contentResolver, Settings.Secure.ANDROID_ID)
 
@@ -83,14 +89,22 @@ class NotifyWaitlistScreenTest {
         }
     }
 
-    /** Waits up to 10 seconds for [text] to appear, because Firestore takes a moment. */
+    /**
+     * Waits up to 10 seconds for [text] to appear, because Firestore takes a moment.
+     *
+     * @param text the text to wait for
+     */
     private fun waitForText(text: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    /** Waits up to 10 seconds for the node with [tag] to appear. */
+    /**
+     * Waits up to 10 seconds for the node with [tag] to appear.
+     *
+     * @param tag the test tag to wait for
+     */
     private fun waitForTag(tag: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()

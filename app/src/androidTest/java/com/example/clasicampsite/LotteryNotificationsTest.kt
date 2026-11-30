@@ -18,6 +18,7 @@ import org.junit.Test
 /** Tests the lottery win and loss notifications (US 01.03.01). */
 class LotteryNotificationsTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeTestRule = createComposeRule()
 

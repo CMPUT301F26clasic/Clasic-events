@@ -17,11 +17,14 @@ import kotlinx.coroutines.launch
 /** Holds admin images screen's data. */
 class AdminImagesViewModel : ViewModel() {
 
+    /** the Firestore helper this ViewModel loads and saves through */
     private val database = DatabaseController()
 
     /** every uploaded profile picture and campsite promo image */
     var images by mutableStateOf(listOf<UploadedImage>())
+    /** error or status text shown on the screen, empty when there is none */
     var message by mutableStateOf("")
+    /** true once the first load from Firestore has finished */
     var loaded by mutableStateOf(false)
 
     init {
