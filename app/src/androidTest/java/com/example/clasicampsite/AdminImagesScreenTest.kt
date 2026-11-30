@@ -121,6 +121,8 @@ class AdminImagesScreenTest {
     @Test
     fun removeImageAsksFirstThenRemovesIt() {
         openAdminImages()
+        /** The remove button is below the picture, so scroll it onto the screen before tapping. */
+        composeRule.onNodeWithTag("imageList").performScrollToNode(hasTestTag("removeImageButton_$testId"))
         composeRule.onNodeWithTag("removeImageButton_$testId").performClick()
         waitForText("Remove image?")
         composeRule.onNodeWithText("Remove image?").assertIsDisplayed()

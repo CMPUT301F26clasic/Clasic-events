@@ -97,12 +97,12 @@ class SentNotificationsScreenTest {
     }
 
     /**
-     * Waits up to 10 seconds for [text] to appear, because Firestore takes a moment.
+     * Waits up to 20 seconds for [text] to appear, because Firestore takes a moment.
      *
      * @param text the text to wait for
      */
     private fun waitForText(text: String) {
-        composeRule.waitUntil(10_000) {
+        composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
@@ -166,7 +166,8 @@ class SentNotificationsScreenTest {
         waitForText("1 entrant on the waitlist")
 
         composeRule.onNodeWithTag("waitlistMessageField").performTextInput(NEW_MESSAGE)
-        composeRule.onNodeWithTag("sendWaitlistNotificationButton").performClick()
+        /** The keyboard is open after typing, so scroll the send button onto the screen first. */
+        composeRule.onNodeWithTag("sendWaitlistNotificationButton").performScrollTo().performClick()
         waitForText("Sent to 1 entrant")
 
         composeRule.onNodeWithTag("viewSentNotificationsButton").performScrollTo().performClick()

@@ -130,7 +130,10 @@ class AdminCampsitesScreenTest {
     fun tappingCampsiteOpensDetails() {
         openAdminCampsites()
         composeRule.onNodeWithText(testName).performClick()
-        waitForText("Campsite Details")
+        /** The details page no longer has a "Campsite Details" title, so wait for its name header. */
+        composeRule.waitUntil(20_000) {
+            composeRule.onAllNodesWithTag("campsiteDetailsTitle").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("campsiteName").assertIsDisplayed()
     }
 
