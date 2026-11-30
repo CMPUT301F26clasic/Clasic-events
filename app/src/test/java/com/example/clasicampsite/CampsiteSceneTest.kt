@@ -2,7 +2,9 @@
  * Purpose: Unit tests for campsiteScene, which picks the cartoon scene a campsite shows when it
  * has no uploaded photo (mockup design for US 02.01.02's optional image).
  * Outstanding issues: None known.
- * Parts of this file were written with help from Claude (Anthropic), 2026-11-29
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
  */
 package com.example.clasicampsite
 
@@ -22,13 +24,13 @@ class CampsiteSceneTest {
         R.drawable.scene_night_sky,
     )
 
-    /** The same campsite gets the same scene every time, so it looks the same on every screen. */
+    /** US 02.01.02: the same campsite gets the same scene every time, so it looks the same on every screen. */
     @Test
     fun sameCampsiteAlwaysGetsSameScene() {
         assertEquals(campsiteScene("aB3dK9xQ2"), campsiteScene("aB3dK9xQ2"))
     }
 
-    /** Every campsite ID, even a blank one, gets one of the four scenes. */
+    /** US 02.01.02: every campsite ID, even a blank one, gets one of the four scenes. */
     @Test
     fun everyIdGetsOneOfTheScenes() {
         for (id in listOf("", "a", "aB3dK9xQ2", "Pigeon Lake Retreat", "x".repeat(200))) {
@@ -36,7 +38,7 @@ class CampsiteSceneTest {
         }
     }
 
-    /** Different campsites are spread across all four scenes, not stuck on one. */
+    /** US 02.01.02: different campsites are spread across all four scenes, not stuck on one. */
     @Test
     fun differentCampsitesUseAllFourScenes() {
         val used = (1..40).map { campsiteScene("campsite-$it") }.toSet()

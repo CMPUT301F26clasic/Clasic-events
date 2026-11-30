@@ -5,6 +5,11 @@
  * details.
  * Outstanding issues: Loads every campsite at once, which is fine for a class project but slow
  * with many campsites.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic): "Explain the search bar code to me and give me comments" (AI_Usage.md
+ *   Claude #5)
+ * - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
  */
 package com.example.clasicampsite
 

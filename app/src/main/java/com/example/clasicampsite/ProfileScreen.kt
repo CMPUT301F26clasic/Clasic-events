@@ -5,6 +5,11 @@
  * bottom. Under it are the app policy and a button to delete their profile. Admins also get a
  * "View as" setting to see the app as a regular user.
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-25: Admin roles and View as (AI_Usage.md Claude #17)
+ * - Claude (Anthropic), 2026-11-27: Colour blind mode (WOW factor) (AI_Usage.md Claude #23)
+ * - Claude (Anthropic), 2026-11-29: Profile and admin screen redesign (AI_Usage.md Claude #30)
  */
 package com.example.clasicampsite
 

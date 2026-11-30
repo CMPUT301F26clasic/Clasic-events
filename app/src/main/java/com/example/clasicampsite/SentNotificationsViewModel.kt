@@ -3,7 +3,10 @@
  * the Sent Notifications screen (US 02.10.02).
  * Outstanding issues: Only shows notifications sent from the Notify Waitlist screen
  * (US 02.10.01), not automatic lottery win/lose messages.
- * Parts of this file were written with help from Claude (Anthropic), 2026-11-27
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: "Let an owner see the notifications they have sent"
+ *   (AI_Usage.md Claude #20)
  */
 package com.example.clasicampsite
 

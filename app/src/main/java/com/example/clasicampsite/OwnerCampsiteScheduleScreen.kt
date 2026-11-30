@@ -6,6 +6,13 @@
  * a month calendar of booked nights, filter chips, a card per guest with their initials, Message
  * (US 02.12.01) and Reject buttons, and a bottom sheet asking for the reason before rejecting.
  * Outstanding issues: Rejected reservations are listed under the Cancelled filter.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: "Let an owner reject a reservation with a reason" (AI_Usage.md
+ *   Claude #19)
+ * - Gemini (Google), 2026-11-30: "I want to add notifications when campsite is won or lost (#5),
+ *   owner booked dates (#25), and owner past/active/cancelled reservations (#26)" (AI_Usage.md
+ *   Gemini)
  */
 package com.example.clasicampsite
 

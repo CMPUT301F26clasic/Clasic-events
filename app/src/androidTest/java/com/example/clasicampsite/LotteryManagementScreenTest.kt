@@ -1,12 +1,13 @@
 /**
- * The following tests are from, ChatGPT, "Write me test cases for my lottery management", 2026-11-06
- */
-/**
  * Purpose: Intent tests for the lottery management screen
  * (US 02.04.05, US 02.09.01).
  *
  * Outstanding issues: Uses the real Firestore database, so it needs internet
  * and Firestore rules that allow the required reads and writes.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - ChatGPT (OpenAI), 2026-11-06: "Write me test cases for my lottery management"
+ *   (AI_Usage.md ChatGPT #4)
  */
 
 package com.example.clasicampsite

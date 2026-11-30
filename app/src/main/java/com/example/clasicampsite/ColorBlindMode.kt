@@ -3,6 +3,10 @@
  * deuteranopia or tritanopia. The theme reads it and the Profile screen changes it, so the colors
  * switch right away. It is saved with the user's profile and loaded when the app opens.
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: Colour blind mode (WOW factor) (AI_Usage.md Claude #23)
+ * - Claude (Anthropic), 2026-11-29: Profile and admin screen redesign (AI_Usage.md Claude #30)
  */
 package com.example.clasicampsite
 

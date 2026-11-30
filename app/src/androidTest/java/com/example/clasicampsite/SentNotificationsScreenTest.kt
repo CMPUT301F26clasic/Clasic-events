@@ -4,7 +4,9 @@
  * Outstanding issues: Uses the real Firestore database, so it needs internet. Before and
  * after each test it deletes this phone's campsite named CAMPSITE_NAME
  * and the notifications sent to the two test entrants.
- * Parts of this file were written with help from Claude (Anthropic), 2026-11-27
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: help writing parts of these tests (AI_Usage.md Claude #20)
  */
 package com.example.clasicampsite
 

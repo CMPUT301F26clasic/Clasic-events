@@ -3,6 +3,9 @@
  * Outstanding issues: Uses the real Firestore database, so it needs internet. Before and
  * after each test it deletes this phone's campsite named CAMPSITE_NAME
  * and the notifications sent to ENTRANT_ID.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: Owner notifies the waitlist (AI_Usage.md Claude #22)
  */
 package com.example.clasicampsite
 

@@ -4,6 +4,11 @@
  * written reviews (US 03.10.01). Removing a rating updates the campsite's average.
  * Only admins can use it; everyone else sees "Admins only" (US 03.11.01).
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-29: "Finish the remaining user stories: admin
+ *   ratings/reviews/photos, shared lotteries with other owners, campsite rules, map and calendar"
+ *   (AI_Usage.md Claude #26)
  */
 package com.example.clasicampsite
 

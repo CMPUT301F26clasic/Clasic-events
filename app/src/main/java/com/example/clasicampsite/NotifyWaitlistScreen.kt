@@ -3,7 +3,10 @@
  * campsite's lottery waitlist (US 02.10.01). Opened from the owner's campsite screen.
  * Links to the Sent Notifications screen (US 02.10.02).
  * Outstanding issues: None known.
- * Parts of this file were written with help from Claude (Anthropic), 2026-11-27, restyled 2026-11-29
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: Owner notifies the waitlist (AI_Usage.md Claude #22)
+ * - Claude (Anthropic), 2026-11-29: "Make every screen match the full-design mockups" (Claude #28)
  */
 package com.example.clasicampsite
 

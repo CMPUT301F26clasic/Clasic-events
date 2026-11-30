@@ -6,6 +6,11 @@
  * and Edit buttons. Owners can open campsite details to view its QR code (US 02.02.01) and
  * message their guests (US 02.12.01).
  * Outstanding issues: The counts load one campsite at a time, so they can take a moment to show.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - ChatGPT (OpenAI), 2026-11-28: Asked ChatGPT to help implement campsite QR codes that link to
+ *   campsite details, and to integrate the generated QR code into the app (AI_Usage.md ChatGPT #1)
+ * - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
  */
 package com.example.clasicampsite
 

@@ -3,6 +3,9 @@
  * everyone on it who hasn't turned notifications off (US 02.10.01).
  * Outstanding issues: Sends notifications one at a time, so a very long waitlist takes
  * a few seconds.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: Owner notifies the waitlist (AI_Usage.md Claude #22)
  */
 package com.example.clasicampsite
 

@@ -2,6 +2,10 @@
  * Purpose: Intent tests for admin access (US 03.11.01): only admins see the admin buttons on Home.
  * Outstanding issues: Changes this emulator's admin setting in Firestore, then sets it back to admin
  * after every test.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-25: Admin roles and View as (AI_Usage.md Claude #17)
+ * - Claude (Anthropic), 2026-11-29: Profile and admin screen redesign (AI_Usage.md Claude #30)
  */
 package com.example.clasicampsite
 

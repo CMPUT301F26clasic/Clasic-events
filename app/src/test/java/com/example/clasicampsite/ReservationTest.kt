@@ -5,6 +5,11 @@
  * cancellation confirmation message and CSV (US 01.07.02), and the owner rejecting a
  * reservation (US 02.08.01).
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-06: "Let a winner of a multi-campsite lottery choose a campsite
+ *   and dates and reserve them" (AI_Usage.md Claude #9)
+ * - Claude (Anthropic), 2026-11-24: "Let a user cancel a reservation" (AI_Usage.md Claude #13)
  */
 package com.example.clasicampsite
 

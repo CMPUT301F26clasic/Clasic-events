@@ -3,6 +3,11 @@
  * campsite's location on a map (geolocation feature, US 02.01.02). It opens the phone's maps
  * app at the location the owner set, or Google Maps in the browser if there is no maps app.
  * Outstanding issues: Only shows when the owner has set a map location for the campsite.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-29: "Finish the remaining user stories: admin
+ *   ratings/reviews/photos, shared lotteries with other owners, campsite rules, map and calendar"
+ *   (AI_Usage.md Claude #26)
  */
 package com.example.clasicampsite
 

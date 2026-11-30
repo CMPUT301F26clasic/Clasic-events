@@ -2,6 +2,12 @@
  * Purpose: Sets up the app's navigation and routes users to the appropriate screens.
  * Handles campsite deep links opened through a campsite QR code (US 02.02.01).
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-26: Removing owners and admin images (AI_Usage.md Claude #18)
+ * - Claude (Anthropic), 2026-11-27: Owner notifies the waitlist (AI_Usage.md Claude #22)
+ * - ChatGPT (OpenAI), 2026-11-28: Asked ChatGPT to help implement campsite QR codes that link to
+ *   campsite details, and to integrate the generated QR code into the app (AI_Usage.md ChatGPT #1)
  */
 package com.example.clasicampsite
 

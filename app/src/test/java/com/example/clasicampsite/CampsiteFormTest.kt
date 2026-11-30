@@ -2,7 +2,10 @@
  * Purpose: Unit tests for CampsiteForm's checks and conversion, including the promo
  * picture and map location (US 02.01.01 - US 02.01.03).
  * Outstanding issues: None known.
- * Parts of this file were written with help from Claude (Anthropic), 2026-11-03, updated 2026-11-24
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-03: help writing parts of these tests (AI_Usage.md Claude #38)
+ * - Claude (Anthropic), 2026-11-24: Campsite photo and map location (AI_Usage.md Claude #15)
  */
 package com.example.clasicampsite
 

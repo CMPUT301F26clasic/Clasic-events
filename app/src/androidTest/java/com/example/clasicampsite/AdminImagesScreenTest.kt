@@ -3,6 +3,9 @@
  * emulator an admin first, since only admins see the admin buttons (US 03.11.01).
  * Outstanding issues: Saves a test user with a profile picture and a test campsite with a promo
  * photo first, and deletes them after. Uses the real Firestore database, so it needs internet.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-26: Removing owners and admin images (AI_Usage.md Claude #18)
  */
 package com.example.clasicampsite
 

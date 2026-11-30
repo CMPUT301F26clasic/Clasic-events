@@ -6,6 +6,17 @@
  * A winner can only book once per lottery. The nights are
  * shown on an availability calendar.
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-03: "Show a lottery winner the dates they can reserve"
+ *   (AI_Usage.md Claude #8)
+ * - Claude (Anthropic), 2026-11-06: "Let a winner of a multi-campsite lottery choose a campsite
+ *   and dates and reserve them" (AI_Usage.md Claude #9)
+ * - Claude (Anthropic), 2026-11-06: "Let a winner decline their reservation" (AI_Usage.md Claude
+ *   #10)
+ * - Claude (Anthropic), 2026-11-25: "Make entrants accept the campsite rules before reserving"
+ *   (AI_Usage.md Claude #16)
+ * - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
  */
 package com.example.clasicampsite
 

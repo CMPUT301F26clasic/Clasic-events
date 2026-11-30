@@ -5,6 +5,9 @@
  * deletes the emulator's saved profile, so its admin setting is remembered and put back after every
  * test. Picking a photo opens Android's own
  * picker, which these tests can't control, so that is tested by hand.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-29: Profile and admin screen redesign (AI_Usage.md Claude #30)
  */
 package com.example.clasicampsite
 

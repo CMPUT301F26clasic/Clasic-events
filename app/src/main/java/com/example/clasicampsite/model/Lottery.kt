@@ -4,6 +4,12 @@
  * Owners make one for a single campsite by drawing winners (US 02.05.01), or one for several
  * campsites with the shared lottery screen (US 02.04.08).
  * Outstanding issues: A campsite's lottery can only be drawn once.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-03: "Show a lottery winner the dates they can reserve"
+ *   (AI_Usage.md Claude #8)
+ * - Claude (Anthropic), 2026-11-06: "Let a winner decline their reservation" (AI_Usage.md Claude
+ *   #10)
  */
 package com.example.clasicampsite.model
 

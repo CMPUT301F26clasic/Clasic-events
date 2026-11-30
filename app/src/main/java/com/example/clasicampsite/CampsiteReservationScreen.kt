@@ -9,6 +9,15 @@
  * small rows with a status pill for trips that have ended, plus the main bottom bar.
  * Outstanding issues: The cancellation notification is sent even if the user turned
  * notifications off, because it is the confirmation they asked for.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-24: "Show a user their active and past reservations" (AI_Usage.md
+ *   Claude #12)
+ * - Claude (Anthropic), 2026-11-24: "Let a user cancel a reservation" (AI_Usage.md Claude #13)
+ * - Claude (Anthropic), 2026-11-24: "Confirm a cancellation by notification and CSV" (AI_Usage.md
+ *   Claude #14)
+ * - Claude (Anthropic), 2026-11-29: Cartoon campsite pictures (AI_Usage.md Claude #29)
+ * - Claude (Anthropic), 2026-11-30: Manage Lottery redesign (AI_Usage.md Claude #34)
  */
 package com.example.clasicampsite
 

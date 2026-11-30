@@ -5,6 +5,10 @@
  * Outstanding issues: Uses the real Firestore database, so it needs internet. It saves one test
  * campsite with a lottery entrant and a reservation before each test, and removes them and their
  * messages afterwards.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-29: "Add an in-app QR scanner and a lottery start date, and write
+ *   tests for reviews, messaging and logs" (AI_Usage.md Claude #25)
  */
 package com.example.clasicampsite
 

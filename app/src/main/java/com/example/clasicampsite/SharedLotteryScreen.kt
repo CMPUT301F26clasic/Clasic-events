@@ -3,7 +3,13 @@
  * lottery: their own (US 02.04.02) and other owners' campsites (US 02.04.08). Other owners are
  * notified when their campsite is added.
  * Outstanding issues: Dates are typed as text (yyyy-MM-dd) instead of picked on a calendar.
- * Restyled to match the app's design with help from Claude (Anthropic), 2026-11-30
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-29: "Finish the remaining user stories: admin
+ *   ratings/reviews/photos, shared lotteries with other owners, campsite rules, map and calendar"
+ *   (AI_Usage.md Claude #26)
+ * - Claude (Anthropic), 2026-11-30: restyled to match the app's design
+ *   (AI_Usage.md Claude #37)
  */
 package com.example.clasicampsite
 

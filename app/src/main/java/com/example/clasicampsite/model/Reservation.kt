@@ -1,6 +1,16 @@
 /**
  * Purpose: A reservation a lottery winner makes, saved in the Firestore "reservations" collection.
  * Outstanding issues: None.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-06: "Let a winner of a multi-campsite lottery choose a campsite
+ *   and dates and reserve them" (AI_Usage.md Claude #9)
+ * - Claude (Anthropic), 2026-11-24: "Show a user their active and past reservations" (AI_Usage.md
+ *   Claude #12)
+ * - Claude (Anthropic), 2026-11-24: "Confirm a cancellation by notification and CSV" (AI_Usage.md
+ *   Claude #14)
+ * - Claude (Anthropic), 2026-11-25: "Make entrants accept the campsite rules before reserving"
+ *   (AI_Usage.md Claude #16)
  */
 package com.example.clasicampsite.model
 

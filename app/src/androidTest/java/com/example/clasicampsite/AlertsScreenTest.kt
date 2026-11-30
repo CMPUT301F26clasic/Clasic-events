@@ -3,7 +3,9 @@
  * buttons on a lottery win (US 01.03.01, US 01.04.01, US 01.04.03).
  * Outstanding issues: Uses the real Firestore database, so it needs internet. Before and after
  * each test it deletes the test user's notifications and the test lottery.
- * Parts of this file were written with help from Claude (Anthropic), 2026-11-30
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-30: Alerts: Mark all read and Decline (AI_Usage.md Claude #35)
  */
 package com.example.clasicampsite
 
@@ -31,16 +33,20 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AlertsScreenTest {
 
+    /** shows the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** the app's Firestore helper, used to add and check the test notifications and lottery */
     private val database = DatabaseController()
 
+    /** Starts each test with no leftover test notifications or lottery. */
     @Before
     fun setUp() {
         runBlocking { cleanUp() }
     }
 
+    /** Deletes the test notifications and lottery after each test. */
     @After
     fun tearDown() {
         runBlocking { cleanUp() }
@@ -63,7 +69,11 @@ class AlertsScreenTest {
         }
     }
 
-    /** Waits up to 10 seconds for something with [tag] to appear. */
+    /**
+     * Waits up to 10 seconds for something with [tag] to appear.
+     *
+     * @param tag the test tag to wait for
+     */
     private fun waitForTag(tag: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
@@ -125,6 +135,7 @@ class AlertsScreenTest {
     private companion object {
         /** A pretend user's device ID that only these tests use. */
         const val USER_ID = "intent-test-alerts-user"
+        /** A pretend lottery that only these tests use. */
         const val LOTTERY_ID = "intent-test-alerts-lottery"
     }
 }

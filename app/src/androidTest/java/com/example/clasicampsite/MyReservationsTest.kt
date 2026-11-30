@@ -4,6 +4,12 @@
  * cancellation confirmation by notification and CSV (US 01.07.02).
  * Outstanding issues: Uses the real Firestore database, so it needs internet. It saves two test
  * reservations for this device before each test and deletes them afterwards.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-24: "Show a user their active and past reservations" (AI_Usage.md
+ *   Claude #12)
+ * - Claude (Anthropic), 2026-11-24: "Confirm a cancellation by notification and CSV" (AI_Usage.md
+ *   Claude #14)
  */
 package com.example.clasicampsite
 

@@ -3,6 +3,10 @@
  * newest first, with how many entrants got each one and when (US 02.10.02).
  * Opened from My Campsites or the Notify Waitlist screen.
  * Outstanding issues: None known.
+ *
+ * AI use (prompts and outputs are listed in AI_Usage.md):
+ * - Claude (Anthropic), 2026-11-27: "Let an owner see the notifications they have sent"
+ *   (AI_Usage.md Claude #20)
  */
 package com.example.clasicampsite
 
