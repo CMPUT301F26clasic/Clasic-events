@@ -74,7 +74,7 @@ class AdminProfilesScreenTest {
         composeRule.onNodeWithTag("emailField").performTextInput("admin.test@ualberta.ca")
         composeRule.onNodeWithTag("saveButton").performScrollTo().performClick()
         waitForText("Profile saved")
-        composeRule.onNodeWithTag("backButton").performClick()
+        composeRule.onNodeWithTag("backButton").performScrollTo().performClick()
     }
 
     /** Waits for Home to show the admin button, then opens the admin profiles screen. */
@@ -82,7 +82,7 @@ class AdminProfilesScreenTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("adminProfilesButton").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("adminProfilesButton").performClick()
+        composeRule.onNodeWithTag("adminProfilesButton").performScrollTo().performClick()
     }
 
     /** Waits for the profile list to load, then scrolls it to the row containing [name]. */

@@ -1,7 +1,8 @@
 /**
  * Purpose: A month-by-month calendar of a campsite's availability (Availability Schedule
  * feature). Free nights can be tapped to pick them, nights someone already booked are crossed
- * out, and days outside the lottery are faded. Used on the Pick dates screen (US 01.04.01).
+ * out with a dashed ring, and days outside the lottery are faded. Used on the Pick dates screen
+ * (US 01.04.01).
  * Outstanding issues: Shows every month the lottery covers one under another, so a long
  * lottery means more scrolling.
  */
@@ -22,6 +23,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -135,13 +139,34 @@ private fun DayCell(
                 )
             }
         }
+    } else if (isBooked) {
+        /** booked nights get a dashed ring and a line through, like the design */
+        val ring = CampsiteTheme.colors.muted
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .drawBehind {
+                    drawCircle(
+                        color = ring,
+                        radius = size.minDimension / 2 - 1.dp.toPx(),
+                        style = Stroke(width = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 5f))),
+                    )
+                }
+                .testTag("bookedDate_$day"),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = day.dayOfMonth.toString(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = CampsiteTheme.colors.muted,
+                textDecoration = TextDecoration.LineThrough,
+            )
+        }
     } else {
         Text(
             text = day.dayOfMonth.toString(),
             style = MaterialTheme.typography.bodyMedium,
-            color = if (isBooked) scheme.error else CampsiteTheme.colors.muted.copy(alpha = 0.5f),
-            textDecoration = if (isBooked) TextDecoration.LineThrough else null,
-            modifier = if (isBooked) Modifier.testTag("bookedDate_$day") else Modifier,
+            color = CampsiteTheme.colors.muted.copy(alpha = 0.5f),
         )
     }
 }
@@ -150,19 +175,27 @@ private fun DayCell(
 @Composable
 private fun CalendarLegend() {
     val scheme = MaterialTheme.colorScheme
+    val muted = CampsiteTheme.colors.muted
     Row(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         LegendDot(color = scheme.primary, label = "Picked")
         LegendDot(color = scheme.primaryContainer, label = "Free")
-        Text(
-            "12",
-            style = MaterialTheme.typography.bodySmall,
-            color = scheme.error,
-            textDecoration = TextDecoration.LineThrough,
-        )
-        Text("Booked", style = MaterialTheme.typography.bodySmall, color = CampsiteTheme.colors.muted)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Box(
+                modifier = Modifier.size(12.dp).drawBehind {
+                    drawCircle(
+                        color = muted,
+                        radius = size.minDimension / 2 - 0.5.dp.toPx(),
+                        style = Stroke(width = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f, 3f))),
+                    )
+                }
+            )
+            Text("Booked", style = MaterialTheme.typography.bodySmall, color = muted)
+        }
+        Text("7", style = MaterialTheme.typography.bodySmall, color = muted.copy(alpha = 0.5f))
+        Text("Not in lottery", style = MaterialTheme.typography.bodySmall, color = muted)
     }
 }
 

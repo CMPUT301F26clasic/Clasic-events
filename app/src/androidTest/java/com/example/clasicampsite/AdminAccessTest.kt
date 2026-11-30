@@ -63,9 +63,9 @@ class AdminAccessTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("adminProfilesButton").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("adminProfilesButton").assertIsDisplayed()
-        composeRule.onNodeWithTag("adminCampsitesButton").assertIsDisplayed()
-        composeRule.onNodeWithTag("adminImagesButton").assertIsDisplayed()
+        composeRule.onNodeWithTag("adminProfilesButton").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("adminCampsitesButton").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("adminImagesButton").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("myCampsitesButton").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("campsiteButton").assertIsDisplayed()
     }

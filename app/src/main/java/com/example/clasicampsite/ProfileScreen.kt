@@ -1,10 +1,10 @@
 /**
  * Purpose: The user's profile screen, laid out like the Campsite design: a header with their
  * picture and name, a card to edit their name, email and phone, and a settings card to turn
- * notifications off, pick a color blind mode, open the app policy, and delete their profile.
- * Admins also get a "View as" setting to see the app as a regular user.
- * Outstanding issues: The design's "Switch to owner mode" row isn't built, since everyone can
- * already use the owner features.
+ * notifications off, pick a color blind mode, switch to owner mode (My Campsites), open the app
+ * policy, and delete their profile. Admins also get a "View as" setting to see the app as a
+ * regular user.
+ * Outstanding issues: None.
  */
 package com.example.clasicampsite
 
@@ -50,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -285,6 +284,17 @@ fun ProfileScreen(navController: NavController) {
                         HorizontalDivider(color = CampsiteTheme.colors.line)
                     }
 
+                    /** owners manage their campsites from My Campsites, like the design's owner mode */
+                    SettingRow(
+                        title = "Switch to owner mode",
+                        subtitle = "Your campsites, lotteries and bookings",
+                        onClick = { navController.navigate("my_campsites") },
+                        rowTag = "ownerModeButton",
+                    ) {
+                        Chevron()
+                    }
+                    HorizontalDivider(color = CampsiteTheme.colors.line)
+
                     SettingRow(
                         title = "App policy and guidelines",
                         onClick = { navController.navigate("policy") },
@@ -332,7 +342,8 @@ fun ProfileScreen(navController: NavController) {
 }
 
 /**
- * A labelled text box from the details card: the label sits above a soft, rounded box.
+ * A labelled text box from the details card: the label sits above a round pill-shaped box,
+ * like the design.
  *
  * @param label the words above the box
  * @param value what is typed in the box
@@ -354,11 +365,11 @@ private fun ProfileField(
         onValueChange = onValueChange,
         singleLine = true,
         placeholder = { if (placeholder != null) Text(placeholder) },
-        shape = MaterialTheme.shapes.medium,
+        shape = CircleShape,
         colors = OutlinedTextFieldDefaults.colors(
-            unfocusedContainerColor = CampsiteTheme.colors.highlightSoft,
-            focusedContainerColor = CampsiteTheme.colors.highlightSoft,
-            unfocusedBorderColor = Color.Transparent,
+            unfocusedContainerColor = MaterialTheme.colorScheme.background,
+            focusedContainerColor = MaterialTheme.colorScheme.background,
+            unfocusedBorderColor = CampsiteTheme.colors.line,
         ),
         modifier = Modifier.fillMaxWidth().testTag(tag),
     )

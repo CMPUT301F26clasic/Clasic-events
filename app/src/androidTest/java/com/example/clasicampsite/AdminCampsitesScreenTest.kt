@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.clasicampsite.data.DatabaseController
 import com.google.firebase.firestore.FirebaseFirestore
@@ -80,7 +81,7 @@ class AdminCampsitesScreenTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("adminCampsitesButton").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("adminCampsitesButton").performClick()
+        composeRule.onNodeWithTag("adminCampsitesButton").performScrollTo().performClick()
         waitForText("All campsites")
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("adminCampsiteList").fetchSemanticsNodes().isNotEmpty()
@@ -113,8 +114,8 @@ class AdminCampsitesScreenTest {
     fun backButtonReturnsHome() {
         openAdminCampsites()
         composeRule.onNodeWithTag("backButton").performClick()
-        waitForText("clasiCampsite Home")
-        composeRule.onNodeWithText("clasiCampsite Home").assertIsDisplayed()
+        waitForText("Campsite escape")
+        composeRule.onNodeWithText("Campsite escape").assertIsDisplayed()
     }
 
     /** US 03.04.01: tapping a campsite opens its details. May fail until getCampsite() reads dates safely. */

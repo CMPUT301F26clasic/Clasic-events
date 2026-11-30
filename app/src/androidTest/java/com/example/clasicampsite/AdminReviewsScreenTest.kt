@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.clasicampsite.data.DatabaseController
 import com.google.firebase.firestore.FirebaseFirestore
@@ -113,7 +114,7 @@ class AdminReviewsScreenTest {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("adminReviewsButton").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("adminReviewsButton").performClick()
+        composeRule.onNodeWithTag("adminReviewsButton").performScrollTo().performClick()
         waitForText("All campsite reviews")
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("adminReviewList").fetchSemanticsNodes().isNotEmpty()
