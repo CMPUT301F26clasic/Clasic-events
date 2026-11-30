@@ -1,9 +1,9 @@
 /**
  * Purpose: The user's profile screen, laid out like the Campsite design: a header with their
- * picture and name, a card to edit their name, email and phone, and a settings card to turn
- * notifications off, pick a color blind mode, switch to owner mode (My Campsites), open the app
- * policy, and delete their profile. Admins also get a "View as" setting to see the app as a
- * regular user.
+ * picture and name, then one card to edit their name, email and phone, turn notifications off,
+ * pick a color blind mode and switch to owner mode (My Campsites), with Save changes at the
+ * bottom. Under it are the app policy and a button to delete their profile. Admins also get a
+ * "View as" setting to see the app as a regular user.
  * Outstanding issues: None.
  */
 package com.example.clasicampsite
@@ -105,6 +105,7 @@ fun ProfileScreen(navController: NavController) {
             modifier = Modifier
                 .weight(1f)
                 .imePadding()
+                .padding(bottom = 40.dp)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -194,28 +195,13 @@ fun ProfileScreen(navController: NavController) {
             if (!viewModel.loaded) {
                 Text("Loading...")
             } else {
-                /** details card: name, email, phone and the save button */
+                /** details card: name, email, phone, then the settings, then the save button */
                 InfoCard {
                     ProfileField("Name", viewModel.name, { viewModel.name = it }, "nameField")
                     ProfileField("Email", viewModel.email, { viewModel.email = it }, "emailField", "name@example.com")
                     ProfileField("Phone (optional)", viewModel.phone, { viewModel.phone = it }, "phoneField", "780-555-0123")
-                    Button(
-                        onClick = { viewModel.save() },
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("saveButton"),
-                    ) {
-                        Text("Save changes")
-                    }
-                    if (viewModel.message.isNotBlank()) {
-                        Text(
-                            viewModel.message,
-                            color = if (viewModel.message == "Profile saved") MaterialTheme.colorScheme.onSurface
-                            else MaterialTheme.colorScheme.error,
-                        )
-                    }
-                }
+                    HorizontalDivider(color = CampsiteTheme.colors.line, modifier = Modifier.padding(top = 8.dp))
 
-                /** settings card: one row per setting, split by thin lines */
-                InfoCard {
                     SettingRow(title = "Notifications") {
                         Switch(
                             checked = viewModel.notificationsEnabled,
@@ -225,7 +211,7 @@ fun ProfileScreen(navController: NavController) {
                     }
                     HorizontalDivider(color = CampsiteTheme.colors.line)
 
-                    /** tapping the row opens the 4 color blind modes; changes show right away */
+                    /** tapping the row opens the 4 color blind modes; a pick shows and saves right away */
                     Box {
                         SettingRow(
                             title = "Colour-blind mode",
@@ -241,7 +227,7 @@ fun ProfileScreen(navController: NavController) {
                                 DropdownMenuItem(
                                     text = { Text(label) },
                                     onClick = {
-                                        ColorBlindMode.mode = value
+                                        viewModel.setColorMode(value)
                                         colorMenuOpen = false
                                     },
                                     modifier = Modifier.testTag("colorMode_$value"),
@@ -293,8 +279,24 @@ fun ProfileScreen(navController: NavController) {
                     ) {
                         Chevron()
                     }
-                    HorizontalDivider(color = CampsiteTheme.colors.line)
 
+                    Button(
+                        onClick = { viewModel.save() },
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("saveButton"),
+                    ) {
+                        Text("Save changes")
+                    }
+                    if (viewModel.message.isNotBlank()) {
+                        Text(
+                            viewModel.message,
+                            color = if (viewModel.message == "Profile saved") MaterialTheme.colorScheme.onSurface
+                            else MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+
+                /** app policy sits in its own card under Save changes */
+                InfoCard {
                     SettingRow(
                         title = "App policy and guidelines",
                         onClick = { navController.navigate("policy") },
