@@ -446,12 +446,17 @@ class DatabaseController {
      * @param campsiteName the campsite named in the message
      * @param entrantUserIds everyone who was in the lottery
      * @param winnerUserIds the entrants who won
+     * @param lotteryId the lottery that was drawn. When given, the notification is saved as a
+     * "lottery_result" with this ID, so the Alerts screen can open date picking or decline it.
+     * @param campsiteId the campsite, for a single-campsite lottery, or "" for a shared one
      * @return how many entrants were skipped because they turned notifications off
      */
     suspend fun sendLotteryOutcomeNotifications(
         campsiteName: String,
         entrantUserIds: List<String>,
         winnerUserIds: List<String>,
+        lotteryId: String = "",
+        campsiteId: String = "",
     ): Int {
         val distinctEntrants = entrantUserIds.distinct()
         val winnerSet = winnerUserIds.toSet()
@@ -460,20 +465,47 @@ class DatabaseController {
         for (userId in distinctEntrants) {
             if (!wantsNotifications(userId)) {
                 skipped++
-            } else if (userId in winnerSet) {
-                sendNotification(
-                    deviceId = userId,
-                    message = "Congrats! You won the lottery for $campsiteName. " +
-                        "Open Reservations to pick your dates.",
-                )
+                continue
+            }
+            val message = if (userId in winnerSet) {
+                "Congrats! You won the lottery for $campsiteName. Open Reservations to pick your dates."
             } else {
-                sendNotification(
-                    deviceId = userId,
-                    message = "Sorry, you were not selected in the lottery for $campsiteName.",
-                )
+                "Sorry, you were not selected in the lottery for $campsiteName."
+            }
+            if (lotteryId.isBlank()) {
+                sendNotification(deviceId = userId, message = message)
+            } else {
+                notifications.add(
+                    hashMapOf(
+                        "userId" to userId,
+                        "message" to message,
+                        "sentAt" to System.currentTimeMillis(),
+                        "type" to "lottery_result",
+                        "lotteryId" to lotteryId,
+                        "campsiteId" to campsiteId,
+                        "campsiteName" to campsiteName,
+                    )
+                ).await()
             }
         }
         return skipped
+    }
+
+    /**
+     * Marks every notification sent to [userId] as read, so the Alerts screen stops showing them
+     * as NEW and the bell on Home loses its dot.
+     *
+     * @param userId the user's device ID
+     */
+    suspend fun markNotificationsRead(userId: String) {
+        val unread = notifications.whereEqualTo("userId", userId).get().await()
+            .documents.filter { it.getBoolean("read") != true }
+        /** a Firestore batch holds at most 500 writes */
+        for (chunk in unread.chunked(400)) {
+            val batch = FirebaseFirestore.getInstance().batch()
+            chunk.forEach { batch.update(it.reference, "read", true) }
+            batch.commit().await()
+        }
     }
 
     /** Fetches all entrants for a specific campsite lottery */
@@ -739,6 +771,7 @@ class DatabaseController {
             campsiteName = lottery.title.ifBlank { "shared lottery" },
             entrantUserIds = entrantIds,
             winnerUserIds = pickedWinners,
+            lotteryId = lottery.id,
         )
         return pickedWinners
     }

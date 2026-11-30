@@ -2,9 +2,11 @@
  * Purpose: The Alerts screen from the Campsite design. Shows the user's in-app notifications,
  * newest first and split into Today and Earlier: lottery wins and losses (#5, US 01.03.01),
  * reservation updates, and messages between owners and campers (US 02.12.01, US 01.14.01).
- * Each card gets a coloured icon for its kind, and a win has a button to go pick dates.
- * Outstanding issues: There is no read/unread state saved, so "New" just means sent in the last
- * day.
+ * Each card gets a coloured icon for its kind. A win the user hasn't booked yet has buttons to
+ * pick dates or decline the spot (US 01.04.01, US 01.04.03). Unread alerts say NEW until the user
+ * taps Mark all read.
+ * Outstanding issues: Alerts sent before read/unread was added show as NEW until marked read.
+ * Mark all read and Decline were added with help from Claude (Anthropic), 2026-11-30
  */
 package com.example.clasicampsite
 
@@ -25,16 +27,20 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +52,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.clasicampsite.data.DatabaseController
+import com.example.clasicampsite.model.Reservation
 import com.example.clasicampsite.ui.components.CapsLabel
 import com.example.clasicampsite.ui.components.InfoCard
 import com.example.clasicampsite.ui.components.ScreenHeader
@@ -55,6 +62,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 /**
  * Shows this user's notifications, newest first, like lottery wins and losses (US 01.03.01).
@@ -76,6 +84,13 @@ fun NotificationScreen(
 ) {
     var notifications by remember { mutableStateOf<List<Map<String, Any?>>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
+    /** lotteries this user won and hasn't booked or declined yet (US 01.04.01) */
+    var openWins by remember { mutableStateOf<Set<String>>(emptySet()) }
+    /** wins declined on this screen, so their card can say so (US 01.04.03) */
+    var declinedHere by remember { mutableStateOf<Set<String>>(emptySet()) }
+    /** the win (lottery ID and campsite name) waiting for the user to confirm Decline */
+    var declineTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
+    val coroutineScope = rememberCoroutineScope()
 
     /**
      * The app's "notifications" route doesn't pass an ID, so fall back to this phone's ID
@@ -92,6 +107,13 @@ fun NotificationScreen(
         try {
             isLoading = true
             notifications = dbController.getNotifications(userId)
+            openWins = runCatching {
+                val reservations = dbController.getReservationsForUser(userId)
+                dbController.getWonLotteriesForUser(userId)
+                    .filter { it.isWinner(userId) && !Reservation.hasActiveReservationFor(reservations, it.id) }
+                    .map { it.id }
+                    .toSet()
+            }.getOrDefault(emptySet())
         } catch (_: Exception) {
             notifications = emptyList()
         } finally {
@@ -111,7 +133,21 @@ fun NotificationScreen(
             title = "Alerts",
             onBack = { navController.popBackStack() },
             titleTag = "notificationsTitle",
-        )
+        ) {
+            if (notifications.any { it["read"] != true }) {
+                TextButton(
+                    onClick = {
+                        coroutineScope.launch {
+                            runCatching { dbController.markNotificationsRead(userId) }
+                                .onSuccess { notifications = notifications.map { it + ("read" to true) } }
+                        }
+                    },
+                    modifier = Modifier.testTag("markAllReadButton"),
+                ) {
+                    Text("Mark all read")
+                }
+            }
+        }
 
         when {
             isLoading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -132,18 +168,59 @@ fun NotificationScreen(
                 if (todayItems.isNotEmpty()) {
                     item { CapsLabel("Today") }
                     items(todayItems) { notification ->
-                        AlertCard(notification, zone, today, onPickDates = { navController.navigate(it) })
+                        AlertCard(
+                            notification, zone, today, openWins, declinedHere,
+                            onPickDates = { navController.navigate(it) },
+                            onDecline = { id, name -> declineTarget = id to name },
+                        )
                     }
                 }
                 if (earlierItems.isNotEmpty()) {
                     item { CapsLabel("Earlier", modifier = Modifier.padding(top = 4.dp)) }
                     items(earlierItems) { notification ->
-                        AlertCard(notification, zone, today, onPickDates = { navController.navigate(it) })
+                        AlertCard(
+                            notification, zone, today, openWins, declinedHere,
+                            onPickDates = { navController.navigate(it) },
+                            onDecline = { id, name -> declineTarget = id to name },
+                        )
                     }
                 }
                 item { Spacer(modifier = Modifier.height(12.dp)) }
             }
         }
+    }
+
+    /** US 01.04.03: confirm before giving up a won spot */
+    declineTarget?.let { (lotteryId, name) ->
+        AlertDialog(
+            onDismissRequest = { declineTarget = null },
+            title = { Text("Decline your spot?") },
+            text = {
+                Text("You'll give up your spot" + (if (name.isNotBlank()) " at $name" else "") + ". You can't undo this.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        declineTarget = null
+                        coroutineScope.launch {
+                            runCatching { dbController.declineLottery(lotteryId, userId) }
+                                .onSuccess {
+                                    openWins = openWins - lotteryId
+                                    declinedHere = declinedHere + lotteryId
+                                }
+                        }
+                    },
+                    modifier = Modifier.testTag("confirmDeclineWinButton"),
+                ) {
+                    Text("Decline", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { declineTarget = null }) {
+                    Text("Keep it")
+                }
+            },
+        )
     }
 }
 
@@ -181,16 +258,27 @@ private fun sentDay(notification: Map<String, Any?>, zone: ZoneId): LocalDate =
     Instant.ofEpochMilli((notification["sentAt"] as? Long) ?: 0L).atZone(zone).toLocalDate()
 
 /**
- * One alert: a coloured icon, a bold title, the message, and when it was sent. A lottery win
- * also gets a "Pick dates" button.
+ * One alert: a coloured icon, a bold title, the message, and when it was sent. A win the user
+ * hasn't booked or declined yet also gets "Pick dates" and "Decline" buttons.
  *
  * @param notification the notification's Firestore fields
  * @param zone the phone's time zone
  * @param today today's date, to show a time for today's alerts and a date for older ones
+ * @param openWins IDs of lotteries this user won and hasn't booked or declined
+ * @param declinedHere IDs of lotteries declined on this screen
  * @param onPickDates called with the route to the date picking screen for a win
+ * @param onDecline called with the lottery ID and campsite name when Decline is tapped
  */
 @Composable
-private fun AlertCard(notification: Map<String, Any?>, zone: ZoneId, today: LocalDate, onPickDates: (String) -> Unit) {
+private fun AlertCard(
+    notification: Map<String, Any?>,
+    zone: ZoneId,
+    today: LocalDate,
+    openWins: Set<String>,
+    declinedHere: Set<String>,
+    onPickDates: (String) -> Unit,
+    onDecline: (String, String) -> Unit,
+) {
     val kind = alertKind(notification)
     val scheme = MaterialTheme.colorScheme
     val extras = CampsiteTheme.colors
@@ -217,9 +305,12 @@ private fun AlertCard(notification: Map<String, Any?>, zone: ZoneId, today: Loca
     } else {
         sent.format(DateTimeFormatter.ofPattern("MMM d", Locale.US))
     }
-    val isNew = System.currentTimeMillis() - sentAt < 24L * 60 * 60 * 1000
+    /** NEW until the user taps Mark all read */
+    val isNew = notification["read"] != true
     val campsiteName = notification["campsiteName"] as? String ?: ""
     val campsiteId = notification["campsiteId"] as? String ?: ""
+    /** single-campsite lotteries use the campsite's ID; shared ones save their own lottery ID */
+    val lotteryId = (notification["lotteryId"] as? String)?.ifBlank { null } ?: campsiteId
 
     InfoCard(modifier = Modifier.testTag("notificationItem")) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -242,11 +333,38 @@ private fun AlertCard(notification: Map<String, Any?>, zone: ZoneId, today: Loca
                     color = extras.muted.copy(alpha = 0.8f),
                 )
                 if (kind == AlertKind.Won) {
-                    Button(
-                        onClick = { onPickDates(if (campsiteId.isNotBlank()) "available_dates/$campsiteId" else "reservations") },
-                        modifier = Modifier.padding(top = 4.dp).height(40.dp).testTag("pickDatesButton"),
-                    ) {
-                        Text("Pick dates")
+                    when {
+                        /** older alerts don't say which lottery, so they just open Trips */
+                        lotteryId.isBlank() -> Button(
+                            onClick = { onPickDates("reservations") },
+                            modifier = Modifier.padding(top = 4.dp).height(40.dp).testTag("pickDatesButton"),
+                        ) {
+                            Text("Pick dates")
+                        }
+                        lotteryId in declinedHere -> Text(
+                            "You gave up this spot.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = extras.muted,
+                            modifier = Modifier.testTag("declinedWinText"),
+                        )
+                        /** US 01.04.01 pick nights, US 01.04.03 or give the spot up */
+                        lotteryId in openWins -> Row(
+                            modifier = Modifier.padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Button(
+                                onClick = { onPickDates("available_dates/$lotteryId") },
+                                modifier = Modifier.height(40.dp).testTag("pickDatesButton"),
+                            ) {
+                                Text("Pick dates")
+                            }
+                            OutlinedButton(
+                                onClick = { onDecline(lotteryId, campsiteName) },
+                                modifier = Modifier.height(40.dp).testTag("declineWinButton"),
+                            ) {
+                                Text("Decline")
+                            }
+                        }
                     }
                 }
             }

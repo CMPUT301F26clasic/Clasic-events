@@ -90,6 +90,8 @@ fun HomeScreen(
     val deviceId = AdminAccess.deviceId(context)
     var isAdmin by remember { mutableStateOf(false) }
     var winsToBook by remember { mutableStateOf<List<Lottery>>(emptyList()) }
+    /** true if any alert hasn't been marked read yet, to show the dot on the bell */
+    var hasUnread by remember { mutableStateOf(false) }
     var popular by remember { mutableStateOf<List<Campsite>>(emptyList()) }
     /** the big campsite near the top: one with an open lottery, or else the best rated */
     var featured by remember { mutableStateOf<Campsite?>(null) }
@@ -132,6 +134,8 @@ fun HomeScreen(
         } catch (e: Exception) {
             emptyList()
         }
+        hasUnread = runCatching { dbController.getNotifications(deviceId).any { it["read"] != true } }
+            .getOrDefault(false)
     }
 
     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
@@ -160,7 +164,7 @@ fun HomeScreen(
                     icon = R.drawable.ic_bell,
                     contentDescription = "Notifications",
                     onClick = { navController.navigate("notifications") },
-                    showDot = winsToBook.isNotEmpty(),
+                    showDot = winsToBook.isNotEmpty() || hasUnread,
                     modifier = Modifier.testTag("notificationButton")
                 )
             }
