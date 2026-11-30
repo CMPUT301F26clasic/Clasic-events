@@ -26,18 +26,26 @@ import java.io.ByteArrayOutputStream
 /** Holds Profile screen's data. */
 class ProfileViewModel(application: Application) : AndroidViewModel(application) {
 
+    /** the Firestore helper this ViewModel loads and saves through */
     private val database = DatabaseController()
 
     /** This device's ID */
     @SuppressLint("HardwareIds")
     val deviceId: String = Settings.Secure.getString(application.contentResolver, Settings.Secure.ANDROID_ID)
 
+    /** the name typed into the profile */
     var name by mutableStateOf("")
+    /** the email typed into the profile */
     var email by mutableStateOf("")
+    /** the optional phone number typed into the profile */
     var phone by mutableStateOf("")
+    /** false when the user opted out of notifications (US 01.10.01) */
     var notificationsEnabled by mutableStateOf(true)
+    /** the profile picture as Base64 text, empty when there is none */
     var profileImage by mutableStateOf("")
+    /** result of the last save or delete, shown under the form */
     var message by mutableStateOf("")
+    /** true once the first load from Firestore has finished */
     var loaded by mutableStateOf(false)
 
     /** Whether this user is an admin. Only shown, never edited here (set in Firebase). */
@@ -102,6 +110,8 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
     /**
      * Shrinks the picture at [uri] to 300 pixels wide and stores it as text, so it can be saved
      * in Firestore with the rest of the profile when Save changes is pressed.
+     *
+     * @param uri the picture the user picked
      */
     fun setImage(uri: Uri) {
         val input = getApplication<Application>().contentResolver.openInputStream(uri) ?: return
@@ -116,7 +126,11 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         profileImage = Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
     }
 
-    /** Deletes device's profile, then runs [onDeleted] */
+    /**
+     * Deletes device's profile, then runs [onDeleted]
+     *
+     * @param onDeleted called after the profile is deleted
+     */
     fun delete(onDeleted: () -> Unit) {
         viewModelScope.launch {
             try {

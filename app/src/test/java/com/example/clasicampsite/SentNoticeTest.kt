@@ -17,6 +17,7 @@ import java.time.ZonedDateTime
 /** Tests SentNotice. */
 class SentNoticeTest {
 
+    /** a sample notification message */
     private val message = "Pigeon Lake Retreat: Gates open at 3 pm on Friday."
 
     /**

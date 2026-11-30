@@ -16,6 +16,7 @@ import java.time.LocalDate
 /** Tests showing an owner the booked dates of their campsite (US 02.06.01). */
 class OwnerBookedDatesTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeTestRule = createComposeRule()
 

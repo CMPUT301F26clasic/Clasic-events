@@ -14,7 +14,9 @@ import java.time.LocalDate
 /** Tests Campsite.isLotteryOpen. */
 class LotteryPeriodTest {
 
+    /** first day of the test registration period */
     private val opens = LocalDate.of(2027, 4, 1)
+    /** last day of the test registration period */
     private val closes = LocalDate.of(2027, 4, 30)
 
     /**

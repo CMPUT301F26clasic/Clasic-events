@@ -33,10 +33,13 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AdminCampsitesScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    /** Firestore ID of the test campsite */
     private val testId = "admin_test_campsite"
+    /** name of the test campsite shown in the list */
     private val testName = "Admin Test Campsite"
 
     /** Saves a known campsite in Firestore and makes this emulator an admin. */
@@ -66,7 +69,11 @@ class AdminCampsitesScreenTest {
         DatabaseController().deleteCampsite(testId)
     }
 
-    /** Wait 10s because Firestore takes time. */
+    /**
+     * Wait 10s because Firestore takes time.
+     *
+     * @param text the text to wait for
+     */
     private fun waitForText(text: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()

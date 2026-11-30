@@ -37,14 +37,21 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AdminReviewsScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    /** Firestore ID of the campsite the test reviews are on */
     private val testCampsiteId = "admin_review_test_site"
+    /** name of the campsite the test reviews are on */
     private val testCampsiteName = "Review Moderation Site"
+    /** device ID of the user who left the bad star rating */
     private val testReviewerId = "bad_reviewer_001"
+    /** comment saved with the bad star rating */
     private val testComment = "Spam link violating policy"
+    /** device ID of the user who wrote the bad review */
     private val testWriterId = "bad_writer_001"
+    /** text of the bad written review */
     private val testReviewText = "Rude review that breaks the app policy"
 
     /** Makes this emulator an admin and creates a test campsite with a rating and a written review. */

@@ -64,7 +64,12 @@ import com.example.clasicampsite.ui.components.MainTab
 import com.example.clasicampsite.ui.components.RoundIconButton
 import com.example.clasicampsite.ui.theme.CampsiteTheme
 
-/** Turns picture saved as Base64 text back into an image, or null if there is none. */
+/**
+ * Turns picture saved as Base64 text back into an image, or null if there is none.
+ *
+ * @param text the picture as Base64 text
+ * @return the picture, or null if there is none
+ */
 fun decodePicture(text: String): ImageBitmap? {
     if (text.isEmpty()) return null
     val bytes = Base64.decode(text, Base64.NO_WRAP)
@@ -75,6 +80,7 @@ fun decodePicture(text: String): ImageBitmap? {
  * Returns up to two initials from [name] for the avatar circle, or "?" if there is no name.
  *
  * @param name the user's name, e.g. "Manush Patel" gives "MP"
+ * @return up to two capital letters, or "?"
  */
 fun initials(name: String): String {
     val letters = name.trim().split(" ").filter { it.isNotBlank() }.take(2).map { it.first().uppercaseChar() }

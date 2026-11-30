@@ -42,14 +42,20 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class LotteryManagementScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createComposeRule()
+    /** direct Firestore access, for writing test data the app has no method for */
     private val firestore = FirebaseFirestore.getInstance()
 
     /** Unique campsite ID so tests do not interfere with existing data. */
     private val testCampsiteId = "lottery_test_${UUID.randomUUID()}"
 
-    /** Waits up to 10 seconds for [text] to appear, because Firestore takes time. */
+    /**
+     * Waits up to 10 seconds for [text] to appear, because Firestore takes time.
+     *
+     * @param text the text to wait for
+     */
     private fun waitForText(text: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
@@ -112,13 +118,22 @@ class LotteryManagementScreenTest {
         waitForText("Manage Lottery")
     }
 
-    /** Replaces the contents of a text field with [text]. */
+    /**
+     * Replaces the contents of a text field with [text].
+     *
+     * @param tag test tag of the text field
+     * @param text what to type
+     */
     private fun type(tag: String, text: String) {
         composeRule.onNodeWithTag(tag).performTextClearance()
         composeRule.onNodeWithTag(tag).performTextInput(text)
     }
 
-    /** Adds a test user and lottery entrant to Firestore. */
+    /**
+     * Adds a test user and lottery entrant to Firestore.
+     *
+     * @param name name of the test entrant
+     */
     private fun addTestEntrant(name: String): Unit {
         runBlocking {
             val userId = "lottery_test_user_${UUID.randomUUID()}"

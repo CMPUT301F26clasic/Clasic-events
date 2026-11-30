@@ -27,9 +27,11 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class CampsiteDetailScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** Firestore ID of the test campsite */
     private val testId = "details_test_campsite"
 
     /** Saves a known campsite so the tests have something to look at. */
@@ -66,7 +68,11 @@ class CampsiteDetailScreenTest {
         }
     }
 
-    /** Waits up to 10 seconds for a node with [tag], because Firestore takes time. */
+    /**
+     * Waits up to 10 seconds for a node with [tag], because Firestore takes time.
+     *
+     * @param tag the test tag to wait for
+     */
     private fun waitForTag(tag: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()

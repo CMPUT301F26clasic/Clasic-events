@@ -16,6 +16,7 @@ import java.time.LocalDate
 /** Unit tests for CampsiteForm, the register (US 02.01.01) and edit (US 02.01.03) campsite form. */
 class CampsiteFormTest {
 
+    /** a form with every field filled in correctly */
     private val validForm = CampsiteForm(
         name = "Hinton Hideaway",
         location = "Hinton, AB",
@@ -25,8 +26,11 @@ class CampsiteFormTest {
         tags = "tennis, cookhouse",
     )
 
+    /** error shown for a bad max occupancy */
     private val occupancyError = "Max occupancy must be a whole number of at least 1"
+    /** error shown for a bad price */
     private val priceError = "Price must be a number of 0 or more"
+    /** error shown for a bad map location */
     private val mapError = "Latitude must be -90 to 90 and longitude -180 to 180"
 
     /** US 02.01.01: a filled in form has no error */

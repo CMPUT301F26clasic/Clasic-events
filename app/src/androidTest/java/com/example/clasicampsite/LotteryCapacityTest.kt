@@ -41,13 +41,20 @@ import java.util.UUID
 @RunWith(AndroidJUnit4::class)
 class LotteryCapacityTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** direct Firestore access, for writing test data the app has no method for */
     private val firestore = FirebaseFirestore.getInstance()
+    /** Firestore ID of the test campsite, unique for each run */
     private val testCampsiteId = "capacity_test_${UUID.randomUUID()}"
 
-    /** Waits up to 10 seconds for [text] to appear, because Firestore takes time. */
+    /**
+     * Waits up to 10 seconds for [text] to appear, because Firestore takes time.
+     *
+     * @param text the text to wait for
+     */
     private fun waitForText(text: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
@@ -101,7 +108,12 @@ class LotteryCapacityTest {
         waitForText("Capacity Test Campsite")
     }
 
-    /** Replaces the contents of a text field with [text]. */
+    /**
+     * Replaces the contents of a text field with [text].
+     *
+     * @param tag test tag of the text field
+     * @param text what to type
+     */
     private fun type(tag: String, text: String) {
         composeRule.onNodeWithTag(tag).performTextClearance()
         if (text.isNotEmpty()) {
@@ -109,7 +121,11 @@ class LotteryCapacityTest {
         }
     }
 
-    /** Adds a nested lottery entry, matching the app's Firestore structure. */
+    /**
+     * Adds a nested lottery entry, matching the app's Firestore structure.
+     *
+     * @param userId device ID of the entrant to add
+     */
     private fun addEntrant(userId: String) = runBlocking {
         firestore.collection("campsites")
             .document(testCampsiteId)

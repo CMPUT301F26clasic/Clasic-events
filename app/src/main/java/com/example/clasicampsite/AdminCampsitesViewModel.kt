@@ -17,10 +17,14 @@ import kotlinx.coroutines.launch
 /** Holds admin campsites screen's data. */
 class AdminCampsitesViewModel : ViewModel() {
 
+    /** the Firestore helper this ViewModel loads and saves through */
     private val database = DatabaseController()
 
+    /** every campsite in the app, shown to the admin */
     var campsites by mutableStateOf(listOf<Campsite>())
+    /** error or status text shown on the screen, empty when there is none */
     var message by mutableStateOf("")
+    /** true once the first load from Firestore has finished */
     var loaded by mutableStateOf(false)
 
     init {
@@ -34,7 +38,11 @@ class AdminCampsitesViewModel : ViewModel() {
         }
     }
 
-    /** Deletes [campsite] from Firestore and takes it off the list. */
+    /**
+     * Deletes [campsite] from Firestore and takes it off the list.
+     *
+     * @param campsite the campsite to delete
+     */
     fun removeCampsite(campsite: Campsite) {
         viewModelScope.launch {
             try {
