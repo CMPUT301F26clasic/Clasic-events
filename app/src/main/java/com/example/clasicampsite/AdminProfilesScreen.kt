@@ -43,7 +43,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.clasicampsite.model.User
 import com.example.clasicampsite.ui.components.InfoCard
-import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.OutlinedTextField
@@ -55,6 +55,7 @@ import com.example.clasicampsite.ui.components.InitialsAvatar
 import com.example.clasicampsite.ui.components.PillChip
 import com.example.clasicampsite.ui.components.PillTone
 import com.example.clasicampsite.ui.components.RoundIconButton
+import com.example.clasicampsite.ui.theme.CampsiteTheme
 
 /**
  * The admin's list of every profile, each as a card with a remove button.
@@ -107,7 +108,7 @@ fun AdminProfilesScreen(navController: NavController) {
                 modifier = Modifier.testTag("backButton"),
             )
             Column {
-                Text("Admin", style = MaterialTheme.typography.bodySmall, color = CampsiteTheme.colors.muted)
+                Text("Admin", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     "Profiles",
                     style = MaterialTheme.typography.headlineSmall,
@@ -146,9 +147,9 @@ fun AdminProfilesScreen(navController: NavController) {
         }
 
         if (!viewModel.loaded) {
-            Text("Loading...", color = CampsiteTheme.colors.muted)
+            Text("Loading...", color = MaterialTheme.colorScheme.onSurfaceVariant,)
         } else if (shown.isEmpty()) {
-            Text("No profiles yet.", color = CampsiteTheme.colors.muted)
+            Text("No profiles yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -184,15 +185,15 @@ fun AdminProfilesScreen(navController: NavController) {
                                 Text(
                                     listOf(user.email, role).filter { it.isNotBlank() }.joinToString(" · "),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = CampsiteTheme.colors.muted,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                                 if (user.phone.isNotBlank()) {
-                                    Text("Phone: ${user.phone}", style = MaterialTheme.typography.bodySmall, color = CampsiteTheme.colors.muted)
+                                    Text("Phone: ${user.phone}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 Text(
                                     "Device ID: ${user.id}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = CampsiteTheme.colors.muted,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )

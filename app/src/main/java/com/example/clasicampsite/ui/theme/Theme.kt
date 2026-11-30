@@ -16,9 +16,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80,
+    primary = CampTeal,
+    secondary = CampPink,
+    tertiary = CampPinkDeep,
     background = Color(0xFF1C1B1F),
     surface = Color(0xFF1C1B1F),
     onBackground = Color.White,
@@ -26,13 +26,14 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40,
-    background = Color.White,
-    surface = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F)
+    primary = CampTeal,
+    secondary = CampPink,
+    tertiary = CampPinkDeep,
+    background = CampBackground,
+    surface = CampCard,
+    onBackground = CampInk,
+    onSurface = CampInk,
+    onSurfaceVariant = CampMuted
 )
 
 /**

@@ -35,7 +35,7 @@ import androidx.navigation.NavController
 import com.example.clasicampsite.model.Campsite
 import com.example.clasicampsite.ui.components.CampsiteCard
 import com.example.clasicampsite.ui.components.ScreenHeader
-import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 
 /**
  * The admin's list of every campsite, each as a photo card with a remove button.
@@ -72,9 +72,9 @@ fun AdminCampsitesScreen(navController: NavController) {
         }
 
         if (!viewModel.loaded) {
-            Text("Loading...", color = CampsiteTheme.colors.muted)
+            Text("Loading...", color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else if (viewModel.campsites.isEmpty()) {
-            Text("No campsites yet.", color = CampsiteTheme.colors.muted)
+            Text("No campsites yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -94,7 +94,7 @@ fun AdminCampsitesScreen(navController: NavController) {
                         Text(
                             "Max occupancy: ${campsite.maxOccupancy} · Available ${campsite.availableFrom} to ${campsite.availableTo}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CampsiteTheme.colors.muted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         TextButton(
                             onClick = { campsiteToRemove = campsite },

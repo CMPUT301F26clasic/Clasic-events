@@ -58,6 +58,7 @@ import com.example.clasicampsite.ui.components.RatingText
 import com.example.clasicampsite.ui.components.RoundIconButton
 import com.example.clasicampsite.ui.components.StatusPill
 import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 import java.time.LocalDate
 
 /**
@@ -104,7 +105,7 @@ fun MyCampsitesScreen(navController: NavController) {
                 modifier = Modifier.testTag("backButton"),
             )
             Column(modifier = Modifier.weight(1f)) {
-                Text("Owner dashboard", style = MaterialTheme.typography.bodySmall, color = CampsiteTheme.colors.muted)
+                Text("Owner dashboard", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(
                     "My Campsites",
                     style = MaterialTheme.typography.headlineSmall,
@@ -151,12 +152,12 @@ fun MyCampsitesScreen(navController: NavController) {
         }
 
         when {
-            viewModel.loading && viewModel.campsites.isEmpty() -> Text("Loading...", color = CampsiteTheme.colors.muted)
+            viewModel.loading && viewModel.campsites.isEmpty() -> Text("Loading...", color = MaterialTheme.colorScheme.onSurfaceVariant)
             viewModel.message.isNotEmpty() -> Text(viewModel.message, color = MaterialTheme.colorScheme.error)
             viewModel.campsites.isEmpty() -> InfoCard {
                 Text(
                     "You haven't registered any campsites yet.",
-                    color = CampsiteTheme.colors.muted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("noCampsitesText"),
                 )
             }
@@ -209,7 +210,7 @@ private fun lotteryBadge(campsite: Campsite, entrants: Int?, today: LocalDate): 
 private fun StatTile(value: Int, label: String, modifier: Modifier = Modifier) {
     InfoCard(modifier = modifier) {
         Text(value.toString(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text(label, style = MaterialTheme.typography.bodySmall, color = CampsiteTheme.colors.muted)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

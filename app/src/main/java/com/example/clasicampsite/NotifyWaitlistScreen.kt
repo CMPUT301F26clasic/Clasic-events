@@ -32,7 +32,7 @@ import androidx.navigation.NavController
 import com.example.clasicampsite.model.WaitlistNotice
 import com.example.clasicampsite.ui.components.InfoCard
 import com.example.clasicampsite.ui.components.ScreenHeader
-import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 
 /** The Notify Waitlist screen for the campsite with [campsiteId]. */
 @Composable
@@ -57,7 +57,7 @@ fun NotifyWaitlistScreen(navController: NavController, campsiteId: String) {
         )
 
         if (!viewModel.loaded) {
-            Text("Loading...", color = CampsiteTheme.colors.muted)
+            Text("Loading...", color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@Column
         }
 
@@ -72,7 +72,7 @@ fun NotifyWaitlistScreen(navController: NavController, campsiteId: String) {
                 "Everyone on this campsite's waitlist gets your message in their Alerts, " +
                     "except people who turned notifications off.",
                 style = MaterialTheme.typography.bodySmall,
-                color = CampsiteTheme.colors.muted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = viewModel.message,

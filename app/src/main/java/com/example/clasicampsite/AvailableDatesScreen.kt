@@ -59,6 +59,7 @@ import com.example.clasicampsite.ui.components.PriceText
 import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.ui.components.formatPrice
 import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -236,7 +237,7 @@ fun AvailableDatesScreen(
                                         Text(
                                             "${formatPrice(campsitePrices[id] ?: 0.0)} / night",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = CampsiteTheme.colors.muted
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -247,7 +248,7 @@ fun AvailableDatesScreen(
                     InfoCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("Your dates", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                            Text("Tap nights to add", style = MaterialTheme.typography.bodySmall, color = CampsiteTheme.colors.muted)
+                            Text("Tap nights to add", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         val dates = currentLottery.freeDates(today, bookedDates)
                         if (dates.isEmpty()) {
@@ -311,7 +312,7 @@ fun AvailableDatesScreen(
                     Text(
                         "${selectedDates.size} night(s) selected",
                         style = MaterialTheme.typography.bodySmall,
-                        color = CampsiteTheme.colors.muted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("selectedCountText")
                     )
                     PriceText(price = nightlyPrice * selectedDates.size, suffix = " total", large = true)

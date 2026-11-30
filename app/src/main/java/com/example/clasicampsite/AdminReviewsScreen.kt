@@ -38,7 +38,7 @@ import com.example.clasicampsite.ui.components.InfoCard
 import com.example.clasicampsite.ui.components.PillTone
 import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.ui.components.StatusPill
-import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 
 /**
  * The admin's list of campsite ratings and reviews that can be moderated for policy violations.
@@ -93,9 +93,9 @@ fun AdminReviewsScreen(navController: NavController) {
         }
 
         if (!viewModel.loaded) {
-            Text("Loading...", color = CampsiteTheme.colors.muted)
+            Text("Loading...", color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else if (shown.isEmpty()) {
-            Text("No reviews yet.", color = CampsiteTheme.colors.muted, modifier = Modifier.testTag("noReviewsText"))
+            Text("No reviews yet.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("noReviewsText"))
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -126,7 +126,7 @@ fun AdminReviewsScreen(navController: NavController) {
                         Text(
                             "Reviewer ID: ${review.userId}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CampsiteTheme.colors.muted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         TextButton(
                             onClick = { reviewToRemove = review },

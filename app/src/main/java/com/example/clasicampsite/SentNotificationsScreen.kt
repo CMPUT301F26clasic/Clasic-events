@@ -39,7 +39,7 @@ import com.example.clasicampsite.ui.components.InfoCard
 import com.example.clasicampsite.ui.components.PillTone
 import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.ui.components.StatusPill
-import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 
 /**
  * The Sent Notifications screen. Reloads every time you open it.
@@ -68,7 +68,7 @@ fun SentNotificationsScreen(navController: NavController) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                Text("Loading...", color = CampsiteTheme.colors.muted)
+                Text("Loading...", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             viewModel.message.isNotEmpty() -> InfoCard {
                 Text(viewModel.message, color = MaterialTheme.colorScheme.error)
@@ -82,7 +82,7 @@ fun SentNotificationsScreen(navController: NavController) {
                     Text(
                         "You haven't sent any notifications yet.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = CampsiteTheme.colors.muted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("noSentNotificationsText"),
                     )
                 }
@@ -127,7 +127,7 @@ private fun SentNoticeRow(notice: SentNotice) {
                     Text(
                         notice.timeText(),
                         style = MaterialTheme.typography.bodySmall,
-                        color = CampsiteTheme.colors.muted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

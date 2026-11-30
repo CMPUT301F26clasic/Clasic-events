@@ -63,6 +63,7 @@ import com.example.clasicampsite.ui.components.PillTone
 import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.ui.components.StatusPill
 import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -180,7 +181,7 @@ fun OwnerCampsiteScheduleScreen(
         when {
             isLoading -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                Text("Loading bookings...", color = CampsiteTheme.colors.muted)
+                Text("Loading bookings...", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             errorMessage != null -> InfoCard {
@@ -199,7 +200,7 @@ fun OwnerCampsiteScheduleScreen(
                             Text(
                                 text = "No upcoming booked dates.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = CampsiteTheme.colors.muted,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.testTag("noBookedDatesText"),
                             )
                         } else {
@@ -240,7 +241,7 @@ fun OwnerCampsiteScheduleScreen(
                     item {
                         Text(
                             text = "No ${selectedFilter.label.lowercase()} reservations.",
-                            color = CampsiteTheme.colors.muted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.testTag("emptyReservationsText"),
                         )
                     }
@@ -303,7 +304,7 @@ fun OwnerCampsiteScheduleScreen(
                 Text(
                     "${shortRange(res.dates)} at ${campsiteName.ifBlank { "this campsite" }}. The nights open up again, and the camper gets a notification with your reason.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = CampsiteTheme.colors.muted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 OutlinedTextField(
                     value = rejectReason,
@@ -390,7 +391,7 @@ private fun GuestCard(
                 Text(
                     "${shortRange(reservation.dates)} · ${reservation.nights()} night(s)",
                     style = MaterialTheme.typography.bodySmall,
-                    color = CampsiteTheme.colors.muted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             StatusPill(text = "Status: $status", tone = tone)
@@ -427,7 +428,7 @@ private fun BookedCalendar(bookedDates: List<String>, modifier: Modifier = Modif
     val monthFormat = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.US)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         CalendarMonth.monthsCovering(bookedDates).forEach { month ->
-            Text(month.atDay(1).format(monthFormat), style = MaterialTheme.typography.labelLarge, color = CampsiteTheme.colors.muted)
+            Text(month.atDay(1).format(monthFormat), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             CalendarMonth.grid(month).chunked(7).forEach { week ->
                 Row {
                     week.forEach { day ->

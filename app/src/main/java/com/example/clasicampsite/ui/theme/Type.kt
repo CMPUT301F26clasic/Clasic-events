@@ -56,5 +56,6 @@ val Typography = Typography(
     bodySmall = jakarta(base.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.sp), FontWeight.Normal),
     labelLarge = jakarta(base.labelLarge.copy(fontSize = 14.sp, letterSpacing = 0.sp), FontWeight.SemiBold),
     labelMedium = jakarta(base.labelMedium.copy(fontSize = 12.sp, letterSpacing = 0.sp), FontWeight.SemiBold),
+
     labelSmall = jakarta(base.labelSmall.copy(fontSize = 11.sp, letterSpacing = 0.sp), FontWeight.Medium),
 )

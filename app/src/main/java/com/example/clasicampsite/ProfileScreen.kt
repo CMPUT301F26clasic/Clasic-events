@@ -63,6 +63,7 @@ import com.example.clasicampsite.ui.components.MainNavBar
 import com.example.clasicampsite.ui.components.MainTab
 import com.example.clasicampsite.ui.components.RoundIconButton
 import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 
 /** Turns picture saved as Base64 text back into an image, or null if there is none. */
 fun decodePicture(text: String): ImageBitmap? {
@@ -152,7 +153,7 @@ fun ProfileScreen(navController: NavController) {
                     Text(
                         "$role · ${viewModel.tripCount} trips booked",
                         style = MaterialTheme.typography.bodySmall,
-                        color = CampsiteTheme.colors.muted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = if (viewModel.admin) Modifier.testTag("adminLabel") else Modifier,
                     )
                 }
@@ -359,7 +360,7 @@ private fun ProfileField(
     tag: String,
     placeholder: String? = null,
 ) {
-    Text(label, style = MaterialTheme.typography.labelLarge, color = CampsiteTheme.colors.muted)
+    Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -408,7 +409,7 @@ private fun SettingRow(
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = CampsiteTheme.colors.muted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = if (subtitleTag != null) Modifier.testTag(subtitleTag) else Modifier,
                 )
             }
@@ -423,7 +424,7 @@ private fun Chevron() {
     Icon(
         painter = painterResource(R.drawable.ic_chevron_right),
         contentDescription = null,
-        tint = CampsiteTheme.colors.muted,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.size(18.dp),
     )
 }

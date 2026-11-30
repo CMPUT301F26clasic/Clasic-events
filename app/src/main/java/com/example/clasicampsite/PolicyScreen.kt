@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.clasicampsite.ui.components.InfoCard
 import com.example.clasicampsite.ui.components.ScreenHeader
-import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 
 /** Each rule's heading and what it says. */
 private val rules = listOf(
@@ -53,7 +53,7 @@ fun PolicyScreen(navController: NavController) {
         for ((heading, body) in rules) {
             InfoCard {
                 Text(heading, style = MaterialTheme.typography.titleMedium)
-                Text(body, style = MaterialTheme.typography.bodyMedium, color = CampsiteTheme.colors.muted)
+                Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

@@ -81,6 +81,7 @@ import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.ui.components.SectionHeader
 import com.example.clasicampsite.ui.components.amenityIcon
 import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -224,7 +225,7 @@ fun CampsiteDetailScreen(
             if (isLoading) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
-                    Text("Loading campsite details...", color = CampsiteTheme.colors.muted)
+                    Text("Loading campsite details...", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 InfoCard {
@@ -328,7 +329,7 @@ fun CampsiteDetailScreen(
                                         Text(
                                             text = "Scan to open this campsite's details in ClasiCampsite.",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = CampsiteTheme.colors.muted
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
@@ -342,7 +343,7 @@ fun CampsiteDetailScreen(
                                 InfoCard {
                                     Text("Campsite rules", style = MaterialTheme.typography.titleMedium)
                                     ownerRules.forEach { rule ->
-                                        Text("• $rule", style = MaterialTheme.typography.bodyMedium, color = CampsiteTheme.colors.muted)
+                                        Text("• $rule", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                 }
                             }
@@ -442,7 +443,7 @@ fun CampsiteDetailScreen(
                                 }
 
                                 if (reviews.isEmpty()) {
-                                    Text("No reviews yet.", color = CampsiteTheme.colors.muted, modifier = Modifier.testTag("noReviewsText"))
+                                    Text("No reviews yet.", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("noReviewsText"))
                                 } else {
                                     reviews.forEachIndexed { index, review ->
                                         InfoCard(modifier = Modifier.testTag("review_$index")) {
@@ -576,13 +577,13 @@ private fun DetailHeader(site: Campsite, rating: Double) {
                 Icon(
                     painter = painterResource(R.drawable.ic_pin),
                     contentDescription = null,
-                    tint = CampsiteTheme.colors.muted,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(14.dp)
                 )
                 Text(
                     text = site.location,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = CampsiteTheme.colors.muted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("campsiteLocation")
                 )
             }
@@ -650,7 +651,7 @@ private fun RowScope.Amenity(@DrawableRes icon: Int, label: String, tag: String?
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = CampsiteTheme.colors.muted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = if (tag != null) Modifier.testTag(tag) else Modifier
@@ -675,7 +676,7 @@ private fun AboutRow(site: Campsite) {
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
-                color = CampsiteTheme.colors.muted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = if (expanded) Int.MAX_VALUE else 4,
                 overflow = TextOverflow.Ellipsis
             )
@@ -786,7 +787,7 @@ private fun LotteryRow(site: Campsite, entrants: Int?) {
                 Text(
                     text = parts.joinToString(" · ").ifBlank { "Join for a chance to book" },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = CampsiteTheme.colors.muted
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             if (site.availableFrom.year > 1970) {
@@ -811,7 +812,7 @@ private fun StatusLine(text: String, tag: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall,
-        color = CampsiteTheme.colors.muted,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.testTag(tag)
     )
 }

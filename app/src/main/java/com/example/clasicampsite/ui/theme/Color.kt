@@ -53,6 +53,7 @@ val CampNeutral = Color(0xFFEFEAEC)
 /** text on [CampNeutral] */
 val CampNeutralInk = Color(0xFF4A5256)
 
+
 /**
  * color blind safe colors for protanopia (red-blind) and deuteranopia (green-blind).
  * Uses blue and orange instead of red and green, which they mix up.
@@ -78,3 +79,4 @@ val TritanTealSoftInk = Color(0xFF00584E)
 val TritanTealLight = Color(0xFF4DB6AC)
 val TritanRed = Color(0xFFC62828)
 val TritanRedLight = Color(0xFFEF5350)
+

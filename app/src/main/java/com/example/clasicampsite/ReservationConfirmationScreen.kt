@@ -59,7 +59,7 @@ import com.example.clasicampsite.ui.components.PillTone
 import com.example.clasicampsite.ui.components.PriceText
 import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.ui.components.StatusPill
-import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -209,7 +209,7 @@ private fun ConfirmedHero() {
         Text(
             "Your spot is booked. Enjoy your trip!",
             style = MaterialTheme.typography.bodyMedium,
-            color = CampsiteTheme.colors.muted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
         )
     }
@@ -246,7 +246,7 @@ private fun ReservationCard(reservation: Reservation, campsite: Campsite?) {
                 )
                 val location = campsite?.location.orEmpty()
                 if (location.isNotBlank()) {
-                    Text(location, style = MaterialTheme.typography.bodySmall, color = CampsiteTheme.colors.muted)
+                    Text(location, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             val (label, tone) = statusLabel(reservation.status)
@@ -289,7 +289,7 @@ private fun DetailLabel(@DrawableRes icon: Int, text: String) {
         Icon(
             painter = painterResource(icon),
             contentDescription = null,
-            tint = CampsiteTheme.colors.muted,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(16.dp)
         )
         Text(text, style = MaterialTheme.typography.bodyMedium)

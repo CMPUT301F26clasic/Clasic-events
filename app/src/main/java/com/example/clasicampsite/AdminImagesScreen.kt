@@ -41,8 +41,7 @@ import com.example.clasicampsite.ui.components.InfoCard
 import com.example.clasicampsite.ui.components.PillTone
 import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.ui.components.StatusPill
-import com.example.clasicampsite.ui.theme.CampsiteTheme
-
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 /**
  * The admin's list of every uploaded image.
  *
@@ -78,9 +77,9 @@ fun AdminImagesScreen(navController: NavController) {
         }
 
         if (!viewModel.loaded) {
-            Text("Loading...", color = CampsiteTheme.colors.muted)
+            Text("Loading...", color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else if (viewModel.images.isEmpty()) {
-            Text("No images uploaded.", color = CampsiteTheme.colors.muted)
+            Text("No images uploaded.", color = MaterialTheme.colorScheme.onSurfaceVariant,)
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -112,7 +111,7 @@ fun AdminImagesScreen(navController: NavController) {
                         Text(
                             if (image.isCampsite) "Campsite ID: ${image.ownerId}" else "Device ID: ${image.ownerId}",
                             style = MaterialTheme.typography.bodySmall,
-                            color = CampsiteTheme.colors.muted,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         TextButton(
                             onClick = { imageToRemove = image },

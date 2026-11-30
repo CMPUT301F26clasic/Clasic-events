@@ -34,7 +34,7 @@ import androidx.navigation.NavController
 import com.example.clasicampsite.data.DatabaseController
 import com.example.clasicampsite.ui.components.InfoCard
 import com.example.clasicampsite.ui.components.ScreenHeader
-import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 
 /** Checks whether the person using this device is an admin. */
 object AdminAccess {
@@ -100,7 +100,7 @@ fun AdminOnlyMessage(navController: NavController, checking: Boolean) {
                     Text(
                         "Only admins can see this page.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = CampsiteTheme.colors.muted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
                 }

@@ -56,7 +56,7 @@ import com.example.clasicampsite.ui.components.MainTab
 import com.example.clasicampsite.ui.components.RoundIconButton
 import com.example.clasicampsite.ui.components.SectionHeader
 import com.example.clasicampsite.ui.components.SmallCampsiteCard
-import com.example.clasicampsite.ui.theme.CampsiteTheme
+import com.example.clasicampsite.ui.theme.ClasiCampsiteTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -70,6 +70,7 @@ import com.example.clasicampsite.ui.components.PriceText
 import com.example.clasicampsite.ui.components.RatingText
 import com.example.clasicampsite.ui.components.StatusPill
 import com.example.clasicampsite.ui.components.amenityIcon
+import com.example.clasicampsite.ui.theme.CampsiteTheme
 import java.time.LocalDate
 
 /**
@@ -147,7 +148,7 @@ fun HomeScreen(
                     Text(
                         text = "Find your perfect",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = CampsiteTheme.colors.muted
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
                         text = "Campsite escape",
@@ -190,13 +191,13 @@ fun HomeScreen(
                     Icon(
                         painter = painterResource(R.drawable.ic_search),
                         contentDescription = null,
-                        tint = CampsiteTheme.colors.muted,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
                         text = "Search campsites, places…",
                         style = MaterialTheme.typography.bodyLarge,
-                        color = CampsiteTheme.colors.muted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.weight(1f)
                     )
                     Box(
