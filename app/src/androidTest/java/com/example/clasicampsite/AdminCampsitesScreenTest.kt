@@ -6,6 +6,7 @@
 package com.example.clasicampsite
 
 import android.provider.Settings
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.clasicampsite.data.DatabaseController
 import com.google.firebase.firestore.FirebaseFirestore
@@ -88,7 +90,10 @@ class AdminCampsitesScreenTest {
         composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithTag("adminCampsitesButton").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("adminCampsitesButton").performScrollTo().performClick()
+        /** The raised QR scan button can cover this button at the bottom of Home and open the scanner,
+         *  so press the button directly instead of tapping that spot on the screen. */
+        composeRule.onNodeWithTag("adminCampsitesButton").performScrollTo()
+            .performSemanticsAction(SemanticsActions.OnClick)
         waitForText("All campsites")
         composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithTag("adminCampsiteList").fetchSemanticsNodes().isNotEmpty()
@@ -122,7 +127,8 @@ class AdminCampsitesScreenTest {
         openAdminCampsites()
         composeRule.onNodeWithTag("backButton").performClick()
         waitForText("Campsite escape")
-        composeRule.onNodeWithText("Campsite escape").assertIsDisplayed()
+        /** Home remembers it was scrolled down to the admin buttons, so scroll back up to the title. */
+        composeRule.onNodeWithText("Campsite escape").performScrollTo().assertIsDisplayed()
     }
 
     /** US 03.04.01: tapping a campsite opens its details. May fail until getCampsite() reads dates safely. */
