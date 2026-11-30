@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
@@ -49,25 +50,25 @@ class RegisterCampsiteScreenTest {
         openRegistrationScreen()
 
         composeRule.onNodeWithTag("nameField")
-            .assertIsDisplayed()
+            .performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("locationField")
-            .assertIsDisplayed()
+            .performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("occupancyField")
-            .assertIsDisplayed()
+            .performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("registerButton")
-            .assertIsDisplayed()
+            .performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("availableFromField")
-            .assertIsDisplayed()
+            .performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("availableToField")
-            .assertIsDisplayed()
+            .performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithTag("numberOfWinnersField")
-            .assertIsDisplayed()
+            .performScrollTo().assertIsDisplayed()
 
     }
 }

@@ -98,7 +98,7 @@ class NotifyWaitlistScreenTest {
 
     /** Goes Home -> My Campsites -> the test campsite -> Notify waitlist, and waits for it to load. */
     private fun openNotifyWaitlist() {
-        composeRule.onNodeWithTag("myCampsitesButton").performClick()
+        composeRule.onNodeWithTag("myCampsitesButton").performScrollTo().performClick()
         composeRule.waitUntil(10_000) {
             try {
                 composeRule.onNodeWithTag("myCampsitesList").performScrollToNode(hasText(CAMPSITE_NAME))
@@ -107,7 +107,7 @@ class NotifyWaitlistScreenTest {
                 false
             }
         }
-        composeRule.onNodeWithText(CAMPSITE_NAME).performClick()
+        composeRule.onNodeWithText(CAMPSITE_NAME, useUnmergedTree = true).performClick()
         waitForTag("notifyWaitlistButton")
         composeRule.onNodeWithTag("notifyWaitlistButton").performScrollTo().performClick()
         waitForText("1 entrant on the waitlist")

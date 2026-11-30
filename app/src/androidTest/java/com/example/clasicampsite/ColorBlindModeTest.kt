@@ -98,7 +98,7 @@ class ColorBlindModeTest {
         val user = runBlocking { DatabaseController().getUser(deviceId()) }
         assertEquals("tritanopia", user.colorMode)
 
-        composeRule.onNodeWithTag("backButton").performClick()
+        composeRule.onNodeWithTag("backButton").performScrollTo().performClick()
         openProfile()
         composeRule.onNodeWithTag("colorModeLabel", useUnmergedTree = true).assertTextEquals("Tritanopia (blue-blind)")
     }

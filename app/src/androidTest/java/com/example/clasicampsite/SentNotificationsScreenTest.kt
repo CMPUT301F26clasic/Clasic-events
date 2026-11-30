@@ -124,7 +124,7 @@ class SentNotificationsScreenTest {
             database.sendOwnerNotification(ENTRANT_2, EARLIER_MESSAGE, ownerId(), campsiteId, sentAt)
         }
 
-        composeRule.onNodeWithTag("myCampsitesButton").performClick()
+        composeRule.onNodeWithTag("myCampsitesButton").performScrollTo().performClick()
         composeRule.onNodeWithTag("sentNotificationsButton").performClick()
         scrollTo("sentNotificationsList", EARLIER_MESSAGE)
 
@@ -138,9 +138,9 @@ class SentNotificationsScreenTest {
     /** US 02.10.01 then US 02.10.02: after notifying the waitlist, the owner finds it in Sent Notifications. */
     @Test
     fun notifyWaitlistThenSeeItInSentNotifications() {
-        composeRule.onNodeWithTag("myCampsitesButton").performClick()
+        composeRule.onNodeWithTag("myCampsitesButton").performScrollTo().performClick()
         scrollTo("myCampsitesList", CAMPSITE_NAME)
-        composeRule.onNodeWithText(CAMPSITE_NAME).performClick()
+        composeRule.onNodeWithText(CAMPSITE_NAME, useUnmergedTree = true).performClick()
         waitForTag("notifyWaitlistButton")
         composeRule.onNodeWithTag("notifyWaitlistButton").performScrollTo().performClick()
         waitForText("1 entrant on the waitlist")

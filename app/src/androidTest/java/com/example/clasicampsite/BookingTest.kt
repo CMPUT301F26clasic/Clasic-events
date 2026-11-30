@@ -17,6 +17,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -97,25 +98,25 @@ class BookingTest {
     @Test
     fun winnerSeesAvailableDates() {
         openScreen()
-        composeRule.onNodeWithTag("date_2099-07-01").assertIsDisplayed()
-        composeRule.onNodeWithTag("date_2099-07-02").assertIsDisplayed()
-        composeRule.onNodeWithTag("date_2099-07-03").assertIsDisplayed()
+        composeRule.onNodeWithTag("date_2099-07-01").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("date_2099-07-02").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("date_2099-07-03").performScrollTo().assertIsDisplayed()
     }
 
     /** US 01.04.02: a winner can pick a campsite and dates */
     @Test
     fun winnerCanPickACampsiteAndDates() {
         openScreen()
-        composeRule.onNodeWithTag("campsite_$campsiteA").assertIsDisplayed()
-        composeRule.onNodeWithTag("campsite_$campsiteB").performClick()
+        composeRule.onNodeWithTag("campsite_$campsiteA").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("campsite_$campsiteB").performScrollTo().performClick()
         waitFor("date_2099-07-01")
 
         composeRule.onNodeWithTag("reserveButton").assertIsNotEnabled()
-        composeRule.onNodeWithTag("date_2099-07-01").performClick()
-        composeRule.onNodeWithTag("date_2099-07-02").performClick()
+        composeRule.onNodeWithTag("date_2099-07-01").performScrollTo().performClick()
+        composeRule.onNodeWithTag("date_2099-07-02").performScrollTo().performClick()
 
         composeRule.onNodeWithTag("selectedCountText").assertTextContains("2 night(s) selected")
-        composeRule.onNodeWithTag("acceptRulesCheckbox").performClick()
+        composeRule.onNodeWithTag("acceptRulesCheckbox").performScrollTo().performClick()
         composeRule.onNodeWithTag("reserveButton").assertIsEnabled()
     }
 
@@ -123,10 +124,10 @@ class BookingTest {
     @Test
     fun reserveNeedsRulesToBeAccepted() {
         openScreen()
-        composeRule.onNodeWithTag("date_2099-07-01").performClick()
+        composeRule.onNodeWithTag("date_2099-07-01").performScrollTo().performClick()
         composeRule.onNodeWithTag("reserveButton").assertIsNotEnabled()
 
-        composeRule.onNodeWithTag("acceptRulesCheckbox").performClick()
+        composeRule.onNodeWithTag("acceptRulesCheckbox").performScrollTo().performClick()
         composeRule.onNodeWithTag("reserveButton").assertIsEnabled()
     }
 
@@ -134,11 +135,11 @@ class BookingTest {
     @Test
     fun winnerCanReadAndAcceptTheRules() {
         openScreen()
-        composeRule.onNodeWithTag("viewRulesLink").performClick()
+        composeRule.onNodeWithTag("viewRulesLink").performScrollTo().performClick()
         composeRule.onNodeWithTag("rulesText").assertIsDisplayed()
         composeRule.onNodeWithTag("acceptRulesButton").performClick()
 
-        composeRule.onNodeWithTag("date_2099-07-01").performClick()
+        composeRule.onNodeWithTag("date_2099-07-01").performScrollTo().performClick()
         composeRule.onNodeWithTag("reserveButton").assertIsEnabled()
     }
 
@@ -146,8 +147,8 @@ class BookingTest {
     @Test
     fun reservingShowsConfirmationWithCsvDownload() {
         openScreen()
-        composeRule.onNodeWithTag("date_2099-07-01").performClick()
-        composeRule.onNodeWithTag("acceptRulesCheckbox").performClick()
+        composeRule.onNodeWithTag("date_2099-07-01").performScrollTo().performClick()
+        composeRule.onNodeWithTag("acceptRulesCheckbox").performScrollTo().performClick()
         composeRule.onNodeWithTag("reserveButton").performClick()
 
         waitFor("confirmedTitle")
@@ -159,10 +160,10 @@ class BookingTest {
     @Test
     fun winnerCanDecline() {
         openScreen()
-        composeRule.onNodeWithTag("declineButton").performClick()
+        composeRule.onNodeWithTag("declineButton").performScrollTo().performClick()
         composeRule.onNodeWithTag("confirmDeclineButton").performClick()
 
         waitFor("declinedText")
-        composeRule.onNodeWithTag("declinedText").assertIsDisplayed()
+        composeRule.onNodeWithTag("declinedText").performScrollTo().assertIsDisplayed()
     }
 }

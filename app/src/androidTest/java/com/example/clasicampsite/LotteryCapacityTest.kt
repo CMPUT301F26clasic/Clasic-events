@@ -22,6 +22,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.firebase.firestore.FirebaseFirestore
@@ -124,7 +125,7 @@ class LotteryCapacityTest {
         openLotteryManagementScreen()
 
         type("winnerCountField", "4")
-        composeRule.onNodeWithTag("saveWinnerCountButton").performClick()
+        composeRule.onNodeWithTag("saveWinnerCountButton").performScrollTo().performClick()
         waitForText("Number of winners successfully updated!")
 
         val savedCount = runBlocking {
@@ -139,9 +140,9 @@ class LotteryCapacityTest {
     fun capacityControlsAreDisplayed() {
         openLotteryManagementScreen()
 
-        composeRule.onNodeWithTag("lotteryCapacityField").assertIsDisplayed()
-        composeRule.onNodeWithTag("saveLotteryCapacityButton").assertIsDisplayed()
-        composeRule.onNodeWithText("Capacity: 5").assertIsDisplayed()
+        composeRule.onNodeWithTag("lotteryCapacityField").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("saveLotteryCapacityButton").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Capacity: 5").performScrollTo().assertIsDisplayed()
     }
 
     /** US 02.04.06, US 02.04.07: the owner can set a waitlist capacity. */
@@ -150,7 +151,7 @@ class LotteryCapacityTest {
         openLotteryManagementScreen()
 
         type("lotteryCapacityField", "8")
-        composeRule.onNodeWithTag("saveLotteryCapacityButton").performClick()
+        composeRule.onNodeWithTag("saveLotteryCapacityButton").performScrollTo().performClick()
         waitForText("Waitlist capacity updated to 8.")
 
         val savedCapacity = runBlocking {
@@ -166,7 +167,7 @@ class LotteryCapacityTest {
         openLotteryManagementScreen()
 
         type("lotteryCapacityField", "")
-        composeRule.onNodeWithTag("saveLotteryCapacityButton").performClick()
+        composeRule.onNodeWithTag("saveLotteryCapacityButton").performScrollTo().performClick()
         waitForText("Waitlist capacity removed; unlimited entrants allowed.")
 
         val savedCapacity = runBlocking {
@@ -182,10 +183,10 @@ class LotteryCapacityTest {
         openLotteryManagementScreen()
 
         type("lotteryCapacityField", "0")
-        composeRule.onNodeWithTag("saveLotteryCapacityButton").performClick()
+        composeRule.onNodeWithTag("saveLotteryCapacityButton").performScrollTo().performClick()
         composeRule.onNodeWithText(
             "Enter a capacity greater than zero, or leave it blank."
-        ).assertIsDisplayed()
+        ).performScrollTo().assertIsDisplayed()
 
         val savedCapacity = runBlocking {
             firestore.collection("campsites").document(testCampsiteId)
@@ -202,7 +203,7 @@ class LotteryCapacityTest {
 
         openLotteryManagementScreen()
         type("lotteryCapacityField", "1")
-        composeRule.onNodeWithTag("saveLotteryCapacityButton").performClick()
+        composeRule.onNodeWithTag("saveLotteryCapacityButton").performScrollTo().performClick()
         waitForText("Capacity cannot be lower than the current waitlist size (2).")
 
         val savedCapacity = runBlocking {

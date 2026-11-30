@@ -23,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.compose.rememberNavController
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.firebase.firestore.FieldValue
@@ -141,10 +142,10 @@ class LotteryManagementScreenTest {
     fun lotteryManagementScreenOpens() {
         openLotteryManagementScreen()
 
-        composeRule.onNodeWithText("Lottery Test Campsite").assertIsDisplayed()
-        composeRule.onNodeWithTag("winnerCountField").assertIsDisplayed()
-        composeRule.onNodeWithTag("saveWinnerCountButton").assertIsDisplayed()
-        composeRule.onNodeWithText("Lottery Waitlist").assertIsDisplayed()
+        composeRule.onNodeWithText("Lottery Test Campsite").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("winnerCountField").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("saveWinnerCountButton").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Lottery Waitlist").performScrollTo().assertIsDisplayed()
     }
 
     /** US 02.04.05: the campsite owner can update the number of lottery winners. */
@@ -153,7 +154,7 @@ class LotteryManagementScreenTest {
         openLotteryManagementScreen()
 
         type("winnerCountField", "4")
-        composeRule.onNodeWithTag("saveWinnerCountButton").performClick()
+        composeRule.onNodeWithTag("saveWinnerCountButton").performScrollTo().performClick()
         waitForText("Number of winners successfully updated!")
 
         /** Verify that the new winner count was saved to Firestore. */
@@ -171,8 +172,8 @@ class LotteryManagementScreenTest {
         openLotteryManagementScreen()
 
         type("winnerCountField", "0")
-        composeRule.onNodeWithTag("saveWinnerCountButton").performClick()
-        composeRule.onNodeWithText("Please enter a number of winners greater than zero.").assertIsDisplayed()
+        composeRule.onNodeWithTag("saveWinnerCountButton").performScrollTo().performClick()
+        composeRule.onNodeWithText("Please enter a number of winners greater than zero.").performScrollTo().assertIsDisplayed()
     }
 
     /** US 02.04.05: an empty winner count cannot be saved. */
@@ -181,8 +182,8 @@ class LotteryManagementScreenTest {
         openLotteryManagementScreen()
 
         type("winnerCountField", "")
-        composeRule.onNodeWithTag("saveWinnerCountButton").performClick()
-        composeRule.onNodeWithText("Please enter a number of winners greater than zero.").assertIsDisplayed()
+        composeRule.onNodeWithTag("saveWinnerCountButton").performScrollTo().performClick()
+        composeRule.onNodeWithText("Please enter a number of winners greater than zero.").performScrollTo().assertIsDisplayed()
     }
 
     /** US 02.09.01: an empty lottery waitlist displays an appropriate message. */
@@ -190,7 +191,7 @@ class LotteryManagementScreenTest {
     fun emptyWaitlistMessageIsDisplayed() {
         openLotteryManagementScreen()
         waitForText("There are currently no entrants on the waitlist.")
-        composeRule.onNodeWithText("There are currently no entrants on the waitlist.").assertIsDisplayed()
+        composeRule.onNodeWithText("There are currently no entrants on the waitlist.").performScrollTo().assertIsDisplayed()
     }
 
     /** US 02.09.01: the campsite owner can view the names of lottery entrants. */
@@ -204,9 +205,9 @@ class LotteryManagementScreenTest {
         waitForText("Lottery Test Entrant One")
         waitForText("Lottery Test Entrant Two")
 
-        composeRule.onNodeWithText("Lottery Test Entrant One", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("Lottery Test Entrant Two", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("2 entrants").assertIsDisplayed()
+        composeRule.onNodeWithText("Lottery Test Entrant One", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Lottery Test Entrant Two", substring = true).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("2 entrants").performScrollTo().assertIsDisplayed()
     }
 
     /** US 02.05.01: drawing saves the winners and the campsite's dates, and can't be done twice */
@@ -221,7 +222,7 @@ class LotteryManagementScreenTest {
         addTestEntrant("Lottery Test Entrant One")
         try {
             openLotteryManagementScreen()
-            composeRule.onNodeWithTag("notifyEntrantsButton").performClick()
+            composeRule.onNodeWithTag("notifyEntrantsButton").performScrollTo().performClick()
             composeRule.waitUntil(10_000) {
                 composeRule.onAllNodesWithTag("drawnText").fetchSemanticsNodes().isNotEmpty()
             }
