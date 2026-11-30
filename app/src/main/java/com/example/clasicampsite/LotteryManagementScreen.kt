@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.data.DatabaseController
 import com.example.clasicampsite.model.Campsite
 import com.example.clasicampsite.model.Lottery
@@ -129,14 +130,13 @@ fun LotteryManagementScreen(
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
-        Button(
-            onClick = { navController.popBackStack() },
-            modifier = Modifier.testTag("backButton")
-        ) {
-            Text("Back")
-        }
+        ScreenHeader(
+            title = "Manage Lottery",
+            subtitle = campsiteName.ifBlank { null },
+            onBack = { navController.popBackStack() },
+        )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         if (isLoading) {
             Column(
@@ -150,13 +150,7 @@ fun LotteryManagementScreen(
         } else if (errorMessage != null) {
             Text(text = errorMessage ?: "", color = MaterialTheme.colorScheme.error)
         } else {
-            Text(text = "Manage Lottery", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-
             Spacer(modifier = Modifier.height(8.dp))
-
-            Text(text = campsiteName, style = MaterialTheme.typography.titleMedium)
-
-            Spacer(modifier = Modifier.height(24.dp))
 
             Text(text = "Number of Lottery Winners", style = MaterialTheme.typography.titleMedium)
 

@@ -25,6 +25,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.tasks.await
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -124,6 +125,11 @@ class NotifyWaitlistScreenTest {
         /** Check the entrant really got it in Firestore. */
         val received = runBlocking { database.getNotificationsForUser(ENTRANT_ID) }.map { it.message }
         assertTrue(received.contains("$CAMPSITE_NAME: $MESSAGE"))
+
+        // It's saved as a waitlist notice, so Alerts shows it as a message from the owner.
+        val saved = runBlocking { database.getNotifications(ENTRANT_ID) }
+            .first { it["message"] == "$CAMPSITE_NAME: $MESSAGE" }
+        assertEquals("waitlist_notice", saved["type"])
     }
 
     /** US 02.10.01: an empty message is not sent. */

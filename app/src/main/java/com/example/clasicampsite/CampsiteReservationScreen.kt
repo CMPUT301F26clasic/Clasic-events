@@ -381,6 +381,7 @@ private fun ActiveTripCard(
         Box {
             CampsitePhoto(
                 image = campsite?.image ?: "",
+                sceneKey = reservation.campsiteId,
                 contentDescription = "Photo of ${reservation.campsiteName}",
                 modifier = Modifier.fillMaxWidth().height(110.dp)
             )
