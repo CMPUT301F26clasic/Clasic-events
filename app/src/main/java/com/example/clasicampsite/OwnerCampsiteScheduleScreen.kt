@@ -424,7 +424,7 @@ private fun GuestCard(
 
 /**
  * The following function is from Google, Gemini,
- * "Add ability for campsite owner to view currently booked dates (#25)", 2026-11-30
+ * "Add ability for campsite owner to view currently booked dates (#25)", 2026-11-29
  */
 
 @Composable
