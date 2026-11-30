@@ -22,11 +22,14 @@ import kotlinx.coroutines.launch
 /** Holds data and actions for the admin campsite reviews moderation screen. */
 class AdminReviewsViewModel : ViewModel() {
 
+    /** the Firestore helper this ViewModel loads and saves through */
     private val database = DatabaseController()
 
     /** every star rating and written review across all campsites */
     var reviews by mutableStateOf(listOf<CampsiteReview>())
+    /** error or status text shown on the screen, empty when there is none */
     var message by mutableStateOf("")
+    /** true once the first load from Firestore has finished */
     var loaded by mutableStateOf(false)
 
     init {

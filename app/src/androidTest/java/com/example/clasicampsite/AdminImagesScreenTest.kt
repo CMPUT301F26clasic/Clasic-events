@@ -36,12 +36,17 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AdminImagesScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    /** device ID of the test user who has a profile picture */
     private val testId = "admin_test_image_user"
+    /** name of the test user who has a profile picture */
     private val testName = "Image Test User"
+    /** Firestore ID of the test campsite that has a promo photo */
     private val testCampsiteId = "admin_test_image_campsite"
+    /** name of the test campsite that has a promo photo */
     private val testCampsiteName = "Promo Photo Test Campsite"
 
     /** A tiny 4x4 green picture, stored as Base64 text the same way the app stores pictures */
@@ -78,7 +83,11 @@ class AdminImagesScreenTest {
         DatabaseController().deleteCampsite(testCampsiteId)
     }
 
-    /** Waits up to 10 seconds for [text] to appear, because Firestore takes time. */
+    /**
+     * Waits up to 10 seconds for [text] to appear, because Firestore takes time.
+     *
+     * @param text the text to wait for
+     */
     private fun waitForText(text: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()

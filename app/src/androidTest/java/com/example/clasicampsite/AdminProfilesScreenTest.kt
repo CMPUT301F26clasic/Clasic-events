@@ -36,17 +36,26 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AdminProfilesScreenTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
-    /** Waits up to 10 seconds for [text] to appear, because Firestore takes time. */
+    /**
+     * Waits up to 10 seconds for [text] to appear, because Firestore takes time.
+     *
+     * @param text the text to wait for
+     */
     private fun waitForText(text: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
         }
     }
 
-    /** This emulator's device ID, the same one the app saves profiles under. */
+    /**
+     * This emulator's device ID, the same one the app saves profiles under.
+     *
+     * @return this emulator's device ID
+     */
     private fun deviceId(): String =
         Settings.Secure.getString(composeRule.activity.contentResolver, Settings.Secure.ANDROID_ID)
 
@@ -63,7 +72,11 @@ class AdminProfilesScreenTest {
         makeThisDeviceAdmin()
     }
 
-    /** Saves a profile called [name] through the Profile screen, then goes back Home. */
+    /**
+     * Saves a profile called [name] through the Profile screen, then goes back Home.
+     *
+     * @param name the name to save on the profile
+     */
     private fun saveProfile(name: String) {
         composeRule.onNodeWithTag("profileButton").performClick()
         waitForText("Save changes")
@@ -85,7 +98,11 @@ class AdminProfilesScreenTest {
         composeRule.onNodeWithTag("adminProfilesButton").performScrollTo().performClick()
     }
 
-    /** Waits for the profile list to load, then scrolls it to the row containing [name]. */
+    /**
+     * Waits for the profile list to load, then scrolls it to the row containing [name].
+     *
+     * @param name the name on the profile card
+     */
     private fun scrollToProfile(name: String) {
         composeRule.waitUntil(10_000) {
             composeRule.onAllNodesWithTag("profileList").fetchSemanticsNodes().isNotEmpty()

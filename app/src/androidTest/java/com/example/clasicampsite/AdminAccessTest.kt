@@ -26,10 +26,15 @@ import androidx.compose.ui.test.performScrollTo
 @RunWith(AndroidJUnit4::class)
 class AdminAccessTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
-    /** Sets this emulator's user to admin or not in Firestore, keeping its other fields. */
+    /**
+     * Sets this emulator's user to admin or not in Firestore, keeping its other fields.
+     *
+     * @param value true to make the user an admin
+     */
     private fun setAdmin(value: Boolean) = runBlocking {
         val deviceId = Settings.Secure.getString(
             composeRule.activity.contentResolver, Settings.Secure.ANDROID_ID

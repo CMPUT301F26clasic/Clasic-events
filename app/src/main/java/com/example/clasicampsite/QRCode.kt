@@ -17,7 +17,12 @@ import com.google.zxing.qrcode.QRCodeWriter
 
 /** QR code helpers for campsite detail links. */
 object QRCode {
-    /** Deep link handled by the app's campsite detail navigation destination. */
+    /**
+     * Deep link handled by the app's campsite detail navigation destination.
+     *
+     * @param campsiteId the campsite to link to
+     * @return a link like "clasicampsite://campsite/abc"
+     */
     fun campsiteUri(campsiteId: String): String =
         Uri.Builder()
             .scheme("clasicampsite")
@@ -41,7 +46,13 @@ object QRCode {
         return id.ifBlank { null }
     }
 
-    /** Encodes [content] as a black-and-white QR bitmap. */
+    /**
+     * Encodes [content] as a black-and-white QR bitmap.
+     *
+     * @param content the text to put in the QR code
+     * @param size width and height in pixels
+     * @return the QR code image
+     */
     fun generate(content: String, size: Int = 512): Bitmap {
         val matrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, size, size)
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)

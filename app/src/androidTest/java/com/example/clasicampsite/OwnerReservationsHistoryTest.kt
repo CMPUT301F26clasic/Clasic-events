@@ -26,10 +26,13 @@ import org.junit.Test
 /** Tests the owner's list of past, active and cancelled reservations. */
 class OwnerReservationsHistoryTest {
 
+    /** starts the screen under test and lets the test find and tap its parts */
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    /** the app's Firestore helper, used to set up and clean up test data */
     private val db = DatabaseController()
+    /** Firestore ID of the test campsite */
     private val campsiteId = "owner_history_test_campsite"
 
     /** Saves a campsite with one active, one past and one cancelled reservation. */

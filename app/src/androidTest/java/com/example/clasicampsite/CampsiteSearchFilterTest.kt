@@ -15,6 +15,7 @@ import org.junit.Test
 /** Unit tests for the campsite search (US 01.01.01) and filter (US 01.01.02) helpers. */
 class CampsiteSearchFilterTest {
 
+    /** a sample campsite the search and filter rules are checked against */
     private val pineRidge = Campsite(
         "1", "Pine Ridge", "Jasper, AB", 6, 3.0,
         LocalDate.of(2027, 5, 1), LocalDate.of(2027, 9, 30),

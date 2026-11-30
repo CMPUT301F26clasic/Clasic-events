@@ -17,6 +17,7 @@ import kotlin.random.Random
 /** Unit tests for the Lottery model class. */
 class LotteryTest {
 
+    /** a sample lottery with winners, a decline and available dates */
     private val lottery = Lottery(
         id = "test-lottery",
         title = "May weekends",

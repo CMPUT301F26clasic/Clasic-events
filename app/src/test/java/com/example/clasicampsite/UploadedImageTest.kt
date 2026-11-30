@@ -16,11 +16,13 @@ import org.junit.Test
 /** Tests UploadedImage.gather. */
 class UploadedImageTest {
 
+    /** sample profiles, some with a picture */
     private val users = listOf(
         User(id = "user-1", name = "Ana", profileImage = "abc"),
         User(id = "user-2", name = "Ben"),
         User(id = "owner-1", name = "Cara"),
     )
+    /** sample campsites, some with a promo photo */
     private val campsites = listOf(
         Campsite(id = "camp-1", name = "Lake Spot", ownerId = "owner-1", image = "xyz"),
         Campsite(id = "camp-2", name = "No Photo Spot", ownerId = "owner-1"),

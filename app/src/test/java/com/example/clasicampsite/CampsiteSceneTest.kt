@@ -14,6 +14,7 @@ import org.junit.Test
 /** Tests campsiteScene. */
 class CampsiteSceneTest {
 
+    /** every scene picture a campsite can be given */
     private val allScenes = setOf(
         R.drawable.scene_sunset_lake,
         R.drawable.scene_alpine_meadow,

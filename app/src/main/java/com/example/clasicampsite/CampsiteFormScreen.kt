@@ -76,6 +76,9 @@ import java.time.ZoneOffset
  * One screen for both adding and editing. If there's no [campsiteId] it's a blank
  * form for a new campsite, otherwise it loads that campsite and locks the fields until
  * the owner hits Edit.
+ *
+ * @param navController used to go back after saving or cancelling
+ * @param campsiteId the campsite to edit, or blank to add a new one
  */
 @Composable
 fun CampsiteFormScreen(navController: NavController, campsiteId: String = "") {
@@ -295,17 +298,15 @@ fun CampsiteFormScreen(navController: NavController, campsiteId: String = "") {
 }
 
 /**
- * One text box on the campsite form, rounded and pale pink like the rest of the app, with its
- * label inside.
+ * One labelled text field on the campsite form.
  *
- * @param label shown inside the box
- * @param value what is typed
- * @param readOnly true when the form is only being looked at
- * @param tag test tag for the box
+ * @param label the label above the field
+ * @param value the text in the field
+ * @param readOnly true while the form is locked
+ * @param tag test tag for the field
  * @param keyboardType which keyboard to show
- * @param singleLine false for longer text like the description
- * @param modifier its width, such as a weight in a row
- * @param onValueChange called with the new text
+ * @param singleLine false for the description, which can wrap
+ * @param onValueChange called with the new text when the owner types
  */
 @Composable
 private fun FormField(
@@ -406,7 +407,13 @@ private fun FormDateField(
     }
 }
 
-/** Opens Google Maps (or the web browser) at [latitude], [longitude]. */
+/**
+ * Opens Google Maps (or the web browser) at [latitude], [longitude].
+ *
+ * @param context used to start the maps app
+ * @param latitude latitude to show
+ * @param longitude longitude to show
+ */
 private fun openMap(context: Context, latitude: Double, longitude: Double) {
     val url = "https://www.google.com/maps/search/?api=1&query=$latitude,$longitude"
     try {

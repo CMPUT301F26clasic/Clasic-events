@@ -26,18 +26,29 @@ import java.time.LocalDate
 import com.google.firebase.firestore.SetOptions
 import com.example.clasicampsite.AdminAccess.deviceId
 
+/** date used when a saved date is missing or cannot be read */
 private val DEFAULT_DATE = LocalDate.of(1970,  1, 1)
 
 /** Reads and writes app data in Firestore. */
 class DatabaseController {
 
+    /** the "users" collection, one document per device ID */
     private val users = FirebaseFirestore.getInstance().collection("users")
+    /** the "campsites" collection; each campsite also holds its lottery, ratings and reviews */
     private val campsites = FirebaseFirestore.getInstance().collection("campsites")
+    /** the "lotteries" collection, including shared lotteries */
     private val lotteries = FirebaseFirestore.getInstance().collection("lotteries")
+    /** the "reservations" collection */
     private val reservations = FirebaseFirestore.getInstance().collection("reservations")
+    /** the "notifications" collection: lottery results, owner messages and other alerts */
     private val notifications = FirebaseFirestore.getInstance().collection("notifications")
 
-    /** Returns user saved under [deviceId], or a new empty user if none is saved yet */
+    /**
+     * Returns user saved under [deviceId], or a new empty user if none is saved yet
+     *
+     * @param deviceId the user's device ID
+     * @return the saved user, or an empty one with that ID
+     */
     suspend fun getUser(deviceId: String): User {
         val document = users.document(deviceId).get().await()
         return document.toObject(User::class.java) ?: User(id = deviceId)

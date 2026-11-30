@@ -42,7 +42,12 @@ object AdminAccess {
     /** true when an admin picked "View as: User" on Profile. Resets when the app closes. */
     var viewAsUser by mutableStateOf(false)
 
-    /** Returns this device's ID, the same one profiles are saved under. */
+    /**
+     * Returns this device's ID, the same one profiles are saved under.
+     *
+     * @param context any context in the app
+     * @return this device's Android ID
+     */
     @SuppressLint("HardwareIds")
     fun deviceId(context: Context): String =
         Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
@@ -50,6 +55,9 @@ object AdminAccess {
     /**
      * Returns true if this device's user is an admin, or false if not, if Firestore fails,
      * or if the admin is viewing the app as a user.
+     *
+     * @param context any context in the app
+     * @return true if the user is an admin and not viewing as a user
      */
     suspend fun isAdmin(context: Context): Boolean {
         if (viewAsUser) return false
@@ -63,6 +71,7 @@ object AdminAccess {
 
 /**
  * Shown instead of an admin screen when the user isn't an admin.
+ * @param navController used by the back button
  * @param checking True while still asking Firestore, so it shows a spinner and "Checking access..." instead.
  */
 @Composable
