@@ -119,4 +119,22 @@ class ColorBlindModeTest {
         openProfile()
         composeRule.onNodeWithTag("colorModeLabel", useUnmergedTree = true).assertTextEquals("Tritanopia (blue-blind)")
     }
+
+    /** WOW factor: a picked mode is saved right away, without pressing Save changes, and stays after leaving Profile. */
+    @Test
+    fun modeStaysAfterLeavingProfile() {
+        setSaved("regular")
+        openProfile()
+        pick("deuteranopia")
+
+        composeRule.waitUntil(10_000) {
+            runBlocking { DatabaseController().getUser(deviceId()).colorMode } == "deuteranopia"
+        }
+
+        composeRule.onNodeWithTag("backButton").performScrollTo().performClick()
+        openProfile()
+        composeRule.onNodeWithTag("colorModeLabel", useUnmergedTree = true)
+            .assertTextEquals("Deuteranopia (green-blind)")
+        assertEquals("deuteranopia", ColorBlindMode.mode)
+    }
 }

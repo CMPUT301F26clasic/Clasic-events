@@ -121,6 +121,16 @@ class DatabaseController {
         users.document(user.id).set(user).await()
     }
 
+    /**
+     * Saves just the color blind [mode] for [userId], keeping the rest of their profile.
+     *
+     * @param userId the user's device ID
+     * @param mode "regular", "protanopia", "deuteranopia" or "tritanopia"
+     */
+    suspend fun saveColorMode(userId: String, mode: String) {
+        users.document(userId).set(mapOf("colorMode" to mode), SetOptions.merge()).await()
+    }
+
     /** Deletes the user saved under [deviceId] and removes them from any campsite waitlists */
     suspend fun deleteUser(deviceId: String) {
         val allSites = campsites.get().await()

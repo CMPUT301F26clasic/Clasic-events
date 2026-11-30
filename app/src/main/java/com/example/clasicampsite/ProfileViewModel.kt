@@ -107,6 +107,18 @@ class ProfileViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** Switches the color blind mode right away and saves it, so it stays picked after leaving Profile. */
+    fun setColorMode(mode: String) {
+        ColorBlindMode.mode = mode
+        viewModelScope.launch {
+            try {
+                database.saveColorMode(deviceId, mode)
+            } catch (e: Exception) {
+                message = "Couldn't save color blind mode"
+            }
+        }
+    }
+
     /**
      * Shrinks the picture at [uri] to 300 pixels wide and stores it as text, so it can be saved
      * in Firestore with the rest of the profile when Save changes is pressed.
