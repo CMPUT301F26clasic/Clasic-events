@@ -4,6 +4,7 @@
  * section titles, white info cards, filter chips, initials badges, the bottom price bar and the
  * main bottom navigation bar with its raised QR scan button.
  * Outstanding issues: None.
+ * The cartoon campsite scenes in CampsitePhoto were added with help from Claude (Anthropic), 2026-11-29
  */
 package com.example.clasicampsite.ui.components
 
@@ -40,6 +41,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
@@ -175,19 +177,40 @@ fun ScreenHeader(
     }
 }
 
+/** The cartoon campsite scenes from the mockups, shown for campsites with no uploaded photo. */
+private val campsiteScenes = listOf(
+    R.drawable.scene_sunset_lake,
+    R.drawable.scene_alpine_meadow,
+    R.drawable.scene_misty_forest,
+    R.drawable.scene_night_sky,
+)
+
 /**
- * A campsite's photo, cropped to fill its box. Campsites with no photo get a pale box with a
- * tent icon instead.
+ * Picks the cartoon scene for a campsite with no photo. The same [sceneKey] (the campsite's ID)
+ * always gets the same scene, so a campsite looks the same on every screen.
+ *
+ * @param sceneKey the campsite's ID, or "" if it isn't known
+ * @return one of the scene drawables
+ */
+@DrawableRes
+fun campsiteScene(sceneKey: String): Int =
+    campsiteScenes[(sceneKey.hashCode() and Int.MAX_VALUE) % campsiteScenes.size]
+
+/**
+ * A campsite's photo, cropped to fill its box. Campsites with no photo get one of the cartoon
+ * scenes from the mockups instead, picked by [sceneKey].
  *
  * @param image the campsite's Base64 photo, or "" for none
  * @param modifier size and shape of the photo, for example height and clip
  * @param contentDescription what the photo shows, or null if it's only decoration
+ * @param sceneKey the campsite's ID, used to pick its cartoon scene when it has no photo
  */
 @Composable
 fun CampsitePhoto(
     image: String,
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
+    sceneKey: String = "",
 ) {
     val bitmap = remember(image) { decodeBase64Image(image) }
     Box(
@@ -202,11 +225,13 @@ fun CampsitePhoto(
                 modifier = Modifier.matchParentSize(),
             )
         } else {
-            Icon(
-                painter = painterResource(R.drawable.ic_tent),
+            // No photo: show the campsite's cartoon scene, framed a little low so the tent stays in view.
+            Image(
+                painter = painterResource(campsiteScene(sceneKey)),
                 contentDescription = contentDescription,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
-                modifier = Modifier.size(36.dp),
+                contentScale = ContentScale.Crop,
+                alignment = BiasAlignment(0f, 0.3f),
+                modifier = Modifier.matchParentSize(),
             )
         }
     }
@@ -399,6 +424,7 @@ fun InfoCard(
  * @param photoHeight how tall the photo is
  * @param details the grey line under the name, like "Banff, AB · up to 6", or null to show
  * just the location
+ * @param sceneKey the campsite's ID, used to pick its cartoon scene when it has no photo
  * @param footer extra content under the price row, such as buttons
  */
 @Composable
@@ -413,6 +439,7 @@ fun CampsiteCard(
     badge: String? = null,
     photoHeight: Dp = 160.dp,
     details: String? = null,
+    sceneKey: String = "",
     footer: @Composable ColumnScope.() -> Unit = {},
 ) {
     Card(
@@ -425,6 +452,7 @@ fun CampsiteCard(
         Box {
             CampsitePhoto(
                 image = image,
+                sceneKey = sceneKey,
                 contentDescription = "Photo of $name",
                 modifier = Modifier.fillMaxWidth().height(photoHeight),
             )
@@ -467,6 +495,7 @@ fun CampsiteCard(
  * @param image the campsite's Base64 photo, or "" for none
  * @param onClick called when the card is tapped
  * @param modifier extra modifiers such as a testTag
+ * @param sceneKey the campsite's ID, used to pick its cartoon scene when it has no photo
  */
 @Composable
 fun SmallCampsiteCard(
@@ -476,6 +505,7 @@ fun SmallCampsiteCard(
     image: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    sceneKey: String = "",
 ) {
     Card(
         onClick = onClick,
@@ -484,7 +514,7 @@ fun SmallCampsiteCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, CampsiteTheme.colors.line),
     ) {
-        CampsitePhoto(image = image, modifier = Modifier.fillMaxWidth().height(84.dp))
+        CampsitePhoto(image = image, sceneKey = sceneKey, modifier = Modifier.fillMaxWidth().height(84.dp))
         Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
             Text(
                 text = name,

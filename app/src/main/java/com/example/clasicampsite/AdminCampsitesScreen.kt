@@ -87,6 +87,7 @@ fun AdminCampsitesScreen(navController: NavController) {
                         rating = campsite.rating,
                         price = campsite.pricePerNight,
                         image = campsite.image,
+                        sceneKey = campsite.id,
                         photoHeight = 110.dp,
                         onClick = { navController.navigate("campsite_detail/${campsite.id}") },
                     ) {

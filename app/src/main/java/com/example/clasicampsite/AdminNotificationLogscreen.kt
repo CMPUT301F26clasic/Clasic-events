@@ -29,9 +29,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.clasicampsite.ui.components.ScreenHeader
 import com.example.clasicampsite.data.DatabaseController
 import com.example.clasicampsite.model.NotificationLog
 import java.text.SimpleDateFormat
@@ -88,15 +88,9 @@ fun AdminNotificationLogsScreen(
     val dateFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(16.dp)) {
-        Button(
-            onClick = { navController.popBackStack() },
-            modifier = Modifier.testTag("backButton")
-        ) { Text("Back") }
-
-        Text(
-            "Notification Logs",
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+        ScreenHeader(
+            title = "Notification Logs",
+            onBack = { navController.popBackStack() },
         )
 
         Row(
@@ -133,6 +127,7 @@ fun AdminNotificationLogsScreen(
                             Text(
                                 when (log.type) {
                                     "owner_message" -> "Owner message"
+                                    "waitlist_notice" -> "Waitlist notice"
                                     "entrant_message" -> "Entrant message"
                                     "lottery_result" -> "Lottery result"
                                     else -> "System"

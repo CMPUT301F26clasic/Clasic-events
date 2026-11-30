@@ -2,7 +2,7 @@
  * Purpose: The app's home screen from the Campsite design. It has a bell for notifications, a
  * search bar that opens the campsite list, quick chips (lottery open and popular tags), a card
  * for any lottery the user won and still needs to book, a big featured campsite, a row of popular
- * campsites, hosting shortcuts (My Campsites, Register a Campground), admin moderation shortcuts
+ * campsites, hosting shortcuts (My Campsites, Register a campsite), admin moderation shortcuts
  * for admins, and the main bottom bar with the raised QR scan button (US 01.12.01).
  * Outstanding issues: None.
  */
@@ -278,6 +278,7 @@ fun HomeScreen(
                             rating = campsite.rating,
                             price = campsite.pricePerNight,
                             image = campsite.image,
+                            sceneKey = campsite.id,
                             onClick = { navController.navigate("campsite_detail/${campsite.id}") },
                             modifier = Modifier.testTag("popularCampsite_${campsite.id}")
                         )
@@ -294,9 +295,10 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f).testTag("myCampsitesButton")
                 )
                 HomeTile(
-                    label = "Register a Campground",
+                    label = "Register a campsite",
                     icon = R.drawable.ic_plus,
-                    onClick = { navController.navigate("register_campsite") },
+                    // Opens the same full register form as My Campsites > Add site (US 02.01.01)
+                    onClick = { navController.navigate("campsite_form") },
                     modifier = Modifier.weight(1f).testTag("registerCampsiteButton")
                 )
             }
@@ -360,6 +362,7 @@ private fun FeaturedCampsite(campsite: Campsite, lotteryOpen: Boolean, onClick: 
             Box {
                 CampsitePhoto(
                     image = campsite.image,
+                    sceneKey = campsite.id,
                     contentDescription = "Photo of ${campsite.name}",
                     modifier = Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(20.dp))
                 )
